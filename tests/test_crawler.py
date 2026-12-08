@@ -131,3 +131,79 @@ def test_import_csv_sample():
     assert stats_again["inserted"] == 0
     assert stats_again["updated"] == 3
 
+
+def test_extract_deadline_from_text_ranges_and_single():
+    assert crawler.extract_deadline_from_text("開放報名期間：2026/11/23 ~ 2026/12/11") == "2026-12-11"
+    assert crawler.extract_deadline_from_text("報名時間為115年11月24日至12月7日止") == "2026-12-07"
+    assert crawler.extract_deadline_from_text("決賽報名系統開放時間：【115 年11 月20 日 】9 時 至 【115年12 月25 日】17 時") == "2026-12-25"
+    assert crawler.extract_deadline_from_text("全國統一網路報名至116年1月14日下午5時止") == "2027-01-14"
+    assert crawler.extract_deadline_from_text("僅為一般公告，無任何截止時間說明") is None
+
+
+def test_crawl_pagination_stops_on_repeated_page(monkeypatch):
+    monkeypatch.setattr(crawler.time, "sleep", lambda _sec: None)
+    requested_urls = []
+
+    def fake_get(url, headers=None, timeout=10):
+        requested_urls.append(url)
+        if url.endswith("/robots.txt"):
+            return SimpleNamespace(status_code=404, text="")
+        if "p=2" in url:
+            html = '<ul><li><a href="/c/2">全國機器人創意競賽報名公告</a><span class="d">2026-12-02</span></li></ul>'
+        else:
+            # p=1 與 p=3 回傳相同內容，測試防重複停頁機制
+            html = '<ul><li><a href="/c/1">全國技能競賽報名公告</a><span class="d">2026-12-03</span></li></ul>'
+        return SimpleNamespace(
+            status_code=200,
+            text=html,
+            encoding="utf-8",
+            apparent_encoding="utf-8",
+            raise_for_status=lambda: None,
+        )
+
+    monkeypatch.setattr(crawler.requests, "get", fake_get)
+
+    res = crawler.crawl(
+        {
+            "name": "分頁測試來源",
+            "url": "https://page.example.com/news?p=1",
+            "page_url_template": "https://page.example.com/news?p={page}",
+            "max_pages": 4,
+            "fetch_detail": False,
+            "item": "ul li",
+            "title": "a",
+            "link": "a",
+            "date": "span.d",
+            "date_type": "published",
+        }
+    )
+    assert res["pages"] == 3  # 抓第1、2頁，第3頁發現內容與前面重複後停止，不抓第4頁
+    assert res["inserted"] == 2
+    assert not any("p=4" in u for u in requested_urls)
+
+
+def test_merge_similar_rows_combines_same_contest():
+    r1 = crawler.make_row(
+        title="【簡章公告】116年第57屆全國技能競賽分區技能競賽簡章",
+        url="https://example.com/skill57-brochure",
+        deadline=None,
+        organizer="勞動部",
+        summary="簡章公告",
+        source="測試",
+        published_at="2026-10-29",
+    )
+    r2 = crawler.make_row(
+        title="【報名訊息】第57屆全國技能競賽北中南區分區技能競賽115年11月24日開始報名",
+        url="https://example.com/skill57-reg",
+        deadline="2026-12-07",
+        organizer="勞動部",
+        summary="報名開放時間至12月7日止",
+        source="測試",
+        published_at="2026-11-24",
+    )
+    merged, count = crawler.merge_similar_rows([r1, r2])
+    assert count == 1
+    assert len(merged) == 1
+    assert merged[0]["deadline"] == "2026-12-07"
+
+

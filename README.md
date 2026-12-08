@@ -13,6 +13,7 @@ contest-hub/
 ├── .github/workflows/
 │   └── update.yml         # GitHub Actions 每日排程自動更新工作流程
 ├── data/
+│   ├── catalog.csv        # 全國高中職年度競賽目錄（含 50 筆官方網址、電子科標籤與常態月份）
 │   └── manual.csv         # 手動補登／人工校對截止日的競賽資料（deadline_source=manual）
 ├── docs/                  # GitHub Pages 靜態網站根目錄（純 HTML/JS/Bootstrap）
 │   ├── index.html         # 靜態版列表頁
@@ -112,18 +113,24 @@ pytest -v
 
 | 來源名稱 | 網址 | robots.txt / 條款檢查結果 | 狀態 |
 | --- | --- | --- | --- |
-| 勞動部技能檢定中心－競賽最新消息 | `https://www.wdasec.gov.tw/News.aspx?n=BD34663BD4EC9F4C&sms=535E01AC52EFB5A7` | 無 `robots.txt`（HTTP 404）；網站具「政府網站資料開放宣告」 | 已啟用 |
-| 國立臺灣科學教育館－科展資訊管理系統 | `https://twsf.ntsec.gov.tw/News.aspx?lang=1` | 無 `robots.txt`（HTTP 404）；「政府網站資料開放宣告」明定無償非專屬供公眾使用 | 已啟用 |
-| APCS 大學程式設計先修檢測－檢測公告 | `https://apcs.csie.ntnu.edu.tw/index.php/news/` | `robots.txt` 允許爬取（僅禁止 `/wp-admin/`），需附帶正確 `User-Agent` | 已啟用 |
+| 勞動部技能檢定中心－競賽最新消息 | `https://www.wdasec.gov.tw/News.aspx?n=BD34663BD4EC9F4C&sms=535E01AC52EFB5A7` | 無 `robots.txt`（HTTP 404）；網站具「政府網站資料開放宣告」 | 已啟用（分頁 2 頁） |
+| 全國高級中等學校技藝競賽（工業類／商業類） | `https://sci-me.k12ea.gov.tw/Contest/ContestAnnounList?c_class=1` | `robots.txt` 允許爬取（`can_fetch=True`） | 已啟用 |
+| 國立臺灣科學教育館－科展資訊管理系統 | `https://twsf.ntsec.gov.tw/News.aspx?lang=1` | 無 `robots.txt`（HTTP 404）；「政府網站資料開放宣告」明定無償非專屬供公眾使用 | 已啟用（分頁 2 頁） |
+| APCS 大學程式設計先修檢測－檢測公告 | `https://apcs.csie.ntnu.edu.tw/index.php/news/` | `robots.txt` 允許爬取（僅禁止 `/wp-admin/`），需附帶正確 `User-Agent` | 已啟用（分頁 2 頁） |
+| 智慧鐵人創意競賽－最新消息 | `https://ironman.creativity.edu.tw/` | `robots.txt` 允許爬取（`can_fetch=True`） | 已啟用 |
+| 資安技能金盾獎－最新消息 | `https://csc.nics.nat.gov.tw/news.aspx` | 無 `robots.txt`（HTTP 404） | 已啟用 |
+| 全國學生音樂比賽－最新消息 | `https://web.arte.gov.tw/music/News_M/NewsList.asp` | 無 `robots.txt`（HTTP 404） | 已啟用 |
+| 全國學生美術比賽－最新消息 | `https://web.arte.gov.tw/NSAC/index_news.aspx` | 無 `robots.txt`（HTTP 404） | 已啟用 |
+| 教育部國教署－即時新聞 | `https://www.k12ea.gov.tw/Tw/News/K12eaNewsLlist?...` | 允許 `/Tw/`，`Crawl-delay: 120`；程式遵守 120 秒間隔且限 1 頁 | 已啟用（遵守 120s 延遲） |
 
-### 為什麼有些常見網站沒有放進爬蟲？
+### 為什麼有些網站不爬或改用目錄追蹤？
 
 1. **中學生網站（`https://www.shs.edu.tw/`，小論文／閱讀心得寫作比賽）**  
-   其 `robots.txt` 明確設定 `User-agent: *` 與 `Disallow: /`，**禁止爬蟲存取**。為遵守網站規範，本專題不爬取該站，請改用網站內的 `/add` 手動新增或以 CSV 匯入。
+   其 `robots.txt` 明確設定 `User-agent: *` 與 `Disallow: /`，**禁止爬蟲存取**。為遵守網站規範，本專題不爬取該站，改由 `data/catalog.csv` 與 `data/manual.csv` 追蹤。
 2. **技術型高中群科課程推動工作圈（`https://vtedu.k12ea.gov.tw/nss/p/0603`，專題實作及創意競賽）**  
-   該網頁依賴瀏覽器執行 JavaScript 動態載入內容，純 `requests` + `BeautifulSoup` 無法直接取得競賽清單，建議以手動新增或 CSV 匯入補充。
+   經檢視 `/nss/s/main/p/0603` 與 `/nss/preload` 後，該頁清單仍須執行前端 JavaScript（`/nss/core?v=3`）才能載入；若在 GitHub Actions 引入 Playwright + Chromium 會大幅增加建置時間與相依複雜度，故改列於 `data/catalog.csv` 與 `data/manual.csv` 追蹤。
 3. **教育部國教署（`https://www.k12ea.gov.tw/`）**  
-   其 `robots.txt` 設定 `Crawl-delay: 120`（每次請求須間隔 120 秒），不適合快速展示用爬蟲；因此改採沒有超長延遲且競賽資訊更集中的官方站台。
+   其 `robots.txt` 設定 `Crawl-delay: 120` 秒，因此爬蟲程式會嚴格等待 120 秒並限制最多僅抓 1～2 頁且不另抓內頁，確保整體 GitHub Actions 流程在 15 分鐘內完成。
 
 ---
 
@@ -221,11 +228,12 @@ pytest -v
 ```text
 ┌─────────────────────────────────────────────────────────────────────────┐
 │ GitHub Actions（每日台灣時間 07:00 = UTC 23:00，或手動 workflow_dispatch） │
-│  1. export.py --restore     ← 讀回既有 docs/data/contests.json 到 SQLite  │
-│  2. crawler.py              ← 禮貌爬取各官方來源（失敗不中斷）              │
-│  3. export.py --merge-manual← 合併 data/manual.csv（manual 截止日優先）    │
-│  4. export.py               ← 匯出 JSON 與 .ics（若無資料則保留舊檔）      │
-│  5. git commit & push       ← docs/data 有變動才提交                      │
+│  1. export.py --restore      ← 讀回既有 docs/data/contests.json 到 SQLite │
+│  2. crawler.py               ← 禮貌爬取各官方來源（失敗不中斷、過濾雜訊）   │
+│  3. export.py --merge-catalog← 合併 data/catalog.csv（不覆蓋已有截止日）     │
+│  4. export.py --merge-manual ← 合併 data/manual.csv（manual 截止日優先）    │
+│  5. export.py                ← 匯出 JSON 與 .ics（若無資料則保留舊檔）       │
+│  6. git commit & push        ← docs/data 有變動才提交                       │
 └──────────────────────────────────┬──────────────────────────────────────┘
                                    ▼
                  GitHub Repo (main 分支 /docs 目錄)

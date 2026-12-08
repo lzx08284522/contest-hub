@@ -12,6 +12,7 @@ permissions:
 jobs:
   update-contests:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: 簽出專案程式碼
         uses: actions/checkout@v4
@@ -29,6 +30,9 @@ jobs:
 
       - name: 執行爬蟲（單一來源失敗不中斷；若遭封鎖會記錄於日誌）
         run: python crawler.py
+
+      - name: 合併年度競賽目錄 data/catalog.csv
+        run: python export.py --merge-catalog
 
       - name: 合併手動補登資料 data/manual.csv
         run: python export.py --merge-manual

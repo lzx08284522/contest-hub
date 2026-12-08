@@ -53,7 +53,12 @@ def test_export_json_and_upcoming_structure(tmp_path):
     _seed_mixed_data(today)
 
     out_dir = tmp_path / "docs" / "data"
-    res = export.export_all(output_dir=out_dir, manual_csv=tmp_path / "no_manual.csv", today=today)
+    res = export.export_all(
+        output_dir=out_dir,
+        manual_csv=tmp_path / "no_manual.csv",
+        catalog_csv=None,
+        today=today,
+    )
     assert res["skipped"] is False
     assert res["total"] == 8
     assert res["upcoming"] == 5
@@ -79,8 +84,16 @@ def test_export_json_and_upcoming_structure(tmp_path):
         "summary",
         "source",
         "deadline_source",
+        "electronics_related",
+        "typical_month",
+        "eligibility",
+        "status",
     }
     assert set(contests_data["items"][0].keys()) == expected_keys
+    statuses = {it["title"]: it["status"] for it in contests_data["items"]}
+    assert statuses["已截止比賽"] == "已截止"
+    assert statuses["無截止日公告"] == "待公告"
+    assert statuses["未來競賽+2天"] == "報名中"
 
     upcoming_data = json.loads((out_dir / "upcoming.json").read_text(encoding="utf-8"))
     assert upcoming_data["version"] == 1
@@ -102,7 +115,12 @@ def test_export_ics_uid_alarms_and_filtering(tmp_path):
     _seed_mixed_data(today)
 
     out_dir = tmp_path / "docs" / "data"
-    export.export_all(output_dir=out_dir, manual_csv=tmp_path / "no_manual.csv", today=today)
+    export.export_all(
+        output_dir=out_dir,
+        manual_csv=tmp_path / "no_manual.csv",
+        catalog_csv=None,
+        today=today,
+    )
     ics_text = (out_dir / "contests.ics").read_bytes().decode("utf-8")
     assert "\r\n" in ics_text
 
@@ -180,7 +198,12 @@ def test_restore_from_json_and_empty_overwrite_guard(tmp_path):
     _seed_mixed_data(today)
 
     out_dir = tmp_path / "docs" / "data"
-    export.export_all(output_dir=out_dir, manual_csv=tmp_path / "no_manual.csv", today=today)
+    export.export_all(
+        output_dir=out_dir,
+        manual_csv=tmp_path / "no_manual.csv",
+        catalog_csv=None,
+        today=today,
+    )
 
     # 模擬新的乾淨資料庫（就像 GitHub Actions 新 runner）
     fresh_db = tmp_path / "fresh.db"
@@ -188,10 +211,43 @@ def test_restore_from_json_and_empty_overwrite_guard(tmp_path):
     db.init()
 
     # 若資料庫是空的且舊 JSON 有資料，不得用空資料覆蓋
-    guard_res = export.export_all(output_dir=out_dir, manual_csv=tmp_path / "no_manual.csv", today=today)
+    guard_res = export.export_all(
+        output_dir=out_dir,
+        manual_csv=tmp_path / "no_manual.csv",
+        catalog_csv=None,
+        today=today,
+    )
     assert guard_res["skipped"] is True
     assert json.loads((out_dir / "contests.json").read_text(encoding="utf-8"))["items"]
 
     # 從 JSON 回填後應完整還原 8 筆資料
     restored = export.restore_from_json(out_dir / "contests.json")
     assert restored == 8
+
+
+def test_real_catalog_csv_merge_preserves_deadlines(tmp_path):
+    from pathlib import Path
+
+    catalog_path = Path(__file__).resolve().parent.parent / "data" / "catalog.csv"
+    stats = export.merge_catalog_csv(catalog_path)
+    assert stats["inserted"] >= 30
+
+    # 針對目錄中的某網址先設入人工截止日，再次合併目錄時不可被空白日期覆蓋
+    target_url = "https://www.shs.edu.tw/Customer/Information/EssayIndex"
+    db.upsert(
+        crawler.make_row(
+            title="115學年度小論文寫作比賽",
+            url=target_url,
+            deadline="2027-03-15",
+            organizer="圖書館輔導團",
+            summary="人工校對",
+            source="manual.csv",
+            deadline_source="manual",
+        )
+    )
+    export.merge_catalog_csv(catalog_path)
+    with db.conn() as c:
+        row = dict(c.execute("SELECT * FROM contests WHERE url=?", (target_url,)).fetchone())
+    assert row["deadline"] == "2027-03-15"
+    assert row["deadline_source"] == "manual"
+

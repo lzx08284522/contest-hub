@@ -14,6 +14,7 @@
     "科學展覽": "text-bg-info",
     "程式/資訊": "text-bg-dark",
     "專題/創意": "text-bg-success",
+    "檢測/證照": "bg-indigo text-bg-primary",
     "一般競賽": "text-bg-secondary",
   };
 
@@ -22,6 +23,12 @@
     "高中": "bg-primary-subtle text-primary-emphasis border border-primary-subtle",
     "高中高職皆可": "bg-success-subtle text-success-emphasis border border-success-subtle",
     "未分類": "bg-light text-secondary border",
+  };
+
+  const STATUS_BADGES = {
+    "報名中": "text-bg-success",
+    "待公告": "bg-light text-secondary border",
+    "已截止": "text-bg-secondary",
   };
 
   function el(tag, className, text) {
@@ -58,16 +65,27 @@
     return Math.round((dlUtc - todayUtc) / 86400000);
   }
 
-  function getDeadlineBadgeInfo(deadlineStr) {
-    const days = calcDaysLeft(deadlineStr);
+  function resolveStatus(item) {
+    const days = calcDaysLeft(item.deadline);
+    if (days !== null) {
+      return days >= 0 ? "報名中" : "已截止";
+    }
+    if (item.status === "報名中" || item.status === "已截止" || item.status === "待公告") {
+      return item.status;
+    }
+    return "待公告";
+  }
+
+  function getDeadlineBadgeInfo(item) {
+    const days = calcDaysLeft(item.deadline);
     if (days === null) {
-      return { text: "截止日未公布", cls: "bg-light text-secondary border", days: null };
+      return { text: "待公告", cls: STATUS_BADGES["待公告"], days: null };
     }
     if (days > 7) {
-      return { text: `剩餘 ${days} 天`, cls: "text-bg-success", days };
+      return { text: `報名中｜剩餘 ${days} 天`, cls: "text-bg-success", days };
     }
     if (days > 0) {
-      return { text: `倒數 ${days} 天`, cls: "text-bg-warning", days };
+      return { text: `報名中｜倒數 ${days} 天`, cls: "text-bg-warning", days };
     }
     if (days === 0) {
       return { text: "今天截止", cls: "text-bg-danger", days };
@@ -120,7 +138,7 @@
     const wrap = el("div", "d-flex flex-wrap gap-1 badge-group");
     const category = item.category || "一般競賽";
     const level = item.level || "未分類";
-    const dlInfo = getDeadlineBadgeInfo(item.deadline);
+    const dlInfo = getDeadlineBadgeInfo(item);
 
     wrap.appendChild(
       el("span", `badge ${CATEGORY_BADGES[category] || "text-bg-secondary"}`, category)
@@ -128,6 +146,15 @@
     wrap.appendChild(
       el("span", `badge ${LEVEL_BADGES[level] || "bg-light text-secondary border"}`, level)
     );
+    if (item.electronics_related === "是") {
+      wrap.appendChild(
+        el(
+          "span",
+          "badge bg-info-subtle text-info-emphasis border border-info-subtle",
+          "電子科相關"
+        )
+      );
+    }
     wrap.appendChild(el("span", `badge ${dlInfo.cls}`, dlInfo.text));
     return wrap;
   }
@@ -209,23 +236,35 @@
     setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
   }
 
+  function statusOrderWeight(st) {
+    if (st === "報名中") return 0;
+    if (st === "待公告") return 1;
+    return 2; // 已截止
+  }
+
   // ---- 列表頁邏輯 ----
   async function initIndexPage() {
     const statusArea = document.getElementById("statusArea");
     const listEl = document.getElementById("contestList");
+    const totalEl = document.getElementById("totalCount");
+    const openEl = document.getElementById("openCount");
+    const pendingEl = document.getElementById("pendingCount");
     const countEl = document.getElementById("resultCount");
     const genEl = document.getElementById("generatedAt");
+
     const levelEl = document.getElementById("levelFilter");
     const categoryEl = document.getElementById("categoryFilter");
+    const statusFilterEl = document.getElementById("statusFilter");
     const sortEl = document.getElementById("sortSelect");
     const searchEl = document.getElementById("searchInput");
     const upcomingEl = document.getElementById("upcomingOnly");
+    const electronicsEl = document.getElementById("electronicsOnly");
     const resetEl = document.getElementById("resetBtn");
 
     let allItems = [];
     try {
       const data = await fetchContestsData();
-      allItems = data.items;
+      allItems = data.items.map((it) => Object.assign({}, it, { _status: resolveStatus(it) }));
       genEl.textContent = formatGeneratedAt(data.generated_at);
       statusArea.replaceChildren();
     } catch (err) {
@@ -233,6 +272,11 @@
       statusArea.replaceChildren(buildErrorAlert(err.message));
       return;
     }
+
+    // 頂部統計：共幾筆、報名中幾筆、待公告幾筆
+    totalEl.textContent = String(allItems.length);
+    openEl.textContent = String(allItems.filter((it) => it._status === "報名中").length);
+    pendingEl.textContent = String(allItems.filter((it) => it._status === "待公告").length);
 
     // 動態填入類別選項
     const categories = Array.from(
@@ -247,21 +291,22 @@
     function renderList() {
       const lv = levelEl.value;
       const cat = categoryEl.value;
+      const st = statusFilterEl.value;
       const sort = sortEl.value;
       const q = searchEl.value.trim().toLowerCase();
-      const onlyUpcoming = upcomingEl.checked;
-      const todayIso = getTodayIso();
+      const onlyOpen = upcomingEl.checked;
+      const onlyElectronics = electronicsEl.checked;
 
       let filtered = allItems.filter((item) => {
         if (lv) {
           if (item.level !== lv && item.level !== "高中高職皆可") return false;
         }
         if (cat && (item.category || "一般競賽") !== cat) return false;
-        if (onlyUpcoming) {
-          if (!item.deadline || item.deadline < todayIso) return false;
-        }
+        if (st && item._status !== st) return false;
+        if (onlyOpen && item._status !== "報名中") return false;
+        if (onlyElectronics && item.electronics_related !== "是") return false;
         if (q) {
-          const hay = `${item.title || ""} ${item.organizer || ""} ${item.summary || ""}`.toLowerCase();
+          const hay = `${item.title || ""} ${item.organizer || ""} ${item.summary || ""} ${item.eligibility || ""}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -280,13 +325,16 @@
           if (pa !== pb) return pb.localeCompare(pa);
           return (b.id || 0) - (a.id || 0);
         }
-        // 預設 deadline_asc：有截止日由近到遠，未公布截止日排後面
-        if (!a.deadline && !b.deadline) {
-          return (b.published_at || "").localeCompare(a.published_at || "");
+        // 預設：報名中（依截止日由近到遠）→ 待公告 → 已截止
+        const wa = statusOrderWeight(a._status);
+        const wb = statusOrderWeight(b._status);
+        if (wa !== wb) return wa - wb;
+        if (a.deadline && b.deadline) {
+          return a._status === "已截止"
+            ? b.deadline.localeCompare(a.deadline)
+            : a.deadline.localeCompare(b.deadline);
         }
-        if (!a.deadline) return 1;
-        if (!b.deadline) return -1;
-        return a.deadline.localeCompare(b.deadline);
+        return (b.published_at || "").localeCompare(a.published_at || "") || (a.id || 0) - (b.id || 0);
       });
 
       countEl.textContent = String(filtered.length);
@@ -325,15 +373,22 @@
 
         const dlWrap = el("span");
         dlWrap.appendChild(document.createTextNode("截止日："));
-        dlWrap.appendChild(el("strong", "", item.deadline || "未公布"));
+        dlWrap.appendChild(el("strong", "", item.deadline || "待公告"));
         meta.appendChild(dlWrap);
 
+        if (item.typical_month) {
+          meta.appendChild(el("span", "", `常見時程：${item.typical_month}`));
+        }
         if (item.published_at) {
           meta.appendChild(el("span", "", `公告日：${item.published_at}`));
         }
         body.appendChild(meta);
 
-        if (item.deadline && item.deadline_source === "auto") {
+        if (item._status === "待公告") {
+          body.appendChild(
+            el("p", "small text-primary mb-2", "官網尚未公告當年度日期，請定期查看官網。")
+          );
+        } else if (item.deadline && item.deadline_source === "auto") {
           body.appendChild(
             el("p", "small text-warning-emphasis mb-2", "※ 截止日為自動擷取，請以官網為準")
           );
@@ -354,7 +409,7 @@
         actions.appendChild(detailBtn);
 
         if (isSafeHttpUrl(item.url)) {
-          const extBtn = el("a", "btn btn-sm btn-outline-secondary", "前往官方連結 ↗");
+          const extBtn = el("a", "btn btn-sm btn-outline-secondary", "前往官網連結 ↗");
           extBtn.href = item.url;
           extBtn.target = "_blank";
           extBtn.rel = "noopener noreferrer";
@@ -369,16 +424,18 @@
       listEl.appendChild(frag);
     }
 
-    [levelEl, categoryEl, sortEl, upcomingEl].forEach((node) => {
+    [levelEl, categoryEl, statusFilterEl, sortEl, upcomingEl, electronicsEl].forEach((node) => {
       node.addEventListener("change", renderList);
     });
     searchEl.addEventListener("input", renderList);
     resetEl.addEventListener("click", () => {
       levelEl.value = "";
       categoryEl.value = "";
+      statusFilterEl.value = "";
       sortEl.value = "deadline_asc";
       searchEl.value = "";
       upcomingEl.checked = false;
+      electronicsEl.checked = false;
       renderList();
     });
 
@@ -414,6 +471,7 @@
       return;
     }
 
+    item._status = resolveStatus(item);
     document.title = `${item.title} - 全國高中職升學競賽整合網站`;
 
     const card = el("div", "card border-0 shadow-sm");
@@ -433,9 +491,11 @@
         "報名／競賽截止日",
         item.deadline
           ? `${item.deadline}${item.deadline_source === "auto" ? "（截止日為自動擷取，請以官網為準）" : item.deadline_source === "manual" ? "（人工整理）" : ""}`
-          : "未公布（請至官方連結確認）",
+          : "官網尚未公告當年度日期，請定期查看",
       ],
       ["官方公告日", item.published_at || "未記錄"],
+      ["常見舉辦／報名月份", item.typical_month || "視當年度簡章而定"],
+      ["參賽對象", item.eligibility || item.level || "請見官方簡章"],
     ];
     fields.forEach(([label, val]) => {
       const col = el("div", "col-12 col-md-6");

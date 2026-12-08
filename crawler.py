@@ -1,4 +1,4 @@
-"""競賽爬蟲模組。
+"""競賽爬蟲模組（支援分頁、robots.txt 與 Crawl-delay 遵守、相關性過濾、同競賽合併與內頁截止日擷取）。
 
 用法：
     python crawler.py            # 依 SOURCES 設定爬取所有允許的官方來源
@@ -9,7 +9,7 @@ import csv
 import re
 import sys
 import time
-from datetime import date
+from datetime import date, timedelta
 from urllib.parse import urljoin, urlparse
 from urllib.robotparser import RobotFileParser
 
@@ -17,29 +17,67 @@ import requests
 from bs4 import BeautifulSoup
 
 import db
-from rules import admission_notes, classify_category, classify_with_reason
+from rules import (
+    admission_notes,
+    are_similar_contests,
+    classify_category,
+    classify_with_reason,
+    compute_status,
+    is_electronics_related,
+    is_relevant_announcement,
+)
 
 HEADERS = {"User-Agent": "ContestHub-School-Project/0.1 (student project)"}
-DELAY = 2  # 禮貌爬取間隔（至少 2 秒）
-TIMEOUT = 15  # 單次 HTTP 請求逾時秒數
+DELAY = 2        # 預設禮貌爬取間隔（至少 2 秒）
+TIMEOUT = 15     # 單次 HTTP 請求逾時秒數
+MAX_PAGES_CAP = 5
 
 # ---- 資料來源設定（可依 README 教學新增） ----
 SOURCES = [
     {
         "name": "勞動部技能檢定中心－競賽最新消息",
         "url": "https://www.wdasec.gov.tw/News.aspx?n=BD34663BD4EC9F4C&sms=535E01AC52EFB5A7",
+        "page_url_template": "https://www.wdasec.gov.tw/News.aspx?n=BD34663BD4EC9F4C&sms=535E01AC52EFB5A7&page={page}&PageSize=20",
+        "max_pages": 2,
         "item": "div.in table tr",
         "title": "td a",
-        "title_attr": "title",          # 此站連結文字會被截斷，title 屬性有完整標題
-        "strip_prefix": "移至 ",         # 無障礙提示前綴
+        "title_attr": "title",
+        "strip_prefix": "移至 ",
         "link": "td a",
         "date": "td[data-title='發布日期']",
-        "date_type": "published",       # 此欄位為公告發布日，非報名截止日
+        "date_type": "published",
         "organizer": "勞動部勞動力發展署技能檢定中心",
+    },
+    {
+        "name": "全國高級中等學校技藝競賽－工業類",
+        "url": "https://sci-me.k12ea.gov.tw/Contest/ContestAnnounList?c_class=1",
+        "page_url_template": "https://sci-me.k12ea.gov.tw/Contest/ContestAnnounList?c_class=1&page={page}",
+        "max_pages": 2,
+        "item": "table tr",
+        "title": "a[href*='ContestView']",
+        "title_attr": "title",
+        "link": "a[href*='ContestView']",
+        "date": "td:first-child",
+        "date_type": "published",
+        "organizer": "教育部國民及學前教育署",
+    },
+    {
+        "name": "全國高級中等學校技藝競賽－商業類",
+        "url": "https://sci-me.k12ea.gov.tw/Contest/ContestAnnounList?c_class=2",
+        "max_pages": 1,
+        "item": "table tr",
+        "title": "a[href*='ContestView']",
+        "title_attr": "title",
+        "link": "a[href*='ContestView']",
+        "date": "td:first-child",
+        "date_type": "published",
+        "organizer": "教育部國民及學前教育署",
     },
     {
         "name": "國立臺灣科學教育館－科展資訊管理系統",
         "url": "https://twsf.ntsec.gov.tw/News.aspx?lang=1",
+        "page_url_template": "https://twsf.ntsec.gov.tw/News.aspx?lang=1&p={page}",
+        "max_pages": 2,
         "item": "div.NewsBox ul li.NewsBar",
         "title": "a",
         "title_attr": "title",
@@ -51,14 +89,72 @@ SOURCES = [
     {
         "name": "APCS 大學程式設計先修檢測－檢測公告",
         "url": "https://apcs.csie.ntnu.edu.tw/index.php/news/",
+        "page_url_template": "https://apcs.csie.ntnu.edu.tw/index.php/news/page/{page}/",
+        "max_pages": 2,
         "item": "div.row.d-flex.text-dark",
         "title": "a",
         "link": "a",
         "date": "div.col-md-3",
         "date_type": "published",
         "organizer": "國立臺灣師範大學（APCS 執行單位）",
-        "include_keywords": ["檢測", "報名", "APCS", "試場", "複查"],
-        "exclude_keywords": ["暫停服務"],
+        "detail_selector": "div.entry-content, article, main",
+    },
+    {
+        "name": "智慧鐵人創意競賽－最新消息",
+        "url": "https://ironman.creativity.edu.tw/",
+        "max_pages": 1,
+        "item": "div.list_item",
+        "title": "p.title",
+        "link": "a.item",
+        "date": "small.date",
+        "date_type": "published",
+        "organizer": "教育部青年發展署／智慧鐵人創意競賽",
+    },
+    {
+        "name": "資安技能金盾獎－最新消息",
+        "url": "https://csc.nics.nat.gov.tw/news.aspx",
+        "max_pages": 1,
+        "item": "div.News_T",
+        "title": "a",
+        "link": "a",
+        "date": "font",
+        "date_type": "published",
+        "organizer": "國家資通安全研究院",
+    },
+    {
+        "name": "全國學生音樂比賽－最新消息",
+        "url": "https://web.arte.gov.tw/music/News_M/NewsList.asp",
+        "max_pages": 1,
+        "item": "div.detail_listNewsBox ul li",
+        "title": "a",
+        "title_attr": "title",
+        "link": "a",
+        "date": "span.detail_newsDate",
+        "date_type": "published",
+        "organizer": "國立臺灣藝術教育館（全國學生音樂比賽）",
+    },
+    {
+        "name": "全國學生美術比賽－最新消息",
+        "url": "https://web.arte.gov.tw/NSAC/index_news.aspx",
+        "max_pages": 1,
+        "item": "ul li",
+        "title": "a[href*='news_show.aspx']",
+        "link": "a[href*='news_show.aspx']",
+        "date_from_item": True,
+        "date_type": "published",
+        "organizer": "國立臺灣藝術教育館（全國學生美術比賽）",
+    },
+    {
+        "name": "教育部國教署－即時新聞",
+        "url": "https://www.k12ea.gov.tw/Tw/News/K12eaNewsLlist?filter=9F92BBB7-0251-4CB7-BF06-82385FD996A0",
+        "max_pages": 1,
+        "fetch_detail": False,  # 遵守 Crawl-delay: 120 秒，僅抓列表頁以免超出 Actions 15 分鐘限制
+        "item": "ul.list_ul a[href*='K12eaNewsDetail']",
+        "title": "div.list_title",
+        "link": "_self",
+        "date": "div.list_subitem",
+        "date_type": "published",
+        "organizer": "教育部國民及學前教育署",
     },
 ]
 
@@ -86,7 +182,7 @@ def check_robots(url: str) -> tuple[bool, str, float]:
 
     crawl_delay = rp.crawl_delay(HEADERS["User-Agent"])
     effective_delay = max(DELAY, float(crawl_delay)) if crawl_delay else DELAY
-    if effective_delay > 30:
+    if effective_delay > 300:
         return False, f"robots.txt 要求 Crawl-delay={effective_delay:.0f} 秒過長，已略過", effective_delay
     return True, "robots.txt 允許爬取", effective_delay
 
@@ -123,15 +219,71 @@ def parse_date(text: str | None) -> str | None:
         return None
 
 
-def extract_deadline_from_text(text: str | None) -> str | None:
-    """若標題明確寫出『YYYY年MM月DD日止/截止』或民國年截止日，嘗試解析為截止日。"""
-    m = re.search(
-        r"((?:民國\s*)?\d{2,4}\s*[-/.年]\s*\d{1,2}\s*[-/.月]\s*\d{1,2})\s*日?\s*(?:止|截止)",
-        text or "",
-    )
-    if not m:
+def _build_date_from_parts(year: int, month: int, day: int) -> str | None:
+    """將年（含民國年）、月、日安全轉換為 ISO 日期字串。"""
+    if year <= 0:
         return None
-    return parse_date(m.group(1))
+    if year < 1911:
+        year += 1911
+    if year > 2100:
+        return None
+    try:
+        return date(year, month, day).isoformat()
+    except ValueError:
+        return None
+
+
+def extract_deadline_from_text(text: str | None) -> str | None:
+    """從公告標題或詳細頁內文擷取報名／徵件截止日期（支援區間取結束日與民國／西元年）。
+
+    找不到明確截止語意時回傳 None，絕不猜測或編造日期。
+    """
+    src = text or ""
+    if not src.strip():
+        return None
+
+    # 1. 優先比對明確區間「起始日 ~ / 至 / 到 結束日」（取結束日）
+    # 1a. 結束日也有完整年份（例：2026/11/23 ~ 2026/12/11、115年11月20日至115年12月25日）
+    full_range = re.finditer(
+        r"(?:報名|收件|投稿|徵件|開放|申請|初賽|比賽|期限)[^。\n]{0,40}?"
+        r"(?:民國\s*)?\d{2,4}\s*[-/.年]\s*\d{1,2}\s*[-/.月]\s*\d{1,2}\s*日?"
+        r"[^~\-至到]{0,20}(?:~|～|至|到|－|-)\s*【?\s*"
+        r"((?:民國\s*)?\d{2,4}\s*[-/.年]\s*\d{1,2}\s*[-/.月]\s*\d{1,2})",
+        src,
+    )
+    for m in full_range:
+        parsed = parse_date(m.group(1))
+        if parsed:
+            return parsed
+
+    # 1b. 結束日省略年份、沿用起始年份（例：115年11月24日至12月7日、2026/11/23 ~ 12/11）
+    short_range = re.finditer(
+        r"(?:報名|收件|投稿|徵件|開放|申請|期限)[^。\n]{0,40}?"
+        r"(?:民國\s*)?(\d{2,4})\s*[-/.年]\s*\d{1,2}\s*[-/.月]\s*\d{1,2}\s*日?"
+        r"[^~\-至到]{0,20}(?:~|～|至|到)\s*【?\s*"
+        r"(\d{1,2})\s*[-/.月]\s*(\d{1,2})",
+        src,
+    )
+    for m in short_range:
+        y, mo, d = map(int, m.groups())
+        parsed = _build_date_from_parts(y, mo, d)
+        if parsed:
+            return parsed
+
+    # 2. 明確單一截止日語句（例：報名至116年1月14日止、截止日期：2027-03-15）
+    single_patterns = [
+        r"(?:報名|收件|投稿|徵件|申請|繳交|上傳)[^。\n]{0,18}?(?:至|於|到|截止[日期時間]*[:：]?)\s*【?\s*"
+        r"((?:民國\s*)?\d{2,4}\s*[-/.年]\s*\d{1,2}\s*[-/.月]\s*\d{1,2})",
+        r"((?:民國\s*)?\d{2,4}\s*[-/.年]\s*\d{1,2}\s*[-/.月]\s*\d{1,2})\s*日?\s*】?\s*(?:前|止|截止)",
+    ]
+    for pat in single_patterns:
+        m = re.search(pat, src)
+        if m:
+            parsed = parse_date(m.group(1))
+            if parsed:
+                return parsed
+
+    return None
 
 
 def _extract_title(tag, src: dict) -> str:
@@ -160,8 +312,11 @@ def make_row(
     level: str | None = None,
     level_reason: str | None = None,
     category: str | None = None,
+    electronics_related: str | None = None,
+    typical_month: str | None = None,
+    eligibility: str | None = None,
 ) -> dict:
-    """整理成準備寫入資料庫的競賽字典，並自動計算學制分類、判斷依據與升學關聯。"""
+    """整理成準備寫入資料庫的競賽字典，並自動計算分類、電子科標籤、狀態與升學關聯。"""
     clean_title = (title or "").strip()
     clean_summary = (summary or "").strip()[:300]
     clean_org = (organizer or "").strip()
@@ -184,16 +339,99 @@ def make_row(
         "summary": clean_summary,
         "source": source,
         "deadline_source": deadline_source,
+        "electronics_related": electronics_related or is_electronics_related(text),
+        "typical_month": typical_month or "",
+        "eligibility": eligibility or "",
+        "status": compute_status(deadline),
     }
 
 
+def _fetch_detail_deadline(url: str, src: dict, delay_sec: float) -> str | None:
+    """抓取單筆競賽詳細頁嘗試擷取報名截止日；逾時或失敗時回傳 None 不中斷。"""
+    time.sleep(delay_sec)
+    try:
+        resp = requests.get(url, headers=HEADERS, timeout=TIMEOUT)
+        resp.raise_for_status()
+    except requests.exceptions.RequestException:
+        return None
+
+    resp.encoding = resp.apparent_encoding or resp.encoding or "utf-8"
+    soup = BeautifulSoup(resp.text, "html.parser")
+    for tag in soup.select("nav, header, footer, script, style"):
+        tag.decompose()
+
+    detail_sel = src.get("detail_selector") or "main, article, .area-essay, .content, #content"
+    main_el = soup.select_one(detail_sel) or soup.body or soup
+    detail_text = main_el.get_text(" ", strip=True)
+    return extract_deadline_from_text(detail_text)
+
+
+def merge_similar_rows(rows: list[dict]) -> tuple[list[dict], int]:
+    """將同一競賽的多則公告合併，保留較新且資訊較完整的一筆，回傳 (合併後清單, 合併筆數)。"""
+    merged_list: list[dict] = []
+    merged_count = 0
+
+    for row in rows:
+        matched_idx = None
+        for idx, existing in enumerate(merged_list):
+            if are_similar_contests(existing["title"], row["title"]):
+                matched_idx = idx
+                break
+
+        if matched_idx is None:
+            merged_list.append(row)
+            continue
+
+        merged_count += 1
+        existing = merged_list[matched_idx]
+        # 比較何者資訊較新／較完整（有 deadline 優先，其次比對 published_at）
+        row_score = (1 if row.get("deadline") else 0, row.get("published_at") or "")
+        ext_score = (1 if existing.get("deadline") else 0, existing.get("published_at") or "")
+        if row_score > ext_score:
+            winner, loser = dict(row), existing
+        else:
+            winner, loser = dict(existing), row
+
+        if not winner.get("deadline") and loser.get("deadline"):
+            winner["deadline"] = loser["deadline"]
+            winner["deadline_source"] = loser.get("deadline_source")
+            winner["status"] = compute_status(winner["deadline"])
+        if not winner.get("published_at") and loser.get("published_at"):
+            winner["published_at"] = loser["published_at"]
+        if len(loser.get("summary") or "") > len(winner.get("summary") or ""):
+            winner["summary"] = loser["summary"]
+        merged_list[matched_idx] = winner
+
+    return merged_list, merged_count
+
+
+def _page_url(src: dict, page: int) -> str:
+    """產生第 page 頁的請求網址。"""
+    if page == 1 or not src.get("page_url_template"):
+        return src["url"]
+    return src["page_url_template"].format(page=page)
+
+
+def _is_recent_for_detail(published_at: str | None) -> bool:
+    """只針對最近 180 天內的公告進一步抓詳細頁，避免對歷年舊文浪費請求。"""
+    if not published_at:
+        return True
+    try:
+        pub = date.fromisoformat(published_at)
+    except ValueError:
+        return True
+    return (date.today() - pub) <= timedelta(days=180)
+
+
 def crawl(src: dict) -> dict:
-    """爬取單一來源並寫入資料庫，回傳執行結果統計。單一來源失敗不會拋出例外中斷程式。"""
+    """爬取單一來源（含分頁、相關性過濾、同競賽合併與內頁截止日擷取）並寫入資料庫。"""
     result = {
         "name": src.get("name", src.get("url", "未命名來源")),
         "inserted": 0,
         "updated": 0,
         "skipped": 0,
+        "merged": 0,
+        "pages": 0,
         "error": None,
     }
 
@@ -202,74 +440,135 @@ def crawl(src: dict) -> dict:
         result["error"] = msg
         return result
 
-    # 同一主機檢查完 robots.txt 後先禮貌等待再抓取頁面
-    time.sleep(max(DELAY, wait_sec))
+    effective_delay = max(DELAY, wait_sec)
+    raw_max_pages = min(int(src.get("max_pages", 1)), MAX_PAGES_CAP)
+    # 若目標網站 Crawl-delay 較長（如國教署 120 秒），限制最多抓 2 頁以確保流程不超時
+    if effective_delay >= 60:
+        max_pages = min(raw_max_pages, 2)
+    elif not src.get("page_url_template"):
+        max_pages = 1
+    else:
+        max_pages = raw_max_pages
 
-    try:
-        resp = requests.get(src["url"], headers=HEADERS, timeout=TIMEOUT)
-        resp.raise_for_status()
-    except requests.exceptions.Timeout:
-        result["error"] = f"連線逾時（超過 {TIMEOUT} 秒）"
-        return result
-    except requests.exceptions.HTTPError as exc:
-        code = exc.response.status_code if exc.response is not None else "未知"
-        hint = "（網站可能擋掉雲端主機或 GitHub Actions IP）" if code in (403, 429) else ""
-        result["error"] = f"HTTP {code} 錯誤{hint}：{exc}"
-        return result
-    except requests.exceptions.RequestException as exc:
-        result["error"] = f"HTTP 請求失敗：{exc}"
-        return result
+    collected_rows: list[dict] = []
+    seen_urls: set[str] = set()
+    detail_fetches = 0
+    max_detail = int(src.get("max_detail", 6))
+    allow_detail = src.get("fetch_detail", True) and effective_delay <= 10
 
-    resp.encoding = resp.apparent_encoding or resp.encoding or "utf-8"
-    soup = BeautifulSoup(resp.text, "html.parser")
+    for page in range(1, max_pages + 1):
+        time.sleep(effective_delay)
+        page_url = _page_url(src, page)
 
-    items = soup.select(src["item"])
-    if not items:
-        result["error"] = f"找不到符合 selector `{src['item']}` 的項目（網頁可能已改版）"
-        return result
+        try:
+            resp = requests.get(page_url, headers=HEADERS, timeout=TIMEOUT)
+            resp.raise_for_status()
+        except requests.exceptions.Timeout:
+            if page == 1:
+                result["error"] = f"連線逾時（超過 {TIMEOUT} 秒）"
+                return result
+            break
+        except requests.exceptions.HTTPError as exc:
+            code = exc.response.status_code if exc.response is not None else "未知"
+            if page == 1:
+                hint = "（網站可能擋掉雲端主機或 GitHub Actions IP）" if code in (403, 429) else ""
+                result["error"] = f"HTTP {code} 錯誤{hint}：{exc}"
+                return result
+            break
+        except requests.exceptions.RequestException as exc:
+            if page == 1:
+                result["error"] = f"HTTP 請求失敗：{exc}"
+                return result
+            break
 
-    for it in items:
-        t = it.select_one(src["title"])
-        a = it.select_one(src["link"])
-        if not t or not a or not a.get("href"):
-            continue
-        href = a["href"].strip()
-        if not href or href.startswith("#") or href.lower().startswith("javascript:"):
-            continue
+        result["pages"] += 1
+        resp.encoding = resp.apparent_encoding or resp.encoding or "utf-8"
+        soup = BeautifulSoup(resp.text, "html.parser")
+        items = soup.select(src["item"])
 
-        title = _extract_title(t, src)
-        if not title:
-            continue
+        if not items:
+            if page == 1:
+                result["error"] = f"找不到符合 selector `{src['item']}` 的項目（網頁可能已改版）"
+                return result
+            break
 
-        item_text = it.get_text(" ", strip=True)
-        check_text = f"{title} {item_text}"
+        new_urls_on_page = 0
+        for it in items:
+            t = it.select_one(src["title"]) if src.get("title") else it
+            a = it if src.get("link") == "_self" else it.select_one(src["link"])
+            if not t or not a or not a.get("href"):
+                continue
+            href = a["href"].strip()
+            if not href or href.startswith("#") or href.lower().startswith("javascript:"):
+                continue
 
-        if src.get("exclude_keywords") and any(k in check_text for k in src["exclude_keywords"]):
-            result["skipped"] += 1
-            continue
-        if src.get("include_keywords") and not any(k in check_text for k in src["include_keywords"]):
-            result["skipped"] += 1
-            continue
+            full_url = urljoin(page_url, href)
+            if full_url in seen_urls:
+                continue
+            seen_urls.add(full_url)
+            new_urls_on_page += 1
 
-        d = it.select_one(src["date"]) if src.get("date") else None
-        parsed_date = parse_date(d.get_text(" ", strip=True)) if d else None
+            title = _extract_title(t, src)
+            if not title:
+                continue
 
-        if src.get("date_type") == "published":
-            published_at = parsed_date
-            deadline = extract_deadline_from_text(title)
-        else:
-            published_at = None
-            deadline = parsed_date
+            item_text = it.get_text(" ", strip=True)
+            check_text = f"{title} {item_text}"
 
-        row = make_row(
-            title=title,
-            url=urljoin(src["url"], href),
-            deadline=deadline,
-            organizer=src.get("organizer"),
-            summary=item_text,
-            source=src["name"],
-            published_at=published_at,
-        )
+            if src.get("exclude_keywords") and any(k in check_text for k in src["exclude_keywords"]):
+                result["skipped"] += 1
+                continue
+            if src.get("include_keywords") and not any(k in check_text for k in src["include_keywords"]):
+                result["skipped"] += 1
+                continue
+
+            relevant, _ = is_relevant_announcement(title, item_text)
+            if not relevant:
+                result["skipped"] += 1
+                continue
+
+            if src.get("date_from_item"):
+                parsed_date = parse_date(item_text)
+            else:
+                d = it.select_one(src["date"]) if src.get("date") else None
+                parsed_date = parse_date(d.get_text(" ", strip=True)) if d else None
+
+            if src.get("date_type") == "published":
+                published_at = parsed_date
+                deadline = extract_deadline_from_text(title)
+            else:
+                published_at = None
+                deadline = parsed_date
+
+            if (
+                deadline is None
+                and allow_detail
+                and detail_fetches < max_detail
+                and _is_recent_for_detail(published_at)
+            ):
+                deadline = _fetch_detail_deadline(full_url, src, effective_delay)
+                detail_fetches += 1
+
+            collected_rows.append(
+                make_row(
+                    title=title,
+                    url=full_url,
+                    deadline=deadline,
+                    organizer=src.get("organizer"),
+                    summary=item_text,
+                    source=src["name"],
+                    published_at=published_at,
+                )
+            )
+
+        # 若整頁沒有任何新連結（代表該站已翻到底或重複第一頁），停止分頁
+        if new_urls_on_page == 0:
+            break
+
+    merged_rows, merged_count = merge_similar_rows(collected_rows)
+    result["merged"] = merged_count
+
+    for row in merged_rows:
         status = db.upsert(row)
         if status == "inserted":
             result["inserted"] += 1
@@ -277,6 +576,25 @@ def crawl(src: dict) -> dict:
             result["updated"] += 1
 
     return result
+
+
+def cleanup_stale_noise() -> int:
+    """清除資料庫中由舊版爬蟲留下的非競賽雜訊（保留 manual.csv、手動新增與 catalog.csv）。"""
+    removed = 0
+    with db.conn() as c:
+        rows = c.execute(
+            "SELECT id, title, summary, source, deadline_source FROM contests"
+        ).fetchall()
+        for r in rows:
+            if r["source"] in ("manual.csv", "手動新增", "手動/CSV", "catalog.csv"):
+                continue
+            if r["deadline_source"] in ("manual", "catalog"):
+                continue
+            ok, _ = is_relevant_announcement(r["title"], r["summary"] or "")
+            if not ok:
+                c.execute("DELETE FROM contests WHERE id = ?", (r["id"],))
+                removed += 1
+    return removed
 
 
 def crawl_all(sources: list[dict] | None = None) -> list[dict]:
@@ -292,15 +610,23 @@ def crawl_all(sources: list[dict] | None = None) -> list[dict]:
                 "inserted": 0,
                 "updated": 0,
                 "skipped": 0,
+                "merged": 0,
+                "pages": 0,
                 "error": f"未預期錯誤：{exc}",
             }
         results.append(res)
         if res["error"]:
             print(f"[失敗] {res['name']} → {res['error']}")
         else:
+            extra = []
+            if res["skipped"]:
+                extra.append(f"過濾雜訊 {res['skipped']} 筆")
+            if res["merged"]:
+                extra.append(f"合併同競賽 {res['merged']} 筆")
+            extra_txt = f"（{'、'.join(extra)}）" if extra else ""
             print(
-                f"[成功] {res['name']} → 新增 {res['inserted']} 筆、更新 {res['updated']} 筆"
-                + (f"（略過 {res['skipped']} 筆非競賽公告）" if res["skipped"] else "")
+                f"[成功] {res['name']}（{res['pages']} 頁）→ "
+                f"新增 {res['inserted']} 筆、更新 {res['updated']} 筆{extra_txt}"
             )
         if idx < len(target_sources) - 1:
             time.sleep(DELAY)
@@ -339,7 +665,11 @@ if __name__ == "__main__":
         print(f"CSV 匯入完成 → 新增 {stats['inserted']} 筆、更新 {stats['updated']} 筆")
     else:
         results = crawl_all()
+        removed = cleanup_stale_noise()
         total_ins = sum(r["inserted"] for r in results)
         total_upd = sum(r["updated"] for r in results)
         failed = sum(1 for r in results if r["error"])
-        print(f"全部完成：共新增 {total_ins} 筆、更新 {total_upd} 筆、失敗來源 {failed} 個")
+        print(
+            f"全部完成：共新增 {total_ins} 筆、更新 {total_upd} 筆、"
+            f"清理舊雜訊 {removed} 筆、失敗來源 {failed} 個"
+        )

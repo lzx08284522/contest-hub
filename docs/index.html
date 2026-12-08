@@ -35,9 +35,13 @@
       <div>
         <h1 class="h4 mb-1">全國高中職升學競賽一覽</h1>
         <p class="text-muted small mb-0">
-          顯示 <strong id="resultCount">0</strong> 筆競賽公告
+          全站收錄共 <strong id="totalCount">0</strong> 筆
+          （<span class="text-success fw-semibold">報名中 <span id="openCount">0</span> 筆</span>、
+          <span class="text-secondary fw-semibold">待公告 <span id="pendingCount">0</span> 筆</span>）
           <span class="mx-1">｜</span>
-          資料更新時間：<span id="generatedAt">載入中...</span>
+          目前顯示 <strong id="resultCount">0</strong> 筆
+          <span class="mx-1">｜</span>
+          最後更新時間：<span id="generatedAt">載入中...</span>
         </p>
       </div>
       <div class="d-flex flex-wrap gap-2">
@@ -65,31 +69,49 @@
           </select>
         </div>
 
-        <div class="col-12 col-md-2">
+        <div class="col-6 col-md-2">
+          <label for="statusFilter" class="form-label small text-muted mb-1">報名狀態</label>
+          <select id="statusFilter" class="form-select form-select-sm">
+            <option value="">全部狀態</option>
+            <option value="報名中">報名中</option>
+            <option value="待公告">待公告</option>
+            <option value="已截止">已截止</option>
+          </select>
+        </div>
+
+        <div class="col-6 col-md-2">
           <label for="sortSelect" class="form-label small text-muted mb-1">排序方式</label>
           <select id="sortSelect" class="form-select form-select-sm">
-            <option value="deadline_asc">截止日（由近到遠）</option>
+            <option value="deadline_asc">報名中優先（由近到遠）</option>
             <option value="deadline_desc">截止日（由遠到近）</option>
             <option value="newest">最新公告優先</option>
           </select>
         </div>
 
-        <div class="col-12 col-md-4">
+        <div class="col-12 col-md-3">
           <label for="searchInput" class="form-label small text-muted mb-1">關鍵字搜尋</label>
           <input id="searchInput" type="search" class="form-control form-control-sm" placeholder="搜尋競賽名稱、主辦單位或摘要">
         </div>
 
-        <div class="col-12 col-md-2 d-grid">
-          <button id="resetBtn" type="button" class="btn btn-outline-secondary btn-sm">清除條件</button>
+        <div class="col-12 col-md-1 d-grid">
+          <button id="resetBtn" type="button" class="btn btn-outline-secondary btn-sm">清除</button>
         </div>
       </div>
 
-      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3 pt-2 border-top">
-        <div class="form-check form-switch mb-0">
-          <input class="form-check-input" type="checkbox" role="switch" id="upcomingOnly">
-          <label class="form-check-label small" for="upcomingOnly">
-            只顯示「尚未截止」的競賽（需有明確截止日期）
-          </label>
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mt-3 pt-2 border-top">
+        <div class="d-flex flex-wrap gap-3">
+          <div class="form-check form-switch mb-0">
+            <input class="form-check-input" type="checkbox" role="switch" id="upcomingOnly">
+            <label class="form-check-label small" for="upcomingOnly">
+              只顯示「報名中」
+            </label>
+          </div>
+          <div class="form-check form-switch mb-0">
+            <input class="form-check-input" type="checkbox" role="switch" id="electronicsOnly">
+            <label class="form-check-label small" for="electronicsOnly">
+              只看電子科／電機／物聯網／程式相關
+            </label>
+          </div>
         </div>
         <span class="small text-danger">升學關聯僅供參考，請以當年度簡章為準</span>
       </div>

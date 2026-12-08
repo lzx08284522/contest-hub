@@ -7,12 +7,16 @@ DB_PATH = Path(__file__).with_name("contests.db")
 
 # 預留給後續擴充與欄位自動檢查的新增欄位
 EXTRA_COLUMNS = {
-    "published_at": "TEXT",       # 官方公告日期 YYYY-MM-DD（區分公告日與截止日）
-    "level_reason": "TEXT",       # 高中/高職分類判斷依據（方便除錯與檢查）
-    "category": "TEXT",           # 競賽類別標籤（例如：技藝/技能、科學展覽、程式/資訊）
-    "deadline_source": "TEXT",    # 截止日來源：auto（爬蟲/自動）或 manual（手動/manual.csv）
-    "created_at": "TEXT",         # 建立時間
-    "updated_at": "TEXT",         # 更新時間
+    "published_at": "TEXT",         # 官方公告日期 YYYY-MM-DD（區分公告日與截止日）
+    "level_reason": "TEXT",         # 高中/高職分類判斷依據（方便除錯與檢查）
+    "category": "TEXT",             # 競賽類別標籤
+    "deadline_source": "TEXT",      # 截止日來源：auto（爬蟲） / manual（手動） / catalog（目錄）
+    "electronics_related": "TEXT",  # 是否與電子科／電機與電子群／物聯網／嵌入式／程式相關：是 / 否
+    "typical_month": "TEXT",        # 通常舉辦或報名月份（由 catalog.csv 提供）
+    "eligibility": "TEXT",          # 參賽對象說明
+    "status": "TEXT",               # 狀態：報名中 / 已截止 / 待公告
+    "created_at": "TEXT",           # 建立時間
+    "updated_at": "TEXT",           # 更新時間
 }
 
 
@@ -33,15 +37,19 @@ def init():
                 title TEXT NOT NULL,
                 organizer TEXT,
                 url TEXT UNIQUE,
-                deadline TEXT,          -- 截止日期 YYYY-MM-DD（抓不到或未公布存 NULL）
-                published_at TEXT,      -- 官方公告日期 YYYY-MM-DD
-                level TEXT,             -- 高中 / 高職 / 高中高職皆可 / 未分類
-                level_reason TEXT,      -- 判斷依據（記錄命中的關鍵字，方便除錯）
-                category TEXT,          -- 類別標籤
-                admission TEXT,         -- 升學關聯說明（僅供參考，請以當年度簡章為準）
+                deadline TEXT,              -- 截止日期 YYYY-MM-DD（抓不到或未公布存 NULL）
+                published_at TEXT,          -- 官方公告日期 YYYY-MM-DD
+                level TEXT,                 -- 高中 / 高職 / 高中高職皆可 / 未分類
+                level_reason TEXT,          -- 判斷依據（記錄命中的關鍵字，方便除錯）
+                category TEXT,              -- 類別標籤
+                admission TEXT,             -- 升學關聯說明（僅供參考，請以當年度簡章為準）
                 summary TEXT,
                 source TEXT,
-                deadline_source TEXT,   -- 截止日來源：auto / manual
+                deadline_source TEXT,       -- 截止日來源：auto / manual / catalog
+                electronics_related TEXT,   -- 是 / 否
+                typical_month TEXT,         -- 通常舉辦或報名月份
+                eligibility TEXT,           -- 參賽對象
+                status TEXT,                -- 報名中 / 已截止 / 待公告
                 created_at TEXT DEFAULT CURRENT_TIMESTAMP,
                 updated_at TEXT DEFAULT CURRENT_TIMESTAMP
             )
@@ -59,8 +67,10 @@ def init():
 def upsert(row: dict) -> str:
     """依 url 新增或更新一筆競賽資料，回傳 'inserted' 或 'updated'。
 
-    若既有資料或新資料的 deadline_source 為 'manual'，則手動設定的 deadline 優先，
-    不會被後續自動爬蟲覆蓋。
+    合併優先權：
+    1. manual.csv / 手動資料的 deadline 永遠優先，不會被爬蟲或目錄覆蓋。
+    2. catalog.csv 只補齊空白日期與目錄欄位（electronics_related、typical_month、eligibility），
+       不會覆蓋爬蟲或人工已取得的當年度 deadline 與公告日。
     """
     payload = {
         "title": row.get("title", "").strip(),
@@ -75,6 +85,10 @@ def upsert(row: dict) -> str:
         "summary": row.get("summary") or "",
         "source": row.get("source") or "",
         "deadline_source": row.get("deadline_source"),
+        "electronics_related": row.get("electronics_related") or "否",
+        "typical_month": row.get("typical_month") or "",
+        "eligibility": row.get("eligibility") or "",
+        "status": row.get("status") or "",
     }
     with conn() as c:
         existing = c.execute(
@@ -85,42 +99,82 @@ def upsert(row: dict) -> str:
             INSERT INTO contests(
                 title, organizer, url, deadline, published_at,
                 level, level_reason, category, admission, summary, source,
-                deadline_source, created_at, updated_at
+                deadline_source, electronics_related, typical_month, eligibility, status,
+                created_at, updated_at
             )
             VALUES(
                 :title, :organizer, :url, :deadline, :published_at,
                 :level, :level_reason, :category, :admission, :summary, :source,
-                :deadline_source, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+                :deadline_source, :electronics_related, :typical_month, :eligibility, :status,
+                CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
             )
             ON CONFLICT(url) DO UPDATE SET
-                title = excluded.title,
+                title = CASE
+                    WHEN excluded.deadline_source = 'catalog'
+                         AND contests.source NOT IN ('', 'catalog.csv')
+                    THEN contests.title
+                    ELSE excluded.title
+                END,
                 organizer = COALESCE(excluded.organizer, contests.organizer),
                 deadline = CASE
                     WHEN excluded.deadline_source = 'manual' THEN excluded.deadline
                     WHEN contests.deadline_source = 'manual' THEN contests.deadline
+                    WHEN excluded.deadline_source = 'catalog' THEN COALESCE(contests.deadline, excluded.deadline)
                     ELSE COALESCE(excluded.deadline, contests.deadline)
                 END,
                 deadline_source = CASE
                     WHEN excluded.deadline_source = 'manual' THEN 'manual'
                     WHEN contests.deadline_source = 'manual' THEN 'manual'
+                    WHEN excluded.deadline_source = 'catalog' THEN COALESCE(contests.deadline_source, excluded.deadline_source)
                     ELSE COALESCE(excluded.deadline_source, contests.deadline_source)
                 END,
                 published_at = COALESCE(excluded.published_at, contests.published_at),
-                level = excluded.level,
-                level_reason = excluded.level_reason,
-                category = excluded.category,
-                admission = excluded.admission,
+                level = CASE
+                    WHEN excluded.deadline_source = 'catalog' AND excluded.level != '未分類' THEN excluded.level
+                    WHEN contests.deadline_source = 'manual' THEN contests.level
+                    ELSE excluded.level
+                END,
+                level_reason = CASE
+                    WHEN excluded.deadline_source = 'catalog' AND excluded.level_reason != '' THEN excluded.level_reason
+                    WHEN contests.deadline_source = 'manual' THEN contests.level_reason
+                    ELSE excluded.level_reason
+                END,
+                category = CASE
+                    WHEN excluded.deadline_source = 'catalog' AND excluded.category != '' THEN excluded.category
+                    ELSE excluded.category
+                END,
+                admission = CASE
+                    WHEN excluded.admission != '' THEN excluded.admission
+                    ELSE contests.admission
+                END,
                 summary = CASE
+                    WHEN excluded.deadline_source = 'catalog' AND contests.summary != '' THEN contests.summary
                     WHEN excluded.summary != '' THEN excluded.summary
                     ELSE contests.summary
                 END,
                 source = CASE
-                    WHEN excluded.deadline_source = 'manual'
+                    WHEN excluded.deadline_source IN ('manual', 'catalog')
                          AND contests.source IS NOT NULL
                          AND contests.source != ''
-                         AND contests.source != 'manual.csv'
+                         AND contests.source NOT IN ('manual.csv', 'catalog.csv')
                     THEN contests.source
                     ELSE excluded.source
+                END,
+                electronics_related = CASE
+                    WHEN excluded.electronics_related = '是' OR contests.electronics_related = '是' THEN '是'
+                    ELSE '否'
+                END,
+                typical_month = CASE
+                    WHEN excluded.typical_month != '' THEN excluded.typical_month
+                    ELSE contests.typical_month
+                END,
+                eligibility = CASE
+                    WHEN excluded.eligibility != '' THEN excluded.eligibility
+                    ELSE contests.eligibility
+                END,
+                status = CASE
+                    WHEN excluded.status != '' THEN excluded.status
+                    ELSE contests.status
                 END,
                 updated_at = CURRENT_TIMESTAMP
             """,

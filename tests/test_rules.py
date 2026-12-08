@@ -1,4 +1,6 @@
-"""rules.py 單元測試：驗證高中／高職分類、判斷依據與升學關聯免責聲明。"""
+"""rules.py 單元測試：驗證高中／高職分類、相關性過濾、同競賽合併、狀態計算與免責聲明。"""
+
+from datetime import date
 
 import rules
 
@@ -51,3 +53,39 @@ def test_admission_notes_always_has_disclaimer():
         note = rules.admission_notes(text)
         assert rules.DISCLAIMER in note
         assert "保證" not in note
+
+
+def test_is_relevant_announcement_filters_noise():
+    assert rules.is_relevant_announcement("【報名訊息】第57屆全國技能競賽北中南區分區技能競賽開始報名")[0] is True
+    assert rules.is_relevant_announcement("24屆(2027)智慧鐵人創意競賽開始報名")[0] is True
+
+    # 雜訊與賽後名單應被過濾
+    assert rules.is_relevant_announcement("因應機房設備更新，官網暫停服務。")[0] is False
+    assert rules.is_relevant_announcement("【公開徵求】全國技能競賽裁判長遴選報名")[0] is False
+    assert rules.is_relevant_announcement("【甄選公告】勞動部委託辦理「116年度技能競賽有關工作」案")[0] is False
+    assert rules.is_relevant_announcement("【英雄榜】第56屆全國技能競賽英雄榜")[0] is False
+    assert rules.is_relevant_announcement("國教署表揚學校午餐輔導團")[0] is False
+
+
+def test_compute_status_and_electronics_related():
+    today = date(2026, 12, 8)
+    assert rules.compute_status("2027-01-14", today=today) == "報名中"
+    assert rules.compute_status("2026-12-08", today=today) == "報名中"
+    assert rules.compute_status("2026-12-07", today=today) == "已截止"
+    assert rules.compute_status(None, today=today) == "待公告"
+
+    assert rules.is_electronics_related("全國工業電子技藝競賽與物聯網實作") == "是"
+    assert rules.is_electronics_related("全國學生美術比賽書法類") == "否"
+
+
+def test_are_similar_contests_same_vs_different_edition():
+    assert rules.are_similar_contests(
+        "【簡章公告】116年第57屆全國技能競賽分區技能競賽簡章",
+        "【報名訊息】第57屆全國技能競賽北中南區分區技能競賽115年11月24日上午9時開始報名",
+    ) is True
+    # 不同屆別不應合併
+    assert rules.are_similar_contests(
+        "【簡章公告】115年第56屆全國技能競賽分區技能競賽簡章",
+        "【簡章公告】116年第57屆全國技能競賽分區技能競賽簡章",
+    ) is False
+
