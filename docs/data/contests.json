@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "generated_at": "2026-12-08T11:41:17+08:00",
+  "generated_at": "2026-12-08T11:46:50+08:00",
   "items": [
     {
-      "id": 152,
+      "id": 1,
       "title": "有關「115學年度全國學生音樂比賽」決賽上低音號指定曲【草案】預告，請惠予轉知所屬學校於115年8月17日前提供修正意...",
       "organizer": "國立臺灣藝術教育館（全國學生音樂比賽）",
       "url": "https://web.arte.gov.tw/music/News_M/disp.asp?id=1168",
@@ -22,7 +22,7 @@
       "status": "已截止"
     },
     {
-      "id": 35,
+      "id": 2,
       "title": "「2026年10月04日、11月01日檢測」即將開放報名",
       "organizer": "國立臺灣師範大學（APCS 執行單位）",
       "url": "https://apcs.csie.ntnu.edu.tw/index.php/2026/07/20260720/",
@@ -36,12 +36,12 @@
       "source": "APCS 大學程式設計先修檢測－檢測公告",
       "deadline_source": "auto",
       "electronics_related": "是",
-      "typical_month": null,
-      "eligibility": null,
+      "typical_month": "",
+      "eligibility": "",
       "status": "已截止"
     },
     {
-      "id": 113,
+      "id": 3,
       "title": "115學年度全國高級中等學校學生商業類技藝競賽第二階段報名作業115/8/17-115/9/11",
       "organizer": "教育部國民及學前教育署",
       "url": "https://sci-me.k12ea.gov.tw/Contest/ContestView?cont_id=11651",
@@ -60,7 +60,7 @@
       "status": "已截止"
     },
     {
-      "id": 160,
+      "id": 4,
       "title": "115學年度全國學生美術比賽實施要點",
       "organizer": "國立臺灣藝術教育館（全國學生美術比賽）",
       "url": "https://web.arte.gov.tw/NSAC/news_show.aspx?page=6",
@@ -79,7 +79,7 @@
       "status": "已截止"
     },
     {
-      "id": 157,
+      "id": 5,
       "title": "因應颱風影響115學年度全國學生美術比賽收件事宜",
       "organizer": "國立臺灣藝術教育館（全國學生美術比賽）",
       "url": "https://web.arte.gov.tw/NSAC/news_show.aspx?page=3",
@@ -98,7 +98,7 @@
       "status": "已截止"
     },
     {
-      "id": 147,
+      "id": 6,
       "title": "2027 第24屆智慧鐵人創意競賽 紀錄報導團隊小記者招募",
       "organizer": "教育部青年發展署／智慧鐵人創意競賽",
       "url": "https://ironman.creativity.edu.tw/page/news/show.aspx?num=105&kind=8",
@@ -117,7 +117,7 @@
       "status": "已截止"
     },
     {
-      "id": 32,
+      "id": 7,
       "title": "「2027年01月10日、03月14日檢測」即將開放報名",
       "organizer": "國立臺灣師範大學（APCS 執行單位）",
       "url": "https://apcs.csie.ntnu.edu.tw/index.php/2026/11/20261109/",
@@ -131,12 +131,12 @@
       "source": "APCS 大學程式設計先修檢測－檢測公告",
       "deadline_source": "auto",
       "electronics_related": "是",
-      "typical_month": null,
-      "eligibility": null,
+      "typical_month": "",
+      "eligibility": "",
       "status": "報名中"
     },
     {
-      "id": 149,
+      "id": 8,
       "title": "決賽報名系統開放時間：【115 年11 月20 日 】9 時 至 【115年12 月25 日】17 時 ( 為給予各縣...",
       "organizer": "國立臺灣藝術教育館（全國學生音樂比賽）",
       "url": "https://web.arte.gov.tw/music/News_M/disp.asp?id=1116",
@@ -155,7 +155,7 @@
       "status": "報名中"
     },
     {
-      "id": 77,
+      "id": 9,
       "title": "115學年度全國科技教育創意實作競賽（科技任務組）",
       "organizer": "教育部國民及學前教育署",
       "url": "https://cirn.k12ea.gov.tw/Web1240/index.aspx",
@@ -174,7 +174,7 @@
       "status": "報名中"
     },
     {
-      "id": 76,
+      "id": 10,
       "title": "115學年度第2學期全國高級中等學校閱讀心得寫作比賽",
       "organizer": "全國高級中等學校圖書館輔導團",
       "url": "https://www.shs.edu.tw/Customer/Information/OverIndex",
@@ -193,7 +193,7 @@
       "status": "報名中"
     },
     {
-      "id": 75,
+      "id": 11,
       "title": "115學年度第2學期全國高級中等學校小論文寫作比賽",
       "organizer": "全國高級中等學校圖書館輔導團",
       "url": "https://www.shs.edu.tw/Customer/Information/EssayIndex",
@@ -212,7 +212,7 @@
       "status": "報名中"
     },
     {
-      "id": 95,
+      "id": 12,
       "title": "115工科賽各職種_學術科試題",
       "organizer": "教育部國民及學前教育署",
       "url": "https://sci-me.k12ea.gov.tw/Contest/ContestView?cont_id=11876",
@@ -231,7 +231,7 @@
       "status": "待公告"
     },
     {
-      "id": 114,
+      "id": 13,
       "title": "115學年度全國高級中等學校學生商業類技藝競賽頒獎典禮--線上直播連結",
       "organizer": "教育部國民及學前教育署",
       "url": "https://sci-me.k12ea.gov.tw/Contest/ContestView?cont_id=11887",
@@ -250,7 +250,7 @@
       "status": "待公告"
     },
     {
-      "id": 115,
+      "id": 14,
       "title": "115學年度商業類技藝競賽數位動畫、會計資訊及商業簡報職種學科試題疑義結果公告",
       "organizer": "教育部國民及學前教育署",
       "url": "https://sci-me.k12ea.gov.tw/Contest/ContestView?cont_id=11881",
@@ -269,7 +269,7 @@
       "status": "待公告"
     },
     {
-      "id": 116,
+      "id": 15,
       "title": "115學年度商業類技藝競賽學科試題及答案公告（網頁設計、程式設計、文書處理、電腦繪圖、會計資訊、商業簡報、數位動畫）",
       "organizer": "教育部國民及學前教育署",
       "url": "https://sci-me.k12ea.gov.tw/Contest/ContestView?cont_id=11874",
@@ -288,7 +288,7 @@
       "status": "待公告"
     },
     {
-      "id": 117,
+      "id": 16,
       "title": "115全國商科技藝競賽職場英文及平面設計學科試題及答案",
       "organizer": "教育部國民及學前教育署",
       "url": "https://sci-me.k12ea.gov.tw/Contest/ContestView?cont_id=11870",
@@ -307,7 +307,7 @@
       "status": "待公告"
     },
     {
-      "id": 120,
+      "id": 17,
       "title": "職場英文進入第二階段競賽名單公告",
       "organizer": "教育部國民及學前教育署",
       "url": "https://sci-me.k12ea.gov.tw/Contest/ContestView?cont_id=11873",
@@ -326,7 +326,7 @@
       "status": "待公告"
     },
     {
-      "id": 145,
+      "id": 18,
       "title": "24屆(2027)智慧鐵人創意競賽開始報名",
       "organizer": "教育部青年發展署／智慧鐵人創意競賽",
       "url": "https://ironman.creativity.edu.tw/page/news/show.aspx?num=109&kind=8",
@@ -345,7 +345,7 @@
       "status": "待公告"
     },
     {
-      "id": 121,
+      "id": 19,
       "title": "115全國商科技藝競賽交通資訊再次提醒",
       "organizer": "教育部國民及學前教育署",
       "url": "https://sci-me.k12ea.gov.tw/Contest/ContestView?cont_id=11862",
@@ -364,7 +364,7 @@
       "status": "待公告"
     },
     {
-      "id": 100,
+      "id": 20,
       "title": "115工科賽_22測量職種賽後檢討會會議資料",
       "organizer": "教育部國民及學前教育署",
       "url": "https://sci-me.k12ea.gov.tw/Contest/ContestView?cont_id=11855",
@@ -383,7 +383,7 @@
       "status": "待公告"
     },
     {
-      "id": 101,
+      "id": 21,
       "title": "115工科賽_14車床職種_賽後檢討會議資料",
       "organizer": "教育部國民及學前教育署",
       "url": "https://sci-me.k12ea.gov.tw/Contest/ContestView?cont_id=11854",
@@ -402,7 +402,7 @@
       "status": "待公告"
     },
     {
-      "id": 2,
+      "id": 22,
       "title": "【報名訊息】第57屆全國技能競賽北中南區分區技能競賽115年11月24日上午9時開始報名",
       "organizer": "勞動部勞動力發展署技能檢定中心",
       "url": "https://www.wdasec.gov.tw/News_Content.aspx?n=BD34663BD4EC9F4C&sms=535E01AC52EFB5A7&s=882902DA0B0ABE68",
@@ -412,16 +412,16 @@
       "level_reason": "命中高職關鍵字（技能競賽、技能檢定、全國技能、分區技能競賽）",
       "category": "技藝/技能",
       "admission": "高職：可能關聯四技二專「技優甄審／技優保送」，實際資格需符合得獎名次、職類與當年度簡章規定（僅供參考，請以當年度簡章為準）",
-      "summary": "【報名訊息】第57屆全國技能競賽北中南區分區技能競賽11... 115-11-24 7909",
+      "summary": "【報名訊息】第57屆全國技能競賽北中南區分區技能競賽11... 115-11-24 7911",
       "source": "勞動部技能檢定中心－競賽最新消息",
       "deadline_source": null,
       "electronics_related": "否",
-      "typical_month": null,
-      "eligibility": null,
+      "typical_month": "",
+      "eligibility": "",
       "status": "待公告"
     },
     {
-      "id": 97,
+      "id": 23,
       "title": "115學年度車床工職類領隊會議簡報",
       "organizer": "教育部國民及學前教育署",
       "url": "https://sci-me.k12ea.gov.tw/Contest/ContestView?cont_id=11848",
@@ -440,7 +440,7 @@
       "status": "待公告"
     },
     {
-      "id": 102,
+      "id": 24,
       "title": "115 學年度全國工科技能競賽—高速車床精度需求(上網公告周知)",
       "organizer": "教育部國民及學前教育署",
       "url": "https://sci-me.k12ea.gov.tw/Contest/ContestView?cont_id=11790",
@@ -459,7 +459,7 @@
       "status": "待公告"
     },
     {
-      "id": 103,
+      "id": 25,
       "title": "14車床職類選手試車之注意事項(115北科附工)",
       "organizer": "教育部國民及學前教育署",
       "url": "https://sci-me.k12ea.gov.tw/Contest/ContestView?cont_id=11789",
@@ -478,7 +478,7 @@
       "status": "待公告"
     },
     {
-      "id": 99,
+      "id": 26,
       "title": "115學年度工業類科技藝競賽-安全鞋廠商贊助「車床選手」、「鉗工選手」安全鞋一雙，請上網填具表單",
       "organizer": "教育部國民及學前教育署",
       "url": "https://sci-me.k12ea.gov.tw/Contest/ContestView?cont_id=11786",
@@ -497,7 +497,7 @@
       "status": "待公告"
     },
     {
-      "id": 122,
+      "id": 27,
       "title": "11 5 學年度全國高級中等學校學生商業類技藝競賽 各職種參賽人數及獲獎人數統計表",
       "organizer": "教育部國民及學前教育署",
       "url": "https://sci-me.k12ea.gov.tw/Contest/ContestView?cont_id=11787",
@@ -516,7 +516,7 @@
       "status": "待公告"
     },
     {
-      "id": 104,
+      "id": 28,
       "title": "工業配線職種-電腦規格、電腦測試時間、編輯軟體版本公告",
       "organizer": "教育部國民及學前教育署",
       "url": "https://sci-me.k12ea.gov.tw/Contest/ContestView?cont_id=11759",
@@ -535,7 +535,7 @@
       "status": "待公告"
     },
     {
-      "id": 105,
+      "id": 29,
       "title": "115學年度機器手臂技術職種－賽前競賽說明及相關資料公告",
       "organizer": "教育部國民及學前教育署",
       "url": "https://sci-me.k12ea.gov.tw/Contest/ContestView?cont_id=11749",
@@ -554,7 +554,7 @@
       "status": "待公告"
     },
     {
-      "id": 123,
+      "id": 30,
       "title": "公告115商業類技藝競賽文書處理職種第六題模擬試題(巨集及資料前處理範例)",
       "organizer": "教育部國民及學前教育署",
       "url": "https://sci-me.k12ea.gov.tw/Contest/ContestView?cont_id=11743",
@@ -573,7 +573,7 @@
       "status": "待公告"
     },
     {
-      "id": 7,
+      "id": 31,
       "title": "【簡章公告】116年第57屆全國技能競賽分區技能競賽簡章",
       "organizer": "勞動部勞動力發展署技能檢定中心",
       "url": "https://www.wdasec.gov.tw/News_Content.aspx?n=BD34663BD4EC9F4C&sms=535E01AC52EFB5A7&s=F1CB56AB3FF4270F",
@@ -587,12 +587,12 @@
       "source": "勞動部技能檢定中心－競賽最新消息",
       "deadline_source": null,
       "electronics_related": "否",
-      "typical_month": null,
-      "eligibility": null,
+      "typical_month": "",
+      "eligibility": "",
       "status": "待公告"
     },
     {
-      "id": 158,
+      "id": 32,
       "title": "115學年度全國學生美術比賽現場創作公告事宜",
       "organizer": "國立臺灣藝術教育館（全國學生美術比賽）",
       "url": "https://web.arte.gov.tw/NSAC/news_show.aspx?page=4",
@@ -611,7 +611,7 @@
       "status": "待公告"
     },
     {
-      "id": 98,
+      "id": 33,
       "title": "115工科賽_29機器手臂技術職種_工程筆記公版公告",
       "organizer": "教育部國民及學前教育署",
       "url": "https://sci-me.k12ea.gov.tw/Contest/ContestView?cont_id=11728",
@@ -630,7 +630,7 @@
       "status": "待公告"
     },
     {
-      "id": 146,
+      "id": 34,
       "title": "【重要聲明】智慧鐵人競賽官方 Facebook 粉絲專頁遷移暨平台異動公告",
       "organizer": "教育部青年發展署／智慧鐵人創意競賽",
       "url": "https://ironman.creativity.edu.tw/page/news/show.aspx?num=106&kind=1",
@@ -649,7 +649,7 @@
       "status": "待公告"
     },
     {
-      "id": 106,
+      "id": 35,
       "title": "115工科賽_29機器手臂技術最新教材與程式碼更新115.10.08",
       "organizer": "教育部國民及學前教育署",
       "url": "https://sci-me.k12ea.gov.tw/Contest/ContestView?cont_id=11725",
@@ -668,7 +668,7 @@
       "status": "待公告"
     },
     {
-      "id": 150,
+      "id": 36,
       "title": "115學年度全國學生音樂比賽指定曲【個人項目】相關內容修正及補充說明",
       "organizer": "國立臺灣藝術教育館（全國學生音樂比賽）",
       "url": "https://web.arte.gov.tw/music/News_M/disp.asp?id=1175",
@@ -687,7 +687,7 @@
       "status": "待公告"
     },
     {
-      "id": 107,
+      "id": 37,
       "title": "115工科賽_機械人手臂_物件檔和放置板與物件說明書",
       "organizer": "教育部國民及學前教育署",
       "url": "https://sci-me.k12ea.gov.tw/Contest/ContestView?cont_id=11720",
@@ -706,7 +706,7 @@
       "status": "待公告"
     },
     {
-      "id": 108,
+      "id": 38,
       "title": "115工科技藝競賽車床職種車床試題第一階段草圖公告",
       "organizer": "教育部國民及學前教育署",
       "url": "https://sci-me.k12ea.gov.tw/Contest/ContestView?cont_id=11718",
@@ -725,7 +725,7 @@
       "status": "待公告"
     },
     {
-      "id": 119,
+      "id": 39,
       "title": "115商業類技藝競賽參賽學校校旗繳交及更換事宜，詳如說明。",
       "organizer": "教育部國民及學前教育署",
       "url": "https://sci-me.k12ea.gov.tw/Contest/ContestView?cont_id=11714",
@@ -744,7 +744,7 @@
       "status": "待公告"
     },
     {
-      "id": 6,
+      "id": 40,
       "title": "【第19屆身障賽-選手專區】英雄榜、參賽證明、免術證明、颱風因應、計畫、簡章、競賽規則、選手須知、賽場平面圖、住宿須知、修正條文、風災應變…等",
       "organizer": "勞動部勞動力發展署技能檢定中心",
       "url": "https://www.wdasec.gov.tw/News_Content.aspx?n=BD34663BD4EC9F4C&sms=535E01AC52EFB5A7&s=A7C27FD7457C574E",
@@ -758,12 +758,12 @@
       "source": "勞動部技能檢定中心－競賽最新消息",
       "deadline_source": null,
       "electronics_related": "否",
-      "typical_month": null,
-      "eligibility": null,
+      "typical_month": "",
+      "eligibility": "",
       "status": "待公告"
     },
     {
-      "id": 124,
+      "id": 41,
       "title": "提供程式設計評測系統相關網址及表件",
       "organizer": "教育部國民及學前教育署",
       "url": "https://sci-me.k12ea.gov.tw/Contest/ContestView?cont_id=11707",
@@ -782,7 +782,7 @@
       "status": "待公告"
     },
     {
-      "id": 118,
+      "id": 42,
       "title": "115商業類技藝競賽重要日程表及競賽活動日程表(更新職場英文賽後講評時間)",
       "organizer": "教育部國民及學前教育署",
       "url": "https://sci-me.k12ea.gov.tw/Contest/ContestView?cont_id=11702",
@@ -801,7 +801,7 @@
       "status": "待公告"
     },
     {
-      "id": 22,
+      "id": 43,
       "title": "2027年臺灣國際科學展覽會國內學生報名作業注意事項請至文件下載區下載",
       "organizer": "國立臺灣科學教育館",
       "url": "https://twsf.ntsec.gov.tw/Article.aspx?a=36&lang=1",
@@ -820,7 +820,7 @@
       "status": "待公告"
     },
     {
-      "id": 148,
+      "id": 44,
       "title": "115年度資安技能金盾獎競賽「線上報名開跑」、「地點時程搶先看」！",
       "organizer": "國家資通安全研究院",
       "url": "https://csc.nics.nat.gov.tw/news_in.aspx?sno=178",
@@ -839,7 +839,7 @@
       "status": "待公告"
     },
     {
-      "id": 109,
+      "id": 45,
       "title": "115工科賽_29_機械手臂技術_競賽相關資料",
       "organizer": "教育部國民及學前教育署",
       "url": "https://sci-me.k12ea.gov.tw/Contest/ContestView?cont_id=11700",
@@ -858,7 +858,7 @@
       "status": "待公告"
     },
     {
-      "id": 151,
+      "id": 46,
       "title": "115學年度全國學生音樂比賽 【決賽】個人項目上低音號類組指定曲公告",
       "organizer": "國立臺灣藝術教育館（全國學生音樂比賽）",
       "url": "https://web.arte.gov.tw/music/News_M/disp.asp?id=1172",
@@ -877,7 +877,7 @@
       "status": "待公告"
     },
     {
-      "id": 125,
+      "id": 47,
       "title": "115學年度商業類學生技藝競賽「服務調查」相關事宜",
       "organizer": "教育部國民及學前教育署",
       "url": "https://sci-me.k12ea.gov.tw/Contest/ContestView?cont_id=11654",
@@ -896,7 +896,7 @@
       "status": "待公告"
     },
     {
-      "id": 153,
+      "id": 48,
       "title": "115學年度全國學生音樂比賽【決賽】指定曲公告",
       "organizer": "國立臺灣藝術教育館（全國學生音樂比賽）",
       "url": "https://web.arte.gov.tw/music/News_M/disp.asp?id=1167",
@@ -915,7 +915,7 @@
       "status": "待公告"
     },
     {
-      "id": 154,
+      "id": 49,
       "title": "檢送「115學年度全國學生音樂比賽【決賽】實施要點」1份，請查照轉知。",
       "organizer": "國立臺灣藝術教育館（全國學生音樂比賽）",
       "url": "https://web.arte.gov.tw/music/News_M/disp.asp?id=1166",
@@ -934,7 +934,7 @@
       "status": "待公告"
     },
     {
-      "id": 96,
+      "id": 50,
       "title": "115學年全國高級中等學校學生工業類技藝競賽 【各職種競賽公告115.11.23更新】",
       "organizer": "教育部國民及學前教育署",
       "url": "https://sci-me.k12ea.gov.tw/Contest/ContestView?cont_id=11647",
@@ -953,7 +953,7 @@
       "status": "待公告"
     },
     {
-      "id": 159,
+      "id": 51,
       "title": "114學年度全國學生美術比賽巡迴展「特優作品」退件",
       "organizer": "國立臺灣藝術教育館（全國學生美術比賽）",
       "url": "https://web.arte.gov.tw/NSAC/news_show.aspx?page=5",
@@ -972,7 +972,7 @@
       "status": "待公告"
     },
     {
-      "id": 10,
+      "id": 52,
       "title": "【第56屆全國賽-選手專區】計畫、簡章、競賽規則、選手須知、修正條文、風災應變、住宿補助…等(持續更新中)",
       "organizer": "勞動部勞動力發展署技能檢定中心",
       "url": "https://www.wdasec.gov.tw/News_Content.aspx?n=BD34663BD4EC9F4C&sms=535E01AC52EFB5A7&s=FEC382A822B89BF2",
@@ -986,12 +986,12 @@
       "source": "勞動部技能檢定中心－競賽最新消息",
       "deadline_source": null,
       "electronics_related": "否",
-      "typical_month": null,
-      "eligibility": null,
+      "typical_month": "",
+      "eligibility": "",
       "status": "待公告"
     },
     {
-      "id": 155,
+      "id": 53,
       "title": "有關「114學年度全國學生音樂比賽」特優獎盃寄送說明",
       "organizer": "國立臺灣藝術教育館（全國學生音樂比賽）",
       "url": "https://web.arte.gov.tw/music/News_M/disp.asp?id=1164",
@@ -1010,7 +1010,7 @@
       "status": "待公告"
     },
     {
-      "id": 161,
+      "id": 54,
       "title": "114學年度全國學生美術比賽優勝作品專輯電子書",
       "organizer": "國立臺灣藝術教育館（全國學生美術比賽）",
       "url": "https://web.arte.gov.tw/NSAC/news_show.aspx?page=7",
@@ -1029,7 +1029,7 @@
       "status": "待公告"
     },
     {
-      "id": 126,
+      "id": 55,
       "title": "115學年度全國高級中等學校商業類技藝競賽住宿參考資料",
       "organizer": "教育部國民及學前教育署",
       "url": "https://sci-me.k12ea.gov.tw/Contest/ContestView?cont_id=11624",
@@ -1048,7 +1048,7 @@
       "status": "待公告"
     },
     {
-      "id": 110,
+      "id": 56,
       "title": "競賽地點附近飯店及交通路線規劃",
       "organizer": "教育部國民及學前教育署",
       "url": "https://sci-me.k12ea.gov.tw/Contest/ContestView?cont_id=11620",
@@ -1067,7 +1067,7 @@
       "status": "待公告"
     },
     {
-      "id": 111,
+      "id": 57,
       "title": "競賽地點附近餐廳及便當店資訊",
       "organizer": "教育部國民及學前教育署",
       "url": "https://sci-me.k12ea.gov.tw/Contest/ContestView?cont_id=11619",
@@ -1086,7 +1086,7 @@
       "status": "待公告"
     },
     {
-      "id": 112,
+      "id": 58,
       "title": "競賽地點附近飯店資訊",
       "organizer": "教育部國民及學前教育署",
       "url": "https://sci-me.k12ea.gov.tw/Contest/ContestView?cont_id=11618",
@@ -1105,7 +1105,7 @@
       "status": "待公告"
     },
     {
-      "id": 27,
+      "id": 59,
       "title": "第66屆全國科展補充規定事項公告，請本(66)屆參展師生詳閱。",
       "organizer": "國立臺灣科學教育館",
       "url": "https://twsf.ntsec.gov.tw/News-Content.aspx?lang=1&nid=1492&p=1&title=",
@@ -1119,12 +1119,12 @@
       "source": "國立臺灣科學教育館－科展資訊管理系統",
       "deadline_source": null,
       "electronics_related": "否",
-      "typical_month": null,
-      "eligibility": null,
+      "typical_month": "",
+      "eligibility": "",
       "status": "待公告"
     },
     {
-      "id": 11,
+      "id": 60,
       "title": "【競賽報名】4/20~4/27受理114學年度直轄市、縣(市)政府國中技藝競賽優勝選手報名參加第56屆全國賽青少年組",
       "organizer": "勞動部勞動力發展署技能檢定中心",
       "url": "https://www.wdasec.gov.tw/News_Content.aspx?n=BD34663BD4EC9F4C&sms=535E01AC52EFB5A7&s=A0C94264AE211010",
@@ -1138,12 +1138,12 @@
       "source": "勞動部技能檢定中心－競賽最新消息",
       "deadline_source": null,
       "electronics_related": "否",
-      "typical_month": null,
-      "eligibility": null,
+      "typical_month": "",
+      "eligibility": "",
       "status": "待公告"
     },
     {
-      "id": 37,
+      "id": 61,
       "title": "「2026年06月07日、07月05日檢測」即將開放報名",
       "organizer": "國立臺灣師範大學（APCS 執行單位）",
       "url": "https://apcs.csie.ntnu.edu.tw/index.php/2026/03/20260316/",
@@ -1157,12 +1157,12 @@
       "source": "APCS 大學程式設計先修檢測－檢測公告",
       "deadline_source": null,
       "electronics_related": "是",
-      "typical_month": null,
-      "eligibility": null,
+      "typical_month": "",
+      "eligibility": "",
       "status": "待公告"
     },
     {
-      "id": 162,
+      "id": 62,
       "title": "114學年度全國學生美術比賽獎狀簽收",
       "organizer": "國立臺灣藝術教育館（全國學生美術比賽）",
       "url": "https://web.arte.gov.tw/NSAC/news_show.aspx?page=8",
@@ -1181,7 +1181,7 @@
       "status": "待公告"
     },
     {
-      "id": 12,
+      "id": 63,
       "title": "公告「第19屆全國身心障礙者技能競賽暨第11屆國際展能節職業技能競賽國手選拔賽實施計畫」",
       "organizer": "勞動部勞動力發展署技能檢定中心",
       "url": "https://www.wdasec.gov.tw/News_Content.aspx?n=BD34663BD4EC9F4C&sms=535E01AC52EFB5A7&s=B82A30CF650C61D8",
@@ -1195,12 +1195,12 @@
       "source": "勞動部技能檢定中心－競賽最新消息",
       "deadline_source": null,
       "electronics_related": "否",
-      "typical_month": null,
-      "eligibility": null,
+      "typical_month": "",
+      "eligibility": "",
       "status": "待公告"
     },
     {
-      "id": 29,
+      "id": 64,
       "title": "英雄出少年 2026臺灣國際科學展覽會菁英輩出",
       "organizer": "國立臺灣科學教育館",
       "url": "https://twsf.ntsec.gov.tw/News-Content.aspx?lang=1&nid=1488&p=1&title=",
@@ -1214,12 +1214,12 @@
       "source": "國立臺灣科學教育館－科展資訊管理系統",
       "deadline_source": null,
       "electronics_related": "否",
-      "typical_month": null,
-      "eligibility": null,
+      "typical_month": "",
+      "eligibility": "",
       "status": "待公告"
     },
     {
-      "id": 133,
+      "id": 65,
       "title": "歷屆最多超過30國青少年科學家聚首「2026年臺灣國際科學展覽會」今盛大開幕",
       "organizer": "國立臺灣科學教育館",
       "url": "https://twsf.ntsec.gov.tw/News-Content.aspx?lang=1&nid=1482&p=2&title=",
@@ -1238,7 +1238,7 @@
       "status": "待公告"
     },
     {
-      "id": 134,
+      "id": 66,
       "title": "國內外參賽團隊創新高-「2026臺灣國際科學展覽會」盛大展開",
       "organizer": "國立臺灣科學教育館",
       "url": "https://twsf.ntsec.gov.tw/News-Content.aspx?lang=1&nid=1481&p=2&title=",
@@ -1257,7 +1257,7 @@
       "status": "待公告"
     },
     {
-      "id": 135,
+      "id": 67,
       "title": "2026年臺灣國際科學展覽會專屬網頁上線囉!!",
       "organizer": "國立臺灣科學教育館",
       "url": "https://twsf.ntsec.gov.tw/activity/race-2/TISF2026/index.html",
@@ -1276,7 +1276,7 @@
       "status": "待公告"
     },
     {
-      "id": 13,
+      "id": 68,
       "title": "【競賽報名】教育部推薦114學年度高中技藝競賽前3名參加第56屆全國技能競賽青年組選手注意事項",
       "organizer": "勞動部勞動力發展署技能檢定中心",
       "url": "https://www.wdasec.gov.tw/News_Content.aspx?n=BD34663BD4EC9F4C&sms=535E01AC52EFB5A7&s=B808B952F400603C",
@@ -1290,12 +1290,12 @@
       "source": "勞動部技能檢定中心－競賽最新消息",
       "deadline_source": null,
       "electronics_related": "否",
-      "typical_month": null,
-      "eligibility": null,
+      "typical_month": "",
+      "eligibility": "",
       "status": "待公告"
     },
     {
-      "id": 14,
+      "id": 69,
       "title": "【公告】114學年度國民中學學生技藝競賽得參加全國技能競賽青少年組相關職類對照表",
       "organizer": "勞動部勞動力發展署技能檢定中心",
       "url": "https://www.wdasec.gov.tw/News_Content.aspx?n=BD34663BD4EC9F4C&sms=535E01AC52EFB5A7&s=00C28194237A1306",
@@ -1309,12 +1309,12 @@
       "source": "勞動部技能檢定中心－競賽最新消息",
       "deadline_source": null,
       "electronics_related": "否",
-      "typical_month": null,
-      "eligibility": null,
+      "typical_month": "",
+      "eligibility": "",
       "status": "待公告"
     },
     {
-      "id": 163,
+      "id": 70,
       "title": "114學年度全國學生美術比賽頒獎典禮(特優得獎者)出席意願調查暨作品介紹語音事宜",
       "organizer": "國立臺灣藝術教育館（全國學生美術比賽）",
       "url": "https://web.arte.gov.tw/NSAC/news_show.aspx?page=9",
@@ -1333,7 +1333,7 @@
       "status": "待公告"
     },
     {
-      "id": 127,
+      "id": 71,
       "title": "114學年度全國高級中等學校學生商業類技藝競賽檢討會議資訊公告",
       "organizer": "教育部國民及學前教育署",
       "url": "https://sci-me.k12ea.gov.tw/Contest/ContestView?cont_id=11463",
@@ -1352,7 +1352,7 @@
       "status": "待公告"
     },
     {
-      "id": 128,
+      "id": 72,
       "title": "114學年度商業類技藝競賽網頁設計術科試題",
       "organizer": "教育部國民及學前教育署",
       "url": "https://sci-me.k12ea.gov.tw/Contest/ContestView?cont_id=11465",
@@ -1371,7 +1371,7 @@
       "status": "待公告"
     },
     {
-      "id": 15,
+      "id": 73,
       "title": "【簡章公告】115年第56屆全國技能競賽分區技能競賽簡章",
       "organizer": "勞動部勞動力發展署技能檢定中心",
       "url": "https://www.wdasec.gov.tw/News_Content.aspx?n=BD34663BD4EC9F4C&sms=535E01AC52EFB5A7&s=294DBA296F317CA5",
@@ -1385,12 +1385,12 @@
       "source": "勞動部技能檢定中心－競賽最新消息",
       "deadline_source": null,
       "electronics_related": "否",
-      "typical_month": null,
-      "eligibility": null,
+      "typical_month": "",
+      "eligibility": "",
       "status": "待公告"
     },
     {
-      "id": 16,
+      "id": 74,
       "title": "【計畫公告】「115年度全國技能競賽計畫」",
       "organizer": "勞動部勞動力發展署技能檢定中心",
       "url": "https://www.wdasec.gov.tw/News_Content.aspx?n=BD34663BD4EC9F4C&sms=535E01AC52EFB5A7&s=0CD9F39AC4A36371",
@@ -1404,12 +1404,12 @@
       "source": "勞動部技能檢定中心－競賽最新消息",
       "deadline_source": null,
       "electronics_related": "否",
-      "typical_month": null,
-      "eligibility": null,
+      "typical_month": "",
+      "eligibility": "",
       "status": "待公告"
     },
     {
-      "id": 139,
+      "id": 75,
       "title": "「2026年01月04日、03月08日檢測」即將開放報名",
       "organizer": "國立臺灣師範大學（APCS 執行單位）",
       "url": "https://apcs.csie.ntnu.edu.tw/index.php/2025/10/20251028/",
@@ -1428,7 +1428,7 @@
       "status": "待公告"
     },
     {
-      "id": 140,
+      "id": 76,
       "title": "2026年1月至7月各場次檢測資訊",
       "organizer": "國立臺灣師範大學（APCS 執行單位）",
       "url": "https://apcs.csie.ntnu.edu.tw/index.php/2025/10/20251021-1/",
@@ -1447,7 +1447,7 @@
       "status": "待公告"
     },
     {
-      "id": 132,
+      "id": 77,
       "title": "【捍衛師生努力與研究誠信，本館鼓勵科展師生持續保持研究熱忱】",
       "organizer": "國立臺灣科學教育館",
       "url": "https://twsf.ntsec.gov.tw/News-Content.aspx?lang=1&nid=465&p=2&title=",
@@ -1466,7 +1466,7 @@
       "status": "待公告"
     },
     {
-      "id": 141,
+      "id": 78,
       "title": "「2025年10月19日、11月16日檢測」開放報名",
       "organizer": "國立臺灣師範大學（APCS 執行單位）",
       "url": "https://apcs.csie.ntnu.edu.tw/index.php/2025/08/20251011/",
@@ -1485,7 +1485,7 @@
       "status": "待公告"
     },
     {
-      "id": 142,
+      "id": 79,
       "title": "「2025年06月15日檢測」成績提前於06月30日12:00開放查詢",
       "organizer": "國立臺灣師範大學（APCS 執行單位）",
       "url": "https://apcs.csie.ntnu.edu.tw/index.php/2025/06/20250630/",
@@ -1504,7 +1504,7 @@
       "status": "待公告"
     },
     {
-      "id": 143,
+      "id": 80,
       "title": "「2025年06月15日檢測」報名措施",
       "organizer": "國立臺灣師範大學（APCS 執行單位）",
       "url": "https://apcs.csie.ntnu.edu.tw/index.php/2025/02/20250206/",
@@ -1523,7 +1523,7 @@
       "status": "待公告"
     },
     {
-      "id": 18,
+      "id": 81,
       "title": "【簡章公告】第55屆全國技能競賽分區技能競賽簡章",
       "organizer": "勞動部勞動力發展署技能檢定中心",
       "url": "https://www.wdasec.gov.tw/News_Content.aspx?n=BD34663BD4EC9F4C&sms=535E01AC52EFB5A7&s=7ABD0F5BA1DD6C4B",
@@ -1537,12 +1537,12 @@
       "source": "勞動部技能檢定中心－競賽最新消息",
       "deadline_source": null,
       "electronics_related": "否",
-      "typical_month": null,
-      "eligibility": null,
+      "typical_month": "",
+      "eligibility": "",
       "status": "待公告"
     },
     {
-      "id": 144,
+      "id": 82,
       "title": "「2025年01月05日檢測」報名措施",
       "organizer": "國立臺灣師範大學（APCS 執行單位）",
       "url": "https://apcs.csie.ntnu.edu.tw/index.php/2024/11/20241104/",
@@ -1561,7 +1561,7 @@
       "status": "待公告"
     },
     {
-      "id": 19,
+      "id": 83,
       "title": "【公告計畫】「114年度全國技能競賽計畫」",
       "organizer": "勞動部勞動力發展署技能檢定中心",
       "url": "https://www.wdasec.gov.tw/News_Content.aspx?n=BD34663BD4EC9F4C&sms=535E01AC52EFB5A7&s=2F82D6B816F9765A",
@@ -1575,12 +1575,12 @@
       "source": "勞動部技能檢定中心－競賽最新消息",
       "deadline_source": null,
       "electronics_related": "否",
-      "typical_month": null,
-      "eligibility": null,
+      "typical_month": "",
+      "eligibility": "",
       "status": "待公告"
     },
     {
-      "id": 88,
+      "id": 84,
       "title": "【公告】「2025亞洲技能競賽有關工作」案委託甄選委員會-甄選委員名單(案號113001A)",
       "organizer": "勞動部勞動力發展署技能檢定中心",
       "url": "https://www.wdasec.gov.tw/News_Content.aspx?n=BD34663BD4EC9F4C&sms=535E01AC52EFB5A7&s=A1870B5B917A4CEB",
@@ -1599,7 +1599,7 @@
       "status": "待公告"
     },
     {
-      "id": 89,
+      "id": 85,
       "title": "【公告】113年第54屆全國技能競賽有關工作案委託甄選委員會-甄選委員名單 (案號：112001)",
       "organizer": "勞動部勞動力發展署技能檢定中心",
       "url": "https://www.wdasec.gov.tw/News_Content.aspx?n=BD34663BD4EC9F4C&sms=535E01AC52EFB5A7&s=D42F331813FCE16E",
@@ -1618,7 +1618,7 @@
       "status": "待公告"
     },
     {
-      "id": 90,
+      "id": 86,
       "title": "【甄選公告】113年第54屆全國技能競賽有關工作案(案號：112001)",
       "organizer": "勞動部勞動力發展署技能檢定中心",
       "url": "https://www.wdasec.gov.tw/News_Content.aspx?n=BD34663BD4EC9F4C&sms=535E01AC52EFB5A7&s=3F09444D228D6979",
@@ -1637,7 +1637,7 @@
       "status": "待公告"
     },
     {
-      "id": 156,
+      "id": 87,
       "title": "檢送「全國學生音樂比賽決賽新增類組評估原則及行政程序」1份，請查照。",
       "organizer": "國立臺灣藝術教育館（全國學生音樂比賽）",
       "url": "https://web.arte.gov.tw/music/News_M/disp.asp?id=1030",
@@ -1656,7 +1656,7 @@
       "status": "待公告"
     },
     {
-      "id": 91,
+      "id": 88,
       "title": "【簡章公告】第53屆全國技能競賽暨第2屆亞洲技能競賽及第47屆國際技能競賽國手選拔賽",
       "organizer": "勞動部勞動力發展署技能檢定中心",
       "url": "https://www.wdasec.gov.tw/News_Content.aspx?n=BD34663BD4EC9F4C&sms=535E01AC52EFB5A7&s=245F9F7E4C6A688D",
@@ -1675,7 +1675,7 @@
       "status": "待公告"
     },
     {
-      "id": 92,
+      "id": 89,
       "title": "技能競賽影音圖像授權使用原則",
       "organizer": "勞動部勞動力發展署技能檢定中心",
       "url": "https://www.wdasec.gov.tw/News_Content.aspx?n=BD34663BD4EC9F4C&sms=535E01AC52EFB5A7&s=933D9035AC7363E9",
@@ -1694,7 +1694,7 @@
       "status": "待公告"
     },
     {
-      "id": 93,
+      "id": 90,
       "title": "【參賽證明】技能競賽參賽證明書，開放網路下載囉！(111年起適用)",
       "organizer": "勞動部勞動力發展署技能檢定中心",
       "url": "https://www.wdasec.gov.tw/News_Content.aspx?n=BD34663BD4EC9F4C&sms=535E01AC52EFB5A7&s=3A2C32DA8EBA1801",
@@ -1713,7 +1713,7 @@
       "status": "待公告"
     },
     {
-      "id": 94,
+      "id": 91,
       "title": "國際組織技能競賽國家代表隊服補充兵役申請書格式",
       "organizer": "勞動部勞動力發展署技能檢定中心",
       "url": "https://www.wdasec.gov.tw/News_Content.aspx?n=BD34663BD4EC9F4C&sms=535E01AC52EFB5A7&s=B7556D11007E9D75",
@@ -1732,7 +1732,7 @@
       "status": "待公告"
     },
     {
-      "id": 164,
+      "id": 92,
       "title": "全國技能競賽暨分區技能競賽",
       "organizer": "勞動部勞動力發展署技能檢定中心",
       "url": "https://www.wdasec.gov.tw/News.aspx?n=BD34663BD4EC9F4C&sms=535E01AC52EFB5A7",
@@ -1751,7 +1751,7 @@
       "status": "待公告"
     },
     {
-      "id": 165,
+      "id": 93,
       "title": "全國技術士技能檢定",
       "organizer": "勞動部勞動力發展署技能檢定中心",
       "url": "https://www.wdasec.gov.tw/Content_List.aspx?n=C50BC599DD813795",
@@ -1770,7 +1770,7 @@
       "status": "待公告"
     },
     {
-      "id": 166,
+      "id": 94,
       "title": "全國高級中等學校工業類學生技藝競賽",
       "organizer": "教育部國民及學前教育署",
       "url": "https://sci-me.k12ea.gov.tw/Contest/ContestAnnounList?c_class=1",
@@ -1789,7 +1789,7 @@
       "status": "待公告"
     },
     {
-      "id": 167,
+      "id": 95,
       "title": "全國高級中等學校商業類學生技藝競賽",
       "organizer": "教育部國民及學前教育署",
       "url": "https://sci-me.k12ea.gov.tw/Contest/ContestAnnounList?c_class=2",
@@ -1808,7 +1808,7 @@
       "status": "待公告"
     },
     {
-      "id": 168,
+      "id": 96,
       "title": "全國高級中等學校農業類學生技藝競賽",
       "organizer": "教育部國民及學前教育署",
       "url": "https://sci-me.k12ea.gov.tw/Contest/ContestAnnounList?c_class=3",
@@ -1827,7 +1827,7 @@
       "status": "待公告"
     },
     {
-      "id": 169,
+      "id": 97,
       "title": "全國高級中等學校家事類學生技藝競賽",
       "organizer": "教育部國民及學前教育署",
       "url": "https://sci-me.k12ea.gov.tw/Contest/ContestAnnounList?c_class=4",
@@ -1846,7 +1846,7 @@
       "status": "待公告"
     },
     {
-      "id": 170,
+      "id": 98,
       "title": "全國高級中等學校海事水產類學生技藝競賽",
       "organizer": "教育部國民及學前教育署",
       "url": "https://sci-me.k12ea.gov.tw/Contest/ContestAnnounList?c_class=5",
@@ -1865,7 +1865,7 @@
       "status": "待公告"
     },
     {
-      "id": 171,
+      "id": 99,
       "title": "全國高級中等學校專業群科專題實作及創意競賽",
       "organizer": "教育部國民及學前教育署",
       "url": "https://vtedu.k12ea.gov.tw/nss/p/0603",
@@ -1884,7 +1884,7 @@
       "status": "待公告"
     },
     {
-      "id": 172,
+      "id": 100,
       "title": "全國技術型高級中等學校學生團隊技術創造力培訓與競賽",
       "organizer": "教育部／國立臺灣師範大學",
       "url": "https://pmcl.mt.ntnu.edu.tw/technologicalcreativity/",
@@ -1903,7 +1903,7 @@
       "status": "待公告"
     },
     {
-      "id": 173,
+      "id": 101,
       "title": "全國電子設計創意競賽（高中職／高工組）",
       "organizer": "國立高雄科技大學電子工程系",
       "url": "https://nedcc.nkust.edu.tw/",
@@ -1922,7 +1922,7 @@
       "status": "待公告"
     },
     {
-      "id": 174,
+      "id": 102,
       "title": "全國中小學科學展覽會（高級中等學校組）",
       "organizer": "國立臺灣科學教育館",
       "url": "https://twsf.ntsec.gov.tw/News.aspx?lang=1",
@@ -1941,7 +1941,7 @@
       "status": "待公告"
     },
     {
-      "id": 176,
+      "id": 103,
       "title": "全國科學探究競賽－這樣教我就懂",
       "organizer": "教育部國教署／國研院國網中心",
       "url": "https://sciexplore.colife.org.tw/",
@@ -1960,7 +1960,7 @@
       "status": "待公告"
     },
     {
-      "id": 177,
+      "id": 104,
       "title": "旺宏科學獎",
       "organizer": "財團法人旺宏教育基金會",
       "url": "https://www.mxeduc.org.tw/scienceaward/",
@@ -1979,7 +1979,7 @@
       "status": "待公告"
     },
     {
-      "id": 178,
+      "id": 105,
       "title": "遠哲科學趣味競賽",
       "organizer": "財團法人遠哲科學教育基金會",
       "url": "https://www.ytlee.org.tw/",
@@ -1998,7 +1998,7 @@
       "status": "待公告"
     },
     {
-      "id": 179,
+      "id": 106,
       "title": "思源科學創意大賽（PIDA思源STEM創意大賽）",
       "organizer": "思源STEM創意大賽主辦單位",
       "url": "https://springcontest.org.tw/",
@@ -2017,7 +2017,7 @@
       "status": "待公告"
     },
     {
-      "id": 180,
+      "id": 107,
       "title": "APCS 大學程式設計先修檢測",
       "organizer": "教育部國教署／國立臺灣師範大學資工系",
       "url": "https://apcs.csie.ntnu.edu.tw/index.php/news/",
@@ -2036,7 +2036,7 @@
       "status": "待公告"
     },
     {
-      "id": 181,
+      "id": 108,
       "title": "臺灣國際資訊奧林匹亞（TOI）選拔",
       "organizer": "教育部國教署／國立臺灣師範大學資工系",
       "url": "https://tpmso.org/toi/",
@@ -2055,7 +2055,7 @@
       "status": "待公告"
     },
     {
-      "id": 182,
+      "id": 109,
       "title": "Bebras 國際運算思維挑戰賽",
       "organizer": "國立臺灣師範大學資工系",
       "url": "https://bebras.csie.ntnu.edu.tw/",
@@ -2074,7 +2074,7 @@
       "status": "待公告"
     },
     {
-      "id": 183,
+      "id": 110,
       "title": "資安技能金盾獎",
       "organizer": "國家資通安全研究院",
       "url": "https://csc.nics.nat.gov.tw/",
@@ -2093,7 +2093,7 @@
       "status": "待公告"
     },
     {
-      "id": 184,
+      "id": 111,
       "title": "資訊應用服務創新競賽（高中高職組 IPSH）",
       "organizer": "中華民國資訊管理學會／台北市電腦公會",
       "url": "https://innoserve.tca.org.tw/",
@@ -2112,7 +2112,7 @@
       "status": "待公告"
     },
     {
-      "id": 185,
+      "id": 112,
       "title": "育秀盃創意獎",
       "organizer": "財團法人育秀教育基金會",
       "url": "https://award.ysed.org.tw/",
@@ -2131,7 +2131,7 @@
       "status": "待公告"
     },
     {
-      "id": 186,
+      "id": 113,
       "title": "TIRT 桃園國際新創機器人節",
       "organizer": "桃園市政府經發局／祥儀慈善文教基金會",
       "url": "https://www.tirtpointsrace.org/",
@@ -2150,7 +2150,7 @@
       "status": "待公告"
     },
     {
-      "id": 187,
+      "id": 114,
       "title": "WRO 國際奧林匹亞機器人（台灣選拔賽）",
       "organizer": "台灣玉山機器人協會",
       "url": "https://www.era.org.tw/main/",
@@ -2169,7 +2169,7 @@
       "status": "待公告"
     },
     {
-      "id": 188,
+      "id": 115,
       "title": "FRC 美國高中生機器人競賽（台灣區域賽資訊）",
       "organizer": "FRC Taiwan",
       "url": "https://frctw.codecat.tw/zh",
@@ -2188,7 +2188,7 @@
       "status": "待公告"
     },
     {
-      "id": 189,
+      "id": 116,
       "title": "AI START ! 程式及無人機競賽",
       "organizer": "國立臺灣科學教育館",
       "url": "https://www.ntsec.gov.tw/article/detail.aspx?a=5980",
@@ -2207,7 +2207,7 @@
       "status": "待公告"
     },
     {
-      "id": 191,
+      "id": 117,
       "title": "智慧鐵人創意競賽",
       "organizer": "教育部青年發展署／教育部",
       "url": "https://ironman.creativity.edu.tw/",
@@ -2226,7 +2226,7 @@
       "status": "待公告"
     },
     {
-      "id": 192,
+      "id": 118,
       "title": "IEYI 世界青少年發明展（臺灣選拔賽）",
       "organizer": "IEYI 臺灣選拔賽主辦單位",
       "url": "https://www.teyi.org/",
@@ -2245,7 +2245,7 @@
       "status": "待公告"
     },
     {
-      "id": 193,
+      "id": 119,
       "title": "台灣創新技術博覽會（TIE 發明競賽）",
       "organizer": "經濟部智慧財產局等",
       "url": "https://tie.twtm.com.tw/",
@@ -2264,7 +2264,7 @@
       "status": "待公告"
     },
     {
-      "id": 194,
+      "id": 120,
       "title": "全國慈悲科技創新競賽（高中職組）",
       "organizer": "慈濟基金會等",
       "url": "https://visionfuture.org.tw/",
@@ -2283,7 +2283,7 @@
       "status": "待公告"
     },
     {
-      "id": 195,
+      "id": 121,
       "title": "國際物理奧林匹亞（IPhO 台灣選拔）",
       "organizer": "教育部國教署／國立臺灣師範大學物理系",
       "url": "https://tpmso.org/ipho/",
@@ -2302,7 +2302,7 @@
       "status": "待公告"
     },
     {
-      "id": 196,
+      "id": 122,
       "title": "國際化學奧林匹亞（IChO 台灣選拔）",
       "organizer": "教育部國教署／國立臺灣師範大學化學系",
       "url": "https://tpmso.k12ea.gov.tw/twicho/",
@@ -2321,7 +2321,7 @@
       "status": "待公告"
     },
     {
-      "id": 197,
+      "id": 123,
       "title": "國際數學奧林匹亞（TMO 台灣選拔）",
       "organizer": "教育部國教署／國立臺灣師範大學數學系",
       "url": "https://tpmso.k12ea.gov.tw/tmo/",
@@ -2340,7 +2340,7 @@
       "status": "待公告"
     },
     {
-      "id": 198,
+      "id": 124,
       "title": "國際生物奧林匹亞（IBO 台灣選拔）",
       "organizer": "教育部國教署／國立清華大學",
       "url": "https://tpmso.org/ibo/",
@@ -2359,7 +2359,7 @@
       "status": "待公告"
     },
     {
-      "id": 199,
+      "id": 125,
       "title": "國際地球科學奧林匹亞（IESO 台灣選拔）",
       "organizer": "教育部國教署／國立臺灣師範大學地科系",
       "url": "https://tpmso.org/ieso/",
@@ -2378,7 +2378,7 @@
       "status": "待公告"
     },
     {
-      "id": 200,
+      "id": 126,
       "title": "TRML 臺灣區高中數學競賽",
       "organizer": "財團法人九九文教基金會",
       "url": "https://www.99cef.org.tw/",
@@ -2397,7 +2397,7 @@
       "status": "待公告"
     },
     {
-      "id": 203,
+      "id": 127,
       "title": "全國高級中等學校學生英文單字比賽",
       "organizer": "教育部國教署／國立新竹女中",
       "url": "https://ewc.k12ea.gov.tw/",
@@ -2416,7 +2416,7 @@
       "status": "待公告"
     },
     {
-      "id": 204,
+      "id": 128,
       "title": "外交小尖兵英語種籽隊選拔活動",
       "organizer": "教育部／外交部",
       "url": "https://www.ietw2.edu.tw/teen-diplomatic/115",
@@ -2435,7 +2435,7 @@
       "status": "待公告"
     },
     {
-      "id": 205,
+      "id": 129,
       "title": "全國語文競賽",
       "organizer": "教育部",
       "url": "https://language.moe.gov.tw/index",
@@ -2454,7 +2454,7 @@
       "status": "待公告"
     },
     {
-      "id": 206,
+      "id": 130,
       "title": "全國學生美術比賽",
       "organizer": "教育部／國立臺灣藝術教育館",
       "url": "https://web.arte.gov.tw/NSAC/",
@@ -2473,7 +2473,7 @@
       "status": "待公告"
     },
     {
-      "id": 207,
+      "id": 131,
       "title": "全國學生音樂比賽",
       "organizer": "教育部／國立臺灣藝術教育館",
       "url": "https://web.arte.gov.tw/music/",
@@ -2492,7 +2492,7 @@
       "status": "待公告"
     },
     {
-      "id": 208,
+      "id": 132,
       "title": "全國學生舞蹈比賽",
       "organizer": "教育部／國立臺灣師範大學",
       "url": "https://studentdance.perdc.ntnu.edu.tw/",
@@ -2511,7 +2511,7 @@
       "status": "待公告"
     },
     {
-      "id": 209,
+      "id": 133,
       "title": "全國學生創意戲劇比賽",
       "organizer": "教育部／國立臺灣藝術教育館",
       "url": "https://web.arte.gov.tw/drama/",
@@ -2530,7 +2530,7 @@
       "status": "待公告"
     },
     {
-      "id": 210,
+      "id": 134,
       "title": "全國中等學校運動會（116全中運）",
       "organizer": "教育部／當年度承辦縣市政府",
       "url": "https://sport116ntpc.com/Module/Home/Index.php",
@@ -2549,7 +2549,7 @@
       "status": "待公告"
     },
     {
-      "id": 211,
+      "id": 135,
       "title": "HBL 高中籃球聯賽",
       "organizer": "中華民國高級中等學校體育總會",
       "url": "https://hbl.com.tw/",
@@ -2568,7 +2568,7 @@
       "status": "待公告"
     },
     {
-      "id": 212,
+      "id": 136,
       "title": "GEPT 全民英檢",
       "organizer": "財團法人語言訓練測驗中心（LTTC）",
       "url": "https://www.gept.org.tw/",
@@ -2587,7 +2587,7 @@
       "status": "待公告"
     },
     {
-      "id": 213,
+      "id": 137,
       "title": "TOEIC 多益英語測驗",
       "organizer": "ETS 臺灣區總代理忠欣公司",
       "url": "https://www.toeic.com.tw/",
