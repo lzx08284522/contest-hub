@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}{{ item.title }} - 全國高中職升學競賽整合網站{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+  <a href="{{ url_for('index') }}" class="btn btn-sm btn-outline-secondary">← 返回競賽列表</a>
+</div>
+
+{% if added %}
+<div class="alert alert-success" role="alert">
+  已成功新增競賽資料並儲存到資料庫！
+</div>
+{% endif %}
+
+<div class="card border-0 shadow-sm">
+  <div class="card-body p-3 p-md-4">
+    <div class="d-flex flex-wrap gap-2 mb-3">
+      <span class="badge {{ item.category_badge }}">{{ item.category }}</span>
+      <span class="badge {{ item.level_badge }}">{{ item.level }}</span>
+      <span class="badge {{ item.deadline_badge }}">{{ item.deadline_text }}</span>
+    </div>
+
+    <h1 class="h4 mb-3">{{ item.title }}</h1>
+
+    <div class="row g-2 small text-muted bg-light rounded p-3 mb-3">
+      <div class="col-12 col-md-6">
+        <strong>主辦單位：</strong>{{ item.organizer or '未標註' }}
+      </div>
+      <div class="col-12 col-md-6">
+        <strong>資料來源：</strong>{{ item.source or '未知' }}
+      </div>
+      <div class="col-12 col-md-6">
+        <strong>報名／競賽截止日：</strong>{{ item.deadline or '未公布（請至官方連結確認）' }}
+      </div>
+      <div class="col-12 col-md-6">
+        <strong>官方公告日：</strong>{{ item.published_at or '未記錄' }}
+      </div>
+    </div>
+
+    <div class="mb-4">
+      <h2 class="h6 fw-bold">競賽摘要</h2>
+      <p class="mb-0 text-body">{{ item.summary or '（尚無摘要，請點選下方原始連結查看官方完整簡章）' }}</p>
+    </div>
+
+    <div class="alert alert-warning border-0 mb-4" role="note">
+      <h2 class="h6 fw-bold mb-1">升學關聯說明</h2>
+      <p class="mb-1">{{ item.admission }}</p>
+      <div class="small text-danger fw-semibold">{{ disclaimer }}</div>
+    </div>
+
+    <div class="bg-light rounded p-3 mb-4 small">
+      <strong class="d-block mb-1">系統分類判斷依據（除錯資訊）：</strong>
+      <span class="text-muted">{{ item.level_reason or '無記錄' }}</span>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{{ item.url }}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+        前往官方原始網頁 ↗
+      </a>
+      <a href="{{ url_for('index') }}" class="btn btn-outline-secondary">回到列表</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

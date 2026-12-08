@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block title %}找不到頁面 - 全國高中職升學競賽整合網站{% endblock %}
+
+{% block content %}
+<div class="card border-0 shadow-sm text-center py-5">
+  <div class="card-body">
+    <h1 class="h3 mb-2">404 找不到指定的競賽資料</h1>
+    <p class="text-muted mb-3">這筆競賽可能尚未建立或連結有誤。</p>
+    <a href="{{ url_for('index') }}" class="btn btn-primary">回到競賽列表</a>
+  </div>
+</div>
+{% endblock %}

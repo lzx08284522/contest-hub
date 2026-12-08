@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}競賽列表 - 全國高中職升學競賽整合網站{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
+  <div>
+    <h1 class="h4 mb-1">全國高中職升學競賽一覽</h1>
+    <p class="text-muted small mb-0">共找到 <strong>{{ rows|length }}</strong> 筆競賽公告</p>
+  </div>
+  <a href="{{ url_for('add_contest') }}" class="btn btn-outline-primary btn-sm align-self-start align-self-md-center">
+    ＋ 手動補登競賽
+  </a>
+</div>
+
+<form class="card card-body shadow-sm border-0 mb-4" method="get" action="{{ url_for('index') }}">
+  <div class="row g-2 align-items-end">
+    <div class="col-6 col-md-2">
+      <label for="levelSelect" class="form-label small text-muted mb-1">學制對象</label>
+      <select id="levelSelect" name="level" class="form-select form-select-sm" onchange="this.form.submit()">
+        <option value="">全部學制</option>
+        <option value="高中" {{ 'selected' if level == '高中' }}>高中</option>
+        <option value="高職" {{ 'selected' if level == '高職' }}>高職</option>
+      </select>
+    </div>
+
+    <div class="col-6 col-md-2">
+      <label for="categorySelect" class="form-label small text-muted mb-1">競賽類別</label>
+      <select id="categorySelect" name="category" class="form-select form-select-sm" onchange="this.form.submit()">
+        <option value="">全部類別</option>
+        {% for cat in categories %}
+        <option value="{{ cat }}" {{ 'selected' if category == cat }}>{{ cat }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="col-12 col-md-2">
+      <label for="sortSelect" class="form-label small text-muted mb-1">排序方式</label>
+      <select id="sortSelect" name="sort" class="form-select form-select-sm" onchange="this.form.submit()">
+        <option value="deadline_asc" {{ 'selected' if sort == 'deadline_asc' }}>截止日（由近到遠）</option>
+        <option value="deadline_desc" {{ 'selected' if sort == 'deadline_desc' }}>截止日（由遠到近）</option>
+        <option value="newest" {{ 'selected' if sort == 'newest' }}>最新公告優先</option>
+      </select>
+    </div>
+
+    <div class="col-12 col-md-4">
+      <label for="searchInput" class="form-label small text-muted mb-1">關鍵字搜尋</label>
+      <input id="searchInput" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="搜尋競賽名稱、主辦單位或摘要">
+    </div>
+
+    <div class="col-12 col-md-2 d-grid">
+      <button type="submit" class="btn btn-primary btn-sm">套用搜尋</button>
+    </div>
+  </div>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3 pt-2 border-top">
+    <div class="form-check form-switch mb-0">
+      <input class="form-check-input" type="checkbox" role="switch" id="upcomingSwitch" name="upcoming" value="1"
+             {{ 'checked' if upcoming_only }} onchange="this.form.submit()">
+      <label class="form-check-label small" for="upcomingSwitch">
+        只顯示「尚未截止」的競賽（需有明確截止日期）
+      </label>
+    </div>
+    {% if level or category or q or upcoming_only or sort != 'deadline_asc' %}
+    <a href="{{ url_for('index') }}" class="small text-decoration-none">清除篩選條件</a>
+    {% endif %}
+  </div>
+</form>
+
+{% for r in rows %}
+<div class="card mb-3 shadow-sm border-0">
+  <div class="card-body">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start gap-2 mb-2">
+      <h2 class="h5 mb-0">
+        <a href="{{ url_for('detail', contest_id=r.id) }}" class="text-decoration-none link-dark fw-semibold">
+          {{ r.title }}
+        </a>
+      </h2>
+      <div class="d-flex flex-wrap gap-1 flex-shrink-0">
+        <span class="badge {{ r.category_badge }}">{{ r.category }}</span>
+        <span class="badge {{ r.level_badge }}">{{ r.level }}</span>
+        <span class="badge {{ r.deadline_badge }}">{{ r.deadline_text }}</span>
+      </div>
+    </div>
+
+    <div class="text-muted small d-flex flex-wrap gap-3 mb-2">
+      <span>主辦：{{ r.organizer or '未標註' }}</span>
+      <span>截止日：<strong>{{ r.deadline or '未公布' }}</strong></span>
+      {% if r.published_at %}
+      <span>公告日：{{ r.published_at }}</span>
+      {% endif %}
+    </div>
+
+    {% if r.summary %}
+    <p class="mb-2 text-secondary small">{{ r.summary }}</p>
+    {% endif %}
+
+    <p class="mb-2 small">
+      <strong>升學關聯：</strong>{{ r.admission }}
+    </p>
+
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{{ url_for('detail', contest_id=r.id) }}" class="btn btn-sm btn-outline-primary">查看詳細內容</a>
+      <a href="{{ r.url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary">前往官方連結 ↗</a>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="card card-body text-center py-5 border-0 shadow-sm">
+  <p class="text-muted mb-2">目前沒有符合條件的競賽資料。</p>
+  <div class="d-flex flex-wrap justify-content-center gap-2">
+    <a href="{{ url_for('index') }}" class="btn btn-sm btn-outline-secondary">顯示全部競賽</a>
+    <a href="{{ url_for('add_contest') }}" class="btn btn-sm btn-primary">手動新增一筆</a>
+  </div>
+  <p class="small text-muted mt-3 mb-0">
+    或於終端機執行 <code>python crawler.py</code>／<code>python crawler.py sample.csv</code> 匯入資料。
+  </p>
+</div>
+{% endfor %}
+{% endblock %}

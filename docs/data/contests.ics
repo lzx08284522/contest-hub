@@ -1,0 +1,86 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//ContestHub//Taiwan High School Contest Hub//ZH
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:全國高中職升學競賽截止日
+X-WR-TIMEZONE:Asia/Taipei
+BEGIN:VEVENT
+UID:contest-fe39753e7e2db022@contest-hub
+DTSTAMP:20261208T023750Z
+DTSTART;VALUE=DATE:20270114
+DTEND;VALUE=DATE:20270115
+SUMMARY:[截止] 115學年度全國科技教育創意實作競賽（科技
+ 任務組）
+DESCRIPTION:主辦單位：教育部國民及學前教育署\n適用學制
+ ：高中高職皆可（專題/創意）\n升學關聯：可作為學習
+ 歷程「多元表現」或「專題實作」之競賽紀錄參考（僅
+ 供參考，請以當年度簡章為準）\n原始連結：https://cirn.k1
+ 2ea.gov.tw/Web1240/index.aspx
+URL:https://cirn.k12ea.gov.tw/Web1240/index.aspx
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:115學年度全國科技教育創意實作競賽（科技任務
+ 組） 將於 7 天後截止
+TRIGGER:-P7D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:115學年度全國科技教育創意實作競賽（科技任務
+ 組） 將於明天截止
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:contest-f7cfc0fe6888c1e7@contest-hub
+DTSTAMP:20261208T023750Z
+DTSTART;VALUE=DATE:20270310
+DTEND;VALUE=DATE:20270311
+SUMMARY:[截止] 115學年度第2學期全國高級中等學校閱讀心得
+ 寫作比賽
+DESCRIPTION:主辦單位：全國高級中等學校圖書館輔導團\n適
+ 用學制：高中高職皆可（一般競賽）\n升學關聯：升學關
+ 聯性待確認，請依主辦單位與招生委員會公告為準（僅
+ 供參考，請以當年度簡章為準）\n原始連結：https://www.shs
+ .edu.tw/Customer/Information/OverIndex
+URL:https://www.shs.edu.tw/Customer/Information/OverIndex
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:115學年度第2學期全國高級中等學校閱讀心得寫
+ 作比賽 將於 7 天後截止
+TRIGGER:-P7D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:115學年度第2學期全國高級中等學校閱讀心得寫
+ 作比賽 將於明天截止
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:contest-aceac92ea9444d10@contest-hub
+DTSTAMP:20261208T023750Z
+DTSTART;VALUE=DATE:20270315
+DTEND;VALUE=DATE:20270316
+SUMMARY:[截止] 115學年度第2學期全國高級中等學校小論文寫
+ 作比賽
+DESCRIPTION:主辦單位：全國高級中等學校圖書館輔導團\n適
+ 用學制：高中高職皆可（一般競賽）\n升學關聯：升學關
+ 聯性待確認，請依主辦單位與招生委員會公告為準（僅
+ 供參考，請以當年度簡章為準）\n原始連結：https://www.shs
+ .edu.tw/Customer/Information/EssayIndex
+URL:https://www.shs.edu.tw/Customer/Information/EssayIndex
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:115學年度第2學期全國高級中等學校小論文寫作
+ 比賽 將於 7 天後截止
+TRIGGER:-P7D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:115學年度第2學期全國高級中等學校小論文寫作
+ 比賽 將於明天截止
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,50 @@
+name: 每日更新高中職競賽資料
+
+on:
+  schedule:
+    # 每日 UTC 23:00 = 台灣時間（UTC+8）早上 07:00
+    - cron: "0 23 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-contests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 簽出專案程式碼
+        uses: actions/checkout@v4
+
+      - name: 設定 Python 環境
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 安裝相依套件
+        run: python -m pip install --upgrade pip && pip install -r requirements.txt
+
+      - name: 從既有 contests.json 回填資料庫（保留歷史資料與截止日）
+        run: python export.py --restore
+
+      - name: 執行爬蟲（單一來源失敗不中斷；若遭封鎖會記錄於日誌）
+        run: python crawler.py
+
+      - name: 合併手動補登資料 data/manual.csv
+        run: python export.py --merge-manual
+
+      - name: 匯出靜態 JSON 與 iCalendar (.ics)
+        run: python export.py
+
+      - name: 若 docs/data 有變動則自動提交並推送
+        run: |
+          if [ -n "$(git status --porcelain docs/data)" ]; then
+            TODAY=$(TZ='Asia/Taipei' date +'%Y-%m-%d')
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add docs/data/contests.json docs/data/upcoming.json docs/data/contests.ics
+            git commit -m "chore: 更新競賽資料 (${TODAY})"
+            git push
+          else
+            echo "docs/data 無變動，略過 commit。"
+          fi

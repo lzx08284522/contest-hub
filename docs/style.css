@@ -1,0 +1,28 @@
+/* 全國高中職升學競賽整合網站（靜態版樣式微調） */
+
+body {
+  line-height: 1.6;
+}
+
+.contest-card {
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.contest-card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 0.4rem 1rem rgba(0, 0, 0, 0.08) !important;
+}
+
+.badge-group .badge {
+  font-weight: 500;
+}
+
+.summary-text {
+  white-space: pre-line;
+}
+
+@media (max-width: 576px) {
+  .navbar-brand {
+    font-size: 1rem;
+  }
+}

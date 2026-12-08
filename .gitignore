@@ -1,0 +1,16 @@
+# Python 虛擬環境與快取
+.venv/
+.venv_old_backup/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# 本機執行產生的 SQLite 資料庫（GitHub Actions 以 docs/data/contests.json 作為長期資料來源）
+contests.db
+
+# 臨時偵察腳本與輸出
+tools/
+*.log
+*.tmp
+
+# 注意：不要排除靜態網站資料 docs/data/*.json、docs/data/*.ics 與 data/manual.csv

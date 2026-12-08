@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>全國高中職升學競賽整合網站</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="style.css" rel="stylesheet">
+</head>
+<body class="bg-light d-flex flex-column min-vh-100" data-page="index">
+  <nav class="navbar navbar-expand-md navbar-dark bg-primary shadow-sm">
+    <div class="container">
+      <a class="navbar-brand fw-semibold" href="index.html">全國高中職升學競賽整合</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="切換選單">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="mainNav">
+        <ul class="navbar-nav ms-auto gap-1">
+          <li class="nav-item">
+            <a class="nav-link active fw-semibold" href="index.html">競賽列表</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="data/contests.ics" download="contests.ics">訂閱 / 下載全部日曆 (.ics)</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="data/upcoming.json" target="_blank" rel="noopener">精簡 JSON (ESP32)</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container py-4 flex-grow-1">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
+      <div>
+        <h1 class="h4 mb-1">全國高中職升學競賽一覽</h1>
+        <p class="text-muted small mb-0">
+          顯示 <strong id="resultCount">0</strong> 筆競賽公告
+          <span class="mx-1">｜</span>
+          資料更新時間：<span id="generatedAt">載入中...</span>
+        </p>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="data/contests.ics" download="contests.ics" class="btn btn-outline-primary btn-sm">
+          📅 訂閱 / 下載全部日曆 (.ics)
+        </a>
+      </div>
+    </div>
+
+    <section class="card card-body shadow-sm border-0 mb-4" aria-label="搜尋與篩選條件">
+      <div class="row g-2 align-items-end">
+        <div class="col-6 col-md-2">
+          <label for="levelFilter" class="form-label small text-muted mb-1">學制對象</label>
+          <select id="levelFilter" class="form-select form-select-sm">
+            <option value="">全部學制</option>
+            <option value="高中">高中</option>
+            <option value="高職">高職</option>
+          </select>
+        </div>
+
+        <div class="col-6 col-md-2">
+          <label for="categoryFilter" class="form-label small text-muted mb-1">競賽類別</label>
+          <select id="categoryFilter" class="form-select form-select-sm">
+            <option value="">全部類別</option>
+          </select>
+        </div>
+
+        <div class="col-12 col-md-2">
+          <label for="sortSelect" class="form-label small text-muted mb-1">排序方式</label>
+          <select id="sortSelect" class="form-select form-select-sm">
+            <option value="deadline_asc">截止日（由近到遠）</option>
+            <option value="deadline_desc">截止日（由遠到近）</option>
+            <option value="newest">最新公告優先</option>
+          </select>
+        </div>
+
+        <div class="col-12 col-md-4">
+          <label for="searchInput" class="form-label small text-muted mb-1">關鍵字搜尋</label>
+          <input id="searchInput" type="search" class="form-control form-control-sm" placeholder="搜尋競賽名稱、主辦單位或摘要">
+        </div>
+
+        <div class="col-12 col-md-2 d-grid">
+          <button id="resetBtn" type="button" class="btn btn-outline-secondary btn-sm">清除條件</button>
+        </div>
+      </div>
+
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3 pt-2 border-top">
+        <div class="form-check form-switch mb-0">
+          <input class="form-check-input" type="checkbox" role="switch" id="upcomingOnly">
+          <label class="form-check-label small" for="upcomingOnly">
+            只顯示「尚未截止」的競賽（需有明確截止日期）
+          </label>
+        </div>
+        <span class="small text-danger">升學關聯僅供參考，請以當年度簡章為準</span>
+      </div>
+    </section>
+
+    <div id="statusArea">
+      <div class="text-center py-5 text-muted">
+        <div class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></div>
+        正在載入競賽資料...
+      </div>
+    </div>
+
+    <div id="contestList"></div>
+  </main>
+
+  <footer class="bg-white border-top py-3 mt-auto">
+    <div class="container small text-muted d-flex flex-column flex-md-row justify-content-between gap-2">
+      <span>全國高中職升學競賽整合網站（GitHub Pages 靜態自動更新版）</span>
+      <span class="text-danger">升學關聯與日期資訊僅供參考，請以主辦單位及當年度招生簡章為準</span>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}手動新增競賽 - 全國高中職升學競賽整合網站{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+  <a href="{{ url_for('index') }}" class="btn btn-sm btn-outline-secondary">← 返回競賽列表</a>
+</div>
+
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-8">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-3 p-md-4">
+        <h1 class="h4 mb-1">手動新增競賽</h1>
+        <p class="text-muted small mb-3">
+          針對禁止爬取（例如中學生網站）或需 JavaScript 載入的競賽公告，可在此手動補入資料。系統會檢查連結是否重複，並自動產生升學關聯參考說明。
+        </p>
+
+        {% if errors %}
+        <div class="alert alert-danger" role="alert">
+          <strong>無法送出，請檢查以下欄位：</strong>
+          <ul class="mb-0 mt-1">
+            {% for err in errors %}
+            <li>{{ err }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+        {% endif %}
+
+        <form method="post" action="{{ url_for('add_contest') }}" novalidate>
+          <div class="mb-3">
+            <label for="title" class="form-label">競賽名稱 <span class="text-danger">*</span></label>
+            <input type="text" id="title" name="title" class="form-control" required
+                   value="{{ form_data.title }}" placeholder="例：116年全國高級中等學校專業群科專題實作及創意競賽">
+          </div>
+
+          <div class="mb-3">
+            <label for="url" class="form-label">官方原始連結 <span class="text-danger">*</span></label>
+            <input type="url" id="url" name="url" class="form-control" required
+                   value="{{ form_data.url }}" placeholder="https://...">
+            <div class="form-text">請輸入完整網址（需以 http:// 或 https:// 開頭，不可與現有資料重複）。</div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-12 col-md-6">
+              <label for="organizer" class="form-label">主辦單位</label>
+              <input type="text" id="organizer" name="organizer" class="form-control"
+                     value="{{ form_data.organizer }}" placeholder="例：教育部國民及學前教育署">
+            </div>
+            <div class="col-12 col-md-3">
+              <label for="deadline" class="form-label">截止日期</label>
+              <input type="text" id="deadline" name="deadline" class="form-control"
+                     value="{{ form_data.deadline }}" placeholder="2027-03-15 或 116/03/15">
+            </div>
+            <div class="col-12 col-md-3">
+              <label for="published_at" class="form-label">公告日期</label>
+              <input type="text" id="published_at" name="published_at" class="form-control"
+                     value="{{ form_data.published_at }}" placeholder="2026-12-08 或 115/12/08">
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-12 col-md-6">
+              <label for="level" class="form-label">適用學制</label>
+              <select id="level" name="level" class="form-select">
+                <option value="auto" {{ 'selected' if form_data.level == 'auto' }}>自動判斷（依規則關鍵字）</option>
+                {% for lv in levels %}
+                <option value="{{ lv }}" {{ 'selected' if form_data.level == lv }}>{{ lv }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-12 col-md-6">
+              <label for="category" class="form-label">競賽類別標籤</label>
+              <select id="category" name="category" class="form-select">
+                <option value="auto" {{ 'selected' if form_data.category == 'auto' }}>自動判斷（依規則關鍵字）</option>
+                {% for cat in categories %}
+                <option value="{{ cat }}" {{ 'selected' if form_data.category == cat }}>{{ cat }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="summary" class="form-label">競賽摘要／備註</label>
+            <textarea id="summary" name="summary" rows="3" class="form-control"
+                      placeholder="可簡述參賽組別、對象或報名重點（最多儲存 300 字）">{{ form_data.summary }}</textarea>
+          </div>
+
+          <div class="d-flex flex-wrap gap-2">
+            <button type="submit" class="btn btn-primary">儲存競賽資料</button>
+            <a href="{{ url_for('index') }}" class="btn btn-outline-secondary">取消</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
