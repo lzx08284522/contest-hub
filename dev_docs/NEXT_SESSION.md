@@ -1,16 +1,17 @@
 # Contest Hub — 下次續接指引 (NEXT_SESSION.md)
 
 ## 下一步要執行的具體任務
-1. 執行 **Stage H：行事曆及個人化推薦**：
-   - 建立網站內建行事曆頁面（`docs/calendar.html` + `docs/calendar.js`：月/週/列表檢視、5 色事件標記、篩選、詳細資料）
-   - 建立個人化設定與推薦頁面（`docs/settings.html` + `docs/recommend.js`：LocalStorage 保存設定、推薦理由）
-   - 新增 `tests/test_calendar_recommend.py` 並執行 `pytest -v`
+1. 執行 **Stage I：AI 學習歷程 PDF 產生器 (`portfolio/` + `/portfolio`)**：
+   - 建立 `portfolio/` 模組（`image_analyzer.py`、`content_generator.py`、`layout_engine.py`、`image_optimizer.py`、`pdf_renderer.py`、`pdf_optimizer.py`）
+   - 建立 3 種版型模板（科技工程風、極簡風、正式學術風）
+   - 新增 Flask `/portfolio` 路由、上傳/預覽/下載與暫存檔清理
+   - 新增 `tests/test_portfolio.py` 並執行 `pytest -v`
 
 ## 上一次執行的指令
 - `.venv\bin\python.exe -m pytest -v`
 
 ## 上一次測試結果
-- 46 passed in 3.54s
+- 48 passed in 4.40s
 
 ## 尚未修復的錯誤
 - 無

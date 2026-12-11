@@ -30,11 +30,11 @@
 - [x] 本機 Git Commit (Stage G)
 
 ## Stage H：行事曆及個人化推薦
-- [ ] 新增網站內建行事曆頁面（月/週/列表檢視、5 色事件標記、篩選、詳細資料）
-- [ ] 新增個人化設定（LocalStorage：學制、年級、科別、目標科系、興趣、地區）與推薦引擎（含推薦理由）
-- [ ] 確保 5 份 ICS、`gcal_sync.py`、`upcoming.json`、ESP32 API 相容
-- [ ] 新增 `tests/test_calendar_recommend.py` 並通過測試
-- [ ] 本機 Git Commit (Stage H)
+- [x] 新增網站內建行事曆頁面（月/週/列表檢視、5 色事件標記、篩選、詳細資料）
+- [x] 新增個人化設定（LocalStorage：學制、年級、科別、目標科系、興趣、地區）與推薦引擎（含推薦理由）
+- [x] 確保 5 份 ICS、`gcal_sync.py`、`upcoming.json`、ESP32 API 相容
+- [x] 新增 `tests/test_calendar_recommend.py` 並通過測試
+- [x] 本機 Git Commit (Stage H)
 
 ## Stage I：AI 學習歷程 PDF 產生器 (`portfolio/` + `/portfolio`)
 - [ ] 建立 `portfolio/image_analyzer.py`、`content_generator.py`、`layout_engine.py`、`image_optimizer.py`、`pdf_renderer.py`、`pdf_optimizer.py`

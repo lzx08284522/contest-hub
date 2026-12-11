@@ -1,5 +1,9 @@
 # Contest Hub — 測試報告 (TEST_REPORT.md)
 
+## 2026-12-11 — Stage H 驗證
+- **指令**：`python -m pytest -v`
+- **結果**：**48 passed in 4.40s**（新增 `tests/test_calendar_recommend.py` 2 項全過：5 色事件標記與僅已確認日期輸出、個人化推薦理由計算）
+
 ## 2026-12-11 — Stage G 驗證
 - **指令**：`python -m pytest -v`
 - **結果**：**46 passed in 3.54s**（新增 `tests/test_parsers.py` 6 項全過：民國/西元日期、HTML 表格與 PDF 附件擷取、混合分析與 A/B/C/D 防護、智慧去重保留 manual 優先權、掃描型 PDF AI 備援、DB Migration）
