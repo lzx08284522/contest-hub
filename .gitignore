@@ -10,6 +10,7 @@ contests.db
 
 # 臨時偵察腳本與輸出
 tools/
+.vscode/
 *.log
 *.tmp
 
