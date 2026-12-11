@@ -52,7 +52,7 @@
 - [x] 本機 Git Commit (Stage J)
 
 ## Stage K：自動化與部署
-- [ ] 擴充 `.github/workflows/update.yml`（concurrency、timeout、異常資料量檢查、測試驗證後同步）
-- [ ] 建立 `Dockerfile` 與部署說明
-- [ ] 執行全套 `pytest -v` 驗收並更新 `dev_docs/TEST_REPORT.md`
-- [ ] 本機 Git Commit (Stage K)
+- [x] 擴充 `.github/workflows/update.yml`（concurrency、timeout、異常資料量檢查、測試驗證後同步）
+- [x] 建立 `Dockerfile` 與部署說明
+- [x] 執行全套 `pytest -v` 驗收並更新 `dev_docs/TEST_REPORT.md`
+- [x] 本機 Git Commit (Stage K)

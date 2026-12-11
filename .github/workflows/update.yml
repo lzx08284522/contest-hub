@@ -9,6 +9,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: contest-hub-daily-update
+  cancel-in-progress: false
+
 jobs:
   update-contests:
     runs-on: ubuntu-latest
@@ -39,6 +43,11 @@ jobs:
 
       - name: 匯出靜態 JSON 與 iCalendar (.ics)
         run: python export.py
+
+      - name: 執行自動化測試與資料完整性檢查
+        run: |
+          pytest -v
+          python -c "import json; d=json.load(open('docs/data/contests.json', encoding='utf-8')); assert len(d.get('items', [])) > 0, 'contests.json 不可為空'"
 
       - name: 若 docs/data 有變動則自動提交並推送
         run: |

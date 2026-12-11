@@ -1,7 +1,7 @@
 # Contest Hub — 開發進度 (PROGRESS.md)
 
-- **目前 Stage**：完成 **Stage J：UI 與系統整合**，進入 **Stage K：自動化與部署**
-- **最新本機 Commit**：`e04f3b3`（待提交 Stage J）
+- **目前 Stage**：**Stage A～K 全部可執行任務已完成**（所有本機驗證通過，未自行 Push）
+- **最新本機 Commit**：`a76df64`（待提交 Stage K）
 
 ## 已完成任務
 - Stage A～D (`dff55bc`)
@@ -11,7 +11,8 @@
 - Stage G：`parsers/` 模組與 DB Migration (`e1e4a15`)
 - Stage H：行事曆與個人化推薦 (`e327a52`)
 - Stage I：AI 學習歷程 PDF 產生器 (`e04f3b3`)
-- Stage J：PWA (`manifest.json`/`sw.js`)、深淺色模式 (`theme.js`)、統一導覽、`/api/admin/refresh`、`tests/test_ui_integration.py`（52/52 passed）
+- Stage J：PWA、深淺色模式、統一導覽與 `/api/admin/refresh` (`a76df64`)
+- Stage K：`.github/workflows/update.yml` 強化、`Dockerfile`、`dev_docs/DEPLOYMENT.md`
 
 ## 正在進行的任務
 - Stage E：AI 核心引擎 (`ai/` 模組與 `.env.example`)

@@ -1,17 +1,18 @@
 # Contest Hub — 下次續接指引 (NEXT_SESSION.md)
 
 ## 下一步要執行的具體任務
-1. 執行 **Stage J：UI 與系統整合**：
-   - 建立 PWA `docs/manifest.json` 與 `docs/sw.js`（排除快取敏感照片、心得與私人 PDF）
-   - 在 `docs/index.html` 加入深色/淺色模式切換與統一導覽連結（行事曆、個人設定、PWA 註冊）
-   - 在 `app.py` 新增受權限與頻率限制的手動更新端點 `/api/admin/refresh`
-   - 新增 `tests/test_ui_integration.py` 並執行 `pytest -v`
+1. **待使用者確認與授權項目（BLOCKED）**：
+   - 提供 `GEMINI_API_KEY`（填入 `.env`）以啟用真實 Gemini API 分析與多模態圖片/PDF 理解。
+   - 提供 `GOOGLE_CSE_API_KEY` + `GOOGLE_CSE_CX`（選填）以啟用真實 Google Custom Search。
+   - 提供 `GOOGLE_SERVICE_ACCOUNT_JSON` + `GCAL_ID_*` 以啟用真實 Google Calendar 同步。
+   - （選填）於後端環境安裝 `pillow`、`pymupdf`、`playwright` (`playwright install chromium`) 以啟用完整 Chromium 繁中 PDF 排版。
+   - 確認本機所有 Commit 無誤後，由使用者授權執行 `git push`。
 
 ## 上一次執行的指令
 - `.venv\bin\python.exe -m pytest -v`
 
 ## 上一次測試結果
-- 50 passed in 5.81s
+- 52 passed in 5.80s
 
 ## 尚未修復的錯誤
 - 無
