@@ -78,15 +78,19 @@ def test_export_json_and_upcoming_structure(tmp_path):
         "deadline",
         "published_at",
         "level",
+        "levels",
         "level_reason",
         "category",
         "admission",
+        "admission_junior",
+        "admission_senior",
         "summary",
         "source",
         "deadline_source",
         "electronics_related",
         "typical_month",
         "eligibility",
+        "region_note",
         "status",
     }
     assert set(contests_data["items"][0].keys()) == expected_keys
@@ -107,7 +111,7 @@ def test_export_json_and_upcoming_structure(tmp_path):
         "未來競賽+20天",
     ]
     for it in upcoming_data["items"]:
-        assert set(it.keys()) == {"title", "deadline", "level"}
+        assert set(it.keys()) == {"title", "deadline", "level", "levels"}
 
 
 def test_export_ics_uid_alarms_and_filtering(tmp_path):

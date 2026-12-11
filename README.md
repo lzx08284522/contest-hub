@@ -307,15 +307,77 @@ title,organizer,url,deadline,summary,level,category
 3. 點選右側 **「Run workflow」→ 選擇 `main` 分支 →「Run workflow」** 即可立即執行一次。
 4. 確認該 repo 在 **Settings → Actions → General → Workflow permissions** 已允許讀寫（我們也在 `.github/workflows/update.yml` 明確宣告了 `permissions: contents: write`）。
 
-### 如何在 Google 日曆以網址訂閱 `.ics`
+### 如何在 Google 日曆以網址訂閱分流 `.ics`
+
+本專案會同時產出 5 份 `.ics` 訂閱檔（跨學制競賽在各檔案中會共用相同 `UID`，避免重複匯入）：
+- **全部學制**：`https://lzx08284522.github.io/contest-hub/data/contests.ics`
+- **國中專區**：`https://lzx08284522.github.io/contest-hub/data/contests-junior.ics`
+- **高中專區**：`https://lzx08284522.github.io/contest-hub/data/contests-senior.ics`
+- **高職專區**：`https://lzx08284522.github.io/contest-hub/data/contests-vocational.ics`
+- **電子科相關**：`https://lzx08284522.github.io/contest-hub/data/contests-electronics.ics`
 
 1. 開啟電腦版 [Google 日曆](https://calendar.google.com/)。
 2. 左側欄找到 **「其他日曆」** 旁邊的 **「＋」**，點選 **「加入日曆網址」**（From URL）。
-3. 輸入你的 GitHub Pages `.ics` 訂閱網址：
-   ```text
-   https://lzx08284522.github.io/contest-hub/data/contests.ics
-   ```
-4. 點選 **「新增日曆」** 後，Google 日曆便會定期自動同步尚未截止的競賽全天事件（包含前 7 天與前 1 天提醒；單筆競賽也可在詳細頁點選「加入日曆 (.ics)」立即下載匯入）。
+3. 貼上想訂閱的 `.ics` 網址（或直接在網站首頁「訂閱日曆」區塊點選「複製網址」）。
+4. 點選 **「新增日曆」**。
+   > 注意：Google 日曆透過網址訂閱 `.ics` 時，官方同步延遲約 **12～24 小時**；如果需要更即時的自動同步與事件刪除清理，請設定下方的 Google Calendar API 同步。
+
+---
+
+## Google Calendar API 自動同步設定教學（Stage C）
+
+專案內建 `gcal_sync.py`，可透過 Google Service Account 將有截止日的競賽自動推送到 **3 個獨立的 Google 日曆（國中／高中／高職）**，並自動清理已移除、無截止日或過期超過 30 天的舊事件（僅操作本程式建立且含 `managedBy=contest-hub` 標記的事件，不會動到你手動建立的行程）。
+
+> 若尚未設定下方的 GitHub Secrets，`gcal_sync.py` 會優雅略過並正常結束（`exit 0`），不會影響 GitHub Actions 更新靜態網站。
+
+### 步驟 1：建立 Google Cloud 專案與啟用 Calendar API
+
+1. 前往 [Google Cloud Console](https://console.cloud.google.com/) 並登入 Google 帳號。
+2. 點選上方專案選單 → **「新增專案」**（例如命名為 `contest-hub-calendar`）並建立。
+3. 進入左側選單 **「API 和服務」→「程式庫」**。
+4. 搜尋 **`Google Calendar API`**，點進去後按下 **「啟用」**。
+
+### 步驟 2：建立 Service Account 並下載 JSON 金鑰
+
+1. 進入左側選單 **「IAM 與管理」→「服務帳戶」**（Service Accounts）。
+2. 點選 **「+ 建立服務帳戶」**：
+   - 名稱可填 `contest-hub-sync` → 建立並繼續 → 角色可略過（直接按完成）。
+3. 回到服務帳戶列表，記下剛建立的 **電子郵件地址**（格式類似 `contest-hub-sync@你的專案.iam.gserviceaccount.com`）。
+4. 點選該服務帳戶進入 **「金鑰」** 分頁 → **「新增金鑰」→「建立新金鑰」→ 選擇 `JSON`** → 下載 `.json` 檔案。
+   > **安全提醒**：此 JSON 金鑰屬於敏感憑證，**絕對不要提交（commit）到 GitHub repo 中**，僅能存放在本機安全位置與 GitHub Secrets。
+
+### 步驟 3：建立 3 個 Google 日曆並共用權限
+
+1. 開啟電腦版 [Google 日曆](https://calendar.google.com/)。
+2. 左側「其他日曆」旁點選 **「＋」→「建立新日曆」**，分別建立 3 個日曆：
+   - `全國升學競賽－國中`
+   - `全國升學競賽－高中`
+   - `全國升學競賽－高職`
+3. 對 **每一個** 日曆進入 **「設定和共用」**：
+   - 找到 **「與特定使用者或群組共用」→「+ 新增使用者或群組」**。
+   - 貼上步驟 2 記下的 Service Account 電子郵件地址。
+   - 權限務必選擇 **「進行變更及管理共用設定」**（或至少 **「變更活動」**）。
+   - （選用）若想讓同學或老師直接訂閱，可在「活動的存取權限」勾選 **「公開」**，並分享該日曆的公開網址或日曆 ID。
+4. 往下捲動到 **「整合日曆」** 區塊，分別複製 3 個日曆的 **「日曆 ID」**（格式通常為 `xxxx@group.calendar.google.com`）。
+
+### 步驟 4：將金鑰與日曆 ID 存入 GitHub Secrets
+
+1. 進入你的 GitHub repo `https://github.com/lzx08284522/contest-hub`。
+2. 點選 **Settings → Secrets and variables → Actions → New repository secret**。
+3. 依序新增以下 4 個 Secrets：
+   - `GOOGLE_SERVICE_ACCOUNT_JSON`：用記事本開啟步驟 2 下載的 `.json` 檔，**完整複製整份 JSON 內容** 貼上。
+   - `GCAL_ID_JUNIOR`：國中日曆的日曆 ID。
+   - `GCAL_ID_SENIOR`：高中日曆的日曆 ID。
+   - `GCAL_ID_VOCATIONAL`：高職日曆的日曆 ID。
+
+### 步驟 5：手動觸發測試與常見排錯
+
+1. 前往 repo 的 **Actions** 分頁 → 點選 **「每日更新高中職競賽資料」→「Run workflow」**。
+2. 執行完成後檢查 `同步競賽截止日至 Google Calendar` 步驟日誌，若出現 `[國中] 同步完成 → 新增 ...` 即表示成功。
+3. **常見問題排錯**：
+   - **403 / 404 找不到日曆或權限不足**：確認已將 Service Account email 加入該日曆的共用對象且權限為「變更活動」以上，並確認日曆 ID 未貼錯。
+   - **JSON 格式錯誤**：確認 `GOOGLE_SERVICE_ACCOUNT_JSON` 貼上的是完整 `{ ... }` 內容（沒有多餘截斷）。
+   - **本機測試**：可先執行 `python gcal_sync.py --dry-run` 預覽預計新增／更新／刪除的事件筆數。
 
 ---
 

@@ -19,11 +19,24 @@
   };
 
   const LEVEL_BADGES = {
+    "國中": "bg-info-subtle text-info-emphasis border border-info-subtle",
     "高職": "bg-warning-subtle text-warning-emphasis border border-warning-subtle",
     "高中": "bg-primary-subtle text-primary-emphasis border border-primary-subtle",
     "高中高職皆可": "bg-success-subtle text-success-emphasis border border-success-subtle",
+    "跨學制": "bg-success-subtle text-success-emphasis border border-success-subtle",
     "未分類": "bg-light text-secondary border",
   };
+
+  function getItemLevels(item) {
+    if (Array.isArray(item.levels) && item.levels.length > 0) {
+      return item.levels;
+    }
+    if (item.level === "高中高職皆可") return ["高中", "高職"];
+    if (item.level === "國中" || item.level === "高中" || item.level === "高職") {
+      return [item.level];
+    }
+    return [];
+  }
 
   const STATUS_BADGES = {
     "報名中": "text-bg-success",
@@ -143,9 +156,18 @@
     wrap.appendChild(
       el("span", `badge ${CATEGORY_BADGES[category] || "text-bg-secondary"}`, category)
     );
-    wrap.appendChild(
-      el("span", `badge ${LEVEL_BADGES[level] || "bg-light text-secondary border"}`, level)
-    );
+    const itemLevels = getItemLevels(item);
+    if (itemLevels.length > 0) {
+      itemLevels.forEach((lv) => {
+        wrap.appendChild(
+          el("span", `badge ${LEVEL_BADGES[lv] || "bg-light text-secondary border"}`, lv)
+        );
+      });
+    } else {
+      wrap.appendChild(
+        el("span", `badge ${LEVEL_BADGES[level] || "bg-light text-secondary border"}`, level)
+      );
+    }
     if (item.electronics_related === "是") {
       wrap.appendChild(
         el(
@@ -288,6 +310,47 @@
       categoryEl.appendChild(opt);
     });
 
+    const tabButtons = document.querySelectorAll("#levelTabs [data-level]");
+    const tabCountAll = document.getElementById("tabCountAll");
+    const tabCountJunior = document.getElementById("tabCountJunior");
+    const tabCountSenior = document.getElementById("tabCountSenior");
+    const tabCountVocational = document.getElementById("tabCountVocational");
+    if (tabCountAll) {
+      const openAll = allItems.filter((it) => it._status === "報名中").length;
+      tabCountAll.textContent = `${allItems.length}（報名中 ${openAll}）`;
+    }
+    if (tabCountJunior) {
+      const jrItems = allItems.filter((it) => getItemLevels(it).includes("國中"));
+      const openJr = jrItems.filter((it) => it._status === "報名中").length;
+      tabCountJunior.textContent = `${jrItems.length}（報名中 ${openJr}）`;
+    }
+    if (tabCountSenior) {
+      const srItems = allItems.filter((it) => getItemLevels(it).includes("高中"));
+      const openSr = srItems.filter((it) => it._status === "報名中").length;
+      tabCountSenior.textContent = `${srItems.length}（報名中 ${openSr}）`;
+    }
+    if (tabCountVocational) {
+      const vocItems = allItems.filter((it) => getItemLevels(it).includes("高職"));
+      const openVoc = vocItems.filter((it) => it._status === "報名中").length;
+      tabCountVocational.textContent = `${vocItems.length}（報名中 ${openVoc}）`;
+    }
+
+    function syncLevelTabs() {
+      const current = levelEl.value;
+      tabButtons.forEach((btn) => {
+        const isActive = (btn.dataset.level || "") === current;
+        btn.classList.toggle("active", isActive);
+      });
+    }
+
+    tabButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        levelEl.value = btn.dataset.level || "";
+        syncLevelTabs();
+        renderList();
+      });
+    });
+
     function renderList() {
       const lv = levelEl.value;
       const cat = categoryEl.value;
@@ -299,7 +362,8 @@
 
       let filtered = allItems.filter((item) => {
         if (lv) {
-          if (item.level !== lv && item.level !== "高中高職皆可") return false;
+          const itemLevels = getItemLevels(item);
+          if (!itemLevels.includes(lv) && item.level !== lv) return false;
         }
         if (cat && (item.category || "一般競賽") !== cat) return false;
         if (st && item._status !== st) return false;
@@ -425,7 +489,10 @@
     }
 
     [levelEl, categoryEl, statusFilterEl, sortEl, upcomingEl, electronicsEl].forEach((node) => {
-      node.addEventListener("change", renderList);
+      node.addEventListener("change", () => {
+        syncLevelTabs();
+        renderList();
+      });
     });
     searchEl.addEventListener("input", renderList);
     resetEl.addEventListener("click", () => {
@@ -436,10 +503,82 @@
       searchEl.value = "";
       upcomingEl.checked = false;
       electronicsEl.checked = false;
+      syncLevelTabs();
       renderList();
     });
 
+    // 訂閱日曆一鍵複製網址
+    document.querySelectorAll(".copy-ics-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const rel = btn.getAttribute("data-ics");
+        if (!rel) return;
+        const absUrl = new URL(rel, window.location.href).href;
+        try {
+          await navigator.clipboard.writeText(absUrl);
+          const orig = btn.textContent;
+          btn.textContent = "已複製！";
+          setTimeout(() => {
+            btn.textContent = orig;
+          }, 1500);
+        } catch (_err) {
+          window.prompt("請手動複製訂閱網址：", absUrl);
+        }
+      });
+    });
+
+    // 資料新鮮度狀態載入
+    loadFreshnessStatus();
+
+    syncLevelTabs();
     renderList();
+  }
+
+  async function loadFreshnessStatus() {
+    const listNode = document.getElementById("freshnessList");
+    const updatedNode = document.getElementById("statusUpdatedAt");
+    if (!listNode) return;
+    try {
+      const resp = await fetch("data/status.json", { cache: "no-store" });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const statusData = await resp.json();
+      if (updatedNode) {
+        updatedNode.textContent = `最近檢查：${formatGeneratedAt(statusData.updated_at)}`;
+      }
+      const sources = Array.isArray(statusData.sources) ? statusData.sources : [];
+      if (sources.length === 0) {
+        listNode.textContent = "尚無來源狀態紀錄。";
+        return;
+      }
+      const nowMs = Date.now();
+      const threeDaysMs = 3 * 86400000;
+      const ul = el("ul", "list-unstyled mb-0 row g-2");
+      sources.forEach((src) => {
+        const li = el("li", "col-12 col-md-6");
+        const box = el("div", "border rounded px-2 py-1 bg-light d-flex justify-content-between align-items-center gap-2");
+        const left = el("div", "text-truncate");
+        left.appendChild(el("span", "fw-semibold", src.name || "未命名來源"));
+        const lastOkMs = src.last_success_at ? Date.parse(src.last_success_at) : NaN;
+        const isStale = Number.isNaN(lastOkMs) || (nowMs - lastOkMs) > threeDaysMs;
+        const badgeCls = src.last_result === "success" && !isStale
+          ? "badge text-bg-success"
+          : isStale
+            ? "badge text-bg-warning"
+            : "badge text-bg-danger";
+        const badgeTxt = src.last_result === "success" && !isStale
+          ? `正常（${src.item_count || 0} 筆）`
+          : isStale
+            ? "超過 3 天未成功"
+            : "最近失敗";
+        box.appendChild(left);
+        box.appendChild(el("span", badgeCls, badgeTxt));
+        li.appendChild(box);
+        ul.appendChild(li);
+      });
+      listNode.replaceChildren(ul);
+    } catch (_err) {
+      if (updatedNode) updatedNode.textContent = "尚無紀錄";
+      listNode.textContent = "尚未產生 data/status.json（將於下次爬蟲執行後顯示）。";
+    }
   }
 
   // ---- 詳細頁邏輯 ----
@@ -496,6 +635,7 @@
       ["官方公告日", item.published_at || "未記錄"],
       ["常見舉辦／報名月份", item.typical_month || "視當年度簡章而定"],
       ["參賽對象", item.eligibility || item.level || "請見官方簡章"],
+      ["適用地區／免試區域備註", item.region_note || "全國／依各區當年度簡章為準"],
     ];
     fields.forEach(([label, val]) => {
       const col = el("div", "col-12 col-md-6");
@@ -518,8 +658,26 @@
 
     const admBox = el("div", "alert alert-warning border-0 mb-4");
     admBox.setAttribute("role", "note");
-    admBox.appendChild(el("h2", "h6 fw-bold mb-1", "升學關聯說明"));
-    admBox.appendChild(el("p", "mb-1", createAdmissionText(item.admission)));
+    admBox.appendChild(el("h2", "h6 fw-bold mb-2", "升學關聯說明"));
+    const itemLevels = getItemLevels(item);
+    let hasSegmented = false;
+    if (itemLevels.includes("國中") && item.admission_junior) {
+      const pJr = el("p", "mb-1");
+      pJr.appendChild(el("strong", "", "【國中升學方向】"));
+      pJr.appendChild(document.createTextNode(createAdmissionText(item.admission_junior)));
+      admBox.appendChild(pJr);
+      hasSegmented = true;
+    }
+    if ((itemLevels.includes("高中") || itemLevels.includes("高職")) && item.admission_senior) {
+      const pSr = el("p", "mb-1");
+      pSr.appendChild(el("strong", "", "【高中／高職升學方向】"));
+      pSr.appendChild(document.createTextNode(createAdmissionText(item.admission_senior)));
+      admBox.appendChild(pSr);
+      hasSegmented = true;
+    }
+    if (!hasSegmented) {
+      admBox.appendChild(el("p", "mb-1", createAdmissionText(item.admission)));
+    }
     admBox.appendChild(el("div", "small text-danger fw-semibold", DISCLAIMER));
     body.appendChild(admBox);
 

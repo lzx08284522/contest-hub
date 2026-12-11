@@ -6,10 +6,12 @@
 """
 
 import csv
+import json
 import re
 import sys
 import time
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
 from urllib.parse import urljoin, urlparse
 from urllib.robotparser import RobotFileParser
 
@@ -19,12 +21,16 @@ from bs4 import BeautifulSoup
 import db
 from rules import (
     admission_notes,
+    admission_notes_by_level,
     are_similar_contests,
     classify_category,
+    classify_levels_with_reason,
     classify_with_reason,
     compute_status,
+    derive_level_from_levels,
     is_electronics_related,
     is_relevant_announcement,
+    parse_levels_value,
 )
 
 HEADERS = {"User-Agent": "ContestHub-School-Project/0.1 (student project)"}
@@ -310,18 +316,27 @@ def make_row(
     published_at: str | None = None,
     deadline_source: str | None = None,
     level: str | None = None,
+    levels: list[str] | str | None = None,
     level_reason: str | None = None,
     category: str | None = None,
     electronics_related: str | None = None,
     typical_month: str | None = None,
     eligibility: str | None = None,
+    region_note: str | None = None,
 ) -> dict:
     """整理成準備寫入資料庫的競賽字典，並自動計算分類、電子科標籤、狀態與升學關聯。"""
     clean_title = (title or "").strip()
     clean_summary = (summary or "").strip()[:300]
     clean_org = (organizer or "").strip()
     text = f"{clean_title} {clean_summary} {clean_org}".strip()
-    auto_level, auto_reason = classify_with_reason(text)
+    auto_levels, auto_reason = classify_levels_with_reason(text)
+
+    parsed_levels = parse_levels_value(levels) if levels is not None else []
+    if not parsed_levels and level:
+        parsed_levels = parse_levels_value(level)
+    final_levels = parsed_levels or auto_levels
+    final_level = level or derive_level_from_levels(final_levels)
+    adm_by_level = admission_notes_by_level(text, final_levels)
 
     if deadline_source is None and deadline:
         deadline_source = "auto"
@@ -332,16 +347,20 @@ def make_row(
         "url": url.strip(),
         "deadline": deadline,
         "published_at": published_at,
-        "level": level or auto_level,
+        "level": final_level,
+        "levels": final_levels,
         "level_reason": level_reason if level_reason is not None else auto_reason,
         "category": category or classify_category(text),
         "admission": admission_notes(text),
+        "admission_junior": adm_by_level["junior"],
+        "admission_senior": adm_by_level["senior"],
         "summary": clean_summary,
         "source": source,
         "deadline_source": deadline_source,
         "electronics_related": electronics_related or is_electronics_related(text),
         "typical_month": typical_month or "",
         "eligibility": eligibility or "",
+        "region_note": region_note or "",
         "status": compute_status(deadline),
     }
 
@@ -423,6 +442,28 @@ def _is_recent_for_detail(published_at: str | None) -> bool:
     return (date.today() - pub) <= timedelta(days=180)
 
 
+def _request_with_retry(
+    url: str,
+    max_retries: int = 3,
+    retry_delays: tuple[float, ...] = (2.0, 4.0, 8.0),
+) -> requests.Response:
+    """發送 HTTP GET 請求，失敗時最多重試 3 次並採遞增退避間隔。"""
+    last_exc: Exception | None = None
+    for attempt in range(max_retries):
+        try:
+            resp = requests.get(url, headers=HEADERS, timeout=TIMEOUT)
+            resp.raise_for_status()
+            return resp
+        except requests.exceptions.RequestException as exc:
+            last_exc = exc
+            if attempt < max_retries - 1:
+                wait = retry_delays[min(attempt, len(retry_delays) - 1)]
+                if wait > 0:
+                    time.sleep(wait)
+    assert last_exc is not None
+    raise last_exc
+
+
 def crawl(src: dict) -> dict:
     """爬取單一來源（含分頁、相關性過濾、同競賽合併與內頁截止日擷取）並寫入資料庫。"""
     result = {
@@ -461,8 +502,7 @@ def crawl(src: dict) -> dict:
         page_url = _page_url(src, page)
 
         try:
-            resp = requests.get(page_url, headers=HEADERS, timeout=TIMEOUT)
-            resp.raise_for_status()
+            resp = _request_with_retry(page_url)
         except requests.exceptions.Timeout:
             if page == 1:
                 result["error"] = f"連線逾時（超過 {TIMEOUT} 秒）"
@@ -658,6 +698,56 @@ def import_csv(path: str) -> dict:
     return {"inserted": inserted, "updated": updated}
 
 
+STATUS_JSON = Path(__file__).resolve().parent / "docs" / "data" / "status.json"
+TAIPEI_TZ = timezone(timedelta(hours=8))
+
+
+def _now_taipei_iso() -> str:
+    return datetime.now(TAIPEI_TZ).replace(microsecond=0).isoformat()
+
+
+def save_status_json(results: list[dict], status_path: Path = STATUS_JSON) -> dict:
+    """將各來源爬取狀態寫入 docs/data/status.json，失敗時保留上次成功時間。"""
+    prev_by_name: dict[str, dict] = {}
+    if status_path.exists():
+        try:
+            prev_data = json.loads(status_path.read_text(encoding="utf-8"))
+            for src_item in prev_data.get("sources", []):
+                if isinstance(src_item, dict) and src_item.get("name"):
+                    prev_by_name[src_item["name"]] = src_item
+        except (OSError, json.JSONDecodeError):
+            pass
+
+    now_iso = _now_taipei_iso()
+    sources_out = []
+    for r in results:
+        name = r.get("name", "未命名來源")
+        prev = prev_by_name.get(name, {})
+        ok = not bool(r.get("error"))
+        sources_out.append(
+            {
+                "name": name,
+                "last_attempt_at": now_iso,
+                "last_success_at": now_iso if ok else prev.get("last_success_at"),
+                "last_result": "success" if ok else "failed",
+                "item_count": int(r.get("inserted", 0)) + int(r.get("updated", 0)),
+                "error": r.get("error"),
+            }
+        )
+
+    payload = {
+        "version": 1,
+        "updated_at": now_iso,
+        "sources": sources_out,
+    }
+    status_path.parent.mkdir(parents=True, exist_ok=True)
+    status_path.write_text(
+        json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    return payload
+
+
 if __name__ == "__main__":
     db.init()
     if len(sys.argv) > 1:
@@ -665,6 +755,7 @@ if __name__ == "__main__":
         print(f"CSV 匯入完成 → 新增 {stats['inserted']} 筆、更新 {stats['updated']} 筆")
     else:
         results = crawl_all()
+        save_status_json(results)
         removed = cleanup_stale_noise()
         total_ins = sum(r["inserted"] for r in results)
         total_upd = sum(r["updated"] for r in results)

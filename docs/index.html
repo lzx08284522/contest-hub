@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>全國高中職升學競賽整合網站</title>
+  <title>全國國中／高中職升學競賽整合網站</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="style.css" rel="stylesheet">
 </head>
 <body class="bg-light d-flex flex-column min-vh-100" data-page="index">
   <nav class="navbar navbar-expand-md navbar-dark bg-primary shadow-sm">
     <div class="container">
-      <a class="navbar-brand fw-semibold" href="index.html">全國高中職升學競賽整合</a>
+      <a class="navbar-brand fw-semibold" href="index.html">全國升學競賽整合（國中／高中／高職）</a>
       <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="切換選單">
         <span class="navbar-toggler-icon"></span>
       </button>
@@ -33,7 +33,7 @@
   <main class="container py-4 flex-grow-1">
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
       <div>
-        <h1 class="h4 mb-1">全國高中職升學競賽一覽</h1>
+        <h1 class="h4 mb-1">全國國中／高中職升學競賽一覽</h1>
         <p class="text-muted small mb-0">
           全站收錄共 <strong id="totalCount">0</strong> 筆
           （<span class="text-success fw-semibold">報名中 <span id="openCount">0</span> 筆</span>、
@@ -45,11 +45,34 @@
         </p>
       </div>
       <div class="d-flex flex-wrap gap-2">
-        <a href="data/contests.ics" download="contests.ics" class="btn btn-outline-primary btn-sm">
-          📅 訂閱 / 下載全部日曆 (.ics)
+        <a href="#calendarSubscribeSection" class="btn btn-outline-primary btn-sm">
+          📅 訂閱分流日曆 (.ics)
         </a>
       </div>
     </div>
+
+    <ul class="nav nav-pills mb-3 gap-1" id="levelTabs" role="tablist" aria-label="學制快速切換">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active btn-sm" type="button" data-level="">
+          全部 <span class="badge text-bg-light text-dark ms-1" id="tabCountAll">0</span>
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link btn-sm" type="button" data-level="國中">
+          國中 <span class="badge text-bg-light text-dark ms-1" id="tabCountJunior">0</span>
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link btn-sm" type="button" data-level="高中">
+          高中 <span class="badge text-bg-light text-dark ms-1" id="tabCountSenior">0</span>
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link btn-sm" type="button" data-level="高職">
+          高職 <span class="badge text-bg-light text-dark ms-1" id="tabCountVocational">0</span>
+        </button>
+      </li>
+    </ul>
 
     <section class="card card-body shadow-sm border-0 mb-4" aria-label="搜尋與篩選條件">
       <div class="row g-2 align-items-end">
@@ -57,6 +80,7 @@
           <label for="levelFilter" class="form-label small text-muted mb-1">學制對象</label>
           <select id="levelFilter" class="form-select form-select-sm">
             <option value="">全部學制</option>
+            <option value="國中">國中</option>
             <option value="高中">高中</option>
             <option value="高職">高職</option>
           </select>
@@ -125,6 +149,77 @@
     </div>
 
     <div id="contestList"></div>
+
+    <section id="calendarSubscribeSection" class="card shadow-sm border-0 mt-5" aria-label="訂閱日曆">
+      <div class="card-body">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
+          <div>
+            <h2 class="h5 mb-1">📅 訂閱日曆（iCalendar / Google 日曆）</h2>
+            <p class="small text-muted mb-0">
+              可依學制或電子科專區複製訂閱網址，匯入 Google 日曆、Apple 行事曆或 Outlook。
+              Google 日曆透過網址訂閱時，同步延遲約 12～24 小時；如需即時推送請搭配專案的 Google Calendar API 同步。
+            </p>
+          </div>
+        </div>
+        <div class="row g-2" id="calendarLinksGrid">
+          <div class="col-12 col-md-6 col-lg-4">
+            <div class="border rounded p-2 bg-light d-flex justify-content-between align-items-center gap-2">
+              <div class="small">
+                <div class="fw-semibold">全部學制</div>
+                <a href="data/contests.ics" download="contests.ics" class="text-decoration-none">contests.ics</a>
+              </div>
+              <button type="button" class="btn btn-outline-primary btn-sm copy-ics-btn" data-ics="data/contests.ics">複製網址</button>
+            </div>
+          </div>
+          <div class="col-12 col-md-6 col-lg-4">
+            <div class="border rounded p-2 bg-light d-flex justify-content-between align-items-center gap-2">
+              <div class="small">
+                <div class="fw-semibold">國中專區</div>
+                <a href="data/contests-junior.ics" download="contests-junior.ics" class="text-decoration-none">contests-junior.ics</a>
+              </div>
+              <button type="button" class="btn btn-outline-primary btn-sm copy-ics-btn" data-ics="data/contests-junior.ics">複製網址</button>
+            </div>
+          </div>
+          <div class="col-12 col-md-6 col-lg-4">
+            <div class="border rounded p-2 bg-light d-flex justify-content-between align-items-center gap-2">
+              <div class="small">
+                <div class="fw-semibold">高中專區</div>
+                <a href="data/contests-senior.ics" download="contests-senior.ics" class="text-decoration-none">contests-senior.ics</a>
+              </div>
+              <button type="button" class="btn btn-outline-primary btn-sm copy-ics-btn" data-ics="data/contests-senior.ics">複製網址</button>
+            </div>
+          </div>
+          <div class="col-12 col-md-6 col-lg-4">
+            <div class="border rounded p-2 bg-light d-flex justify-content-between align-items-center gap-2">
+              <div class="small">
+                <div class="fw-semibold">高職專區</div>
+                <a href="data/contests-vocational.ics" download="contests-vocational.ics" class="text-decoration-none">contests-vocational.ics</a>
+              </div>
+              <button type="button" class="btn btn-outline-primary btn-sm copy-ics-btn" data-ics="data/contests-vocational.ics">複製網址</button>
+            </div>
+          </div>
+          <div class="col-12 col-md-6 col-lg-4">
+            <div class="border rounded p-2 bg-light d-flex justify-content-between align-items-center gap-2">
+              <div class="small">
+                <div class="fw-semibold">電子科相關</div>
+                <a href="data/contests-electronics.ics" download="contests-electronics.ics" class="text-decoration-none">contests-electronics.ics</a>
+              </div>
+              <button type="button" class="btn btn-outline-primary btn-sm copy-ics-btn" data-ics="data/contests-electronics.ics">複製網址</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="dataFreshnessSection" class="card shadow-sm border-0 mt-4" aria-label="資料新鮮度">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h2 class="h6 mb-0">🕒 資料新鮮度（各官方來源最後爬取狀態）</h2>
+          <span class="small text-muted" id="statusUpdatedAt">讀取中...</span>
+        </div>
+        <div id="freshnessList" class="small text-muted">載入中...</div>
+      </div>
+    </section>
   </main>
 
   <footer class="bg-white border-top py-3 mt-auto">

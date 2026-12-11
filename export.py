@@ -22,10 +22,14 @@ import db
 from rules import (
     DISCLAIMER,
     admission_notes,
+    admission_notes_by_level,
     classify_category,
+    classify_levels_with_reason,
     classify_with_reason,
     compute_status,
+    derive_level_from_levels,
     is_electronics_related,
+    parse_levels_value,
 )
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -69,15 +73,19 @@ def restore_from_json(json_path: Path = CONTESTS_JSON) -> int:
                 "deadline": item.get("deadline"),
                 "published_at": item.get("published_at"),
                 "level": item.get("level"),
+                "levels": parse_levels_value(item.get("levels") or item.get("level")),
                 "level_reason": item.get("level_reason"),
                 "category": item.get("category"),
                 "admission": item.get("admission"),
+                "admission_junior": item.get("admission_junior"),
+                "admission_senior": item.get("admission_senior"),
                 "summary": item.get("summary"),
                 "source": item.get("source") or "json_restore",
                 "deadline_source": item.get("deadline_source"),
                 "electronics_related": item.get("electronics_related"),
                 "typical_month": item.get("typical_month"),
                 "eligibility": item.get("eligibility"),
+                "region_note": item.get("region_note"),
                 "status": item.get("status"),
             }
         )
@@ -104,15 +112,19 @@ def merge_catalog_csv(csv_path: Path = CATALOG_CSV) -> dict:
                 continue
 
             organizer = (r.get("organizer") or "").strip() or None
-            level = (r.get("level") or "").strip() or "高中高職皆可"
+            raw_levels = (r.get("levels") or "").strip()
+            levels = parse_levels_value(raw_levels or r.get("level"))
+            level = derive_level_from_levels(levels) if levels else ((r.get("level") or "").strip() or "未分類")
             category = (r.get("category") or "").strip() or "一般競賽"
             typical_month = (r.get("typical_month") or "").strip()
             eligibility = (r.get("eligibility") or "").strip()
+            region_note = (r.get("region_note") or "").strip()
             admission_note = (r.get("admission_note") or "").strip()
             if not admission_note:
                 admission_note = admission_notes(f"{name} {category}")
             elif DISCLAIMER not in admission_note:
                 admission_note = f"{admission_note}（{DISCLAIMER}）"
+            adm_by_level = admission_notes_by_level(f"{name} {category} {eligibility}", levels)
 
             electronics_related = (r.get("electronics_related") or "").strip()
             if electronics_related not in ("是", "否"):
@@ -129,15 +141,19 @@ def merge_catalog_csv(csv_path: Path = CATALOG_CSV) -> dict:
                 "deadline": None,
                 "published_at": None,
                 "level": level,
+                "levels": levels,
                 "level_reason": f"來自年度競賽目錄（catalog.csv）手動分類為「{level}」",
                 "category": category,
                 "admission": admission_note,
+                "admission_junior": adm_by_level["junior"],
+                "admission_senior": adm_by_level["senior"],
                 "summary": summary,
                 "source": "catalog.csv",
                 "deadline_source": "catalog",
                 "electronics_related": electronics_related,
                 "typical_month": typical_month,
                 "eligibility": eligibility,
+                "region_note": region_note,
                 "status": "待公告",
             }
             status = db.upsert(row)
@@ -168,18 +184,22 @@ def merge_manual_csv(csv_path: Path = MANUAL_CSV) -> dict:
             published_at = crawler.parse_date(r.get("published_at"))
 
             text = f"{title} {summary} {organizer or ''}".strip()
+            manual_levels_raw = (r.get("levels") or "").strip()
             manual_level = (r.get("level") or "").strip()
             manual_category = (r.get("category") or "").strip()
-            if manual_level:
-                level = manual_level
-                level_reason = f"由 manual.csv 手動指定為「{manual_level}」"
+            if manual_levels_raw or manual_level:
+                levels = parse_levels_value(manual_levels_raw or manual_level)
+                level = manual_level or derive_level_from_levels(levels)
+                level_reason = f"由 manual.csv 手動指定為「{level}」"
             else:
-                level, level_reason = classify_with_reason(text)
+                levels, level_reason = classify_levels_with_reason(text)
+                level = derive_level_from_levels(levels)
 
             category = manual_category or classify_category(text)
             electronics_related = (r.get("electronics_related") or "").strip()
             if electronics_related not in ("是", "否"):
                 electronics_related = is_electronics_related(text)
+            adm_by_level = admission_notes_by_level(text, levels)
 
             row = {
                 "title": title,
@@ -188,13 +208,17 @@ def merge_manual_csv(csv_path: Path = MANUAL_CSV) -> dict:
                 "deadline": deadline,
                 "published_at": published_at,
                 "level": level,
+                "levels": levels,
                 "level_reason": level_reason,
                 "category": category,
                 "admission": admission_notes(text),
+                "admission_junior": adm_by_level["junior"],
+                "admission_senior": adm_by_level["senior"],
                 "summary": summary[:300],
                 "source": "manual.csv",
                 "deadline_source": "manual",
                 "electronics_related": electronics_related,
+                "region_note": (r.get("region_note") or "").strip(),
                 "status": compute_status(deadline),
             }
             status = db.upsert(row)
@@ -211,9 +235,10 @@ def _fetch_all_rows() -> list[dict]:
         rows = c.execute(
             """
             SELECT id, title, organizer, url, deadline, published_at,
-                   level, level_reason, category, admission, summary,
+                   level, levels, level_reason, category, admission,
+                   admission_junior, admission_senior, summary,
                    source, deadline_source, electronics_related,
-                   typical_month, eligibility
+                   typical_month, eligibility, region_note
             FROM contests
             ORDER BY deadline IS NULL, deadline ASC, published_at DESC, id ASC
             """
@@ -236,19 +261,24 @@ def build_contests_payload(
         "deadline",
         "published_at",
         "level",
+        "levels",
         "level_reason",
         "category",
         "admission",
+        "admission_junior",
+        "admission_senior",
         "summary",
         "source",
         "deadline_source",
         "electronics_related",
         "typical_month",
         "eligibility",
+        "region_note",
     ]
     items = []
     for row in rows:
         item = {k: row.get(k) for k in fields}
+        item["levels"] = parse_levels_value(item.get("levels") or item.get("level"))
         item["electronics_related"] = item.get("electronics_related") or is_electronics_related(
             f"{item.get('title', '')} {item.get('summary', '')} {item.get('category', '')}"
         )
@@ -286,7 +316,7 @@ def build_upcoming_payload(
     today: date | None = None,
     limit: int = 5,
 ) -> dict:
-    """組合精簡版 upcoming.json（僅含 title、deadline、level），供 ESP32 讀取。"""
+    """組合精簡版 upcoming.json（含 title、deadline、level、levels），供 ESP32 讀取。"""
     upcoming = _upcoming_rows(rows, today=today)[:limit]
     return {
         "version": 1,
@@ -295,6 +325,7 @@ def build_upcoming_payload(
                 "title": r["title"],
                 "deadline": r["deadline"],
                 "level": r.get("level") or "未分類",
+                "levels": parse_levels_value(r.get("levels") or r.get("level")),
             }
             for r in upcoming
         ],
@@ -343,6 +374,7 @@ def build_ics(
     rows: list[dict],
     today: date | None = None,
     dtstamp: str | None = None,
+    calname: str = "全國升學競賽截止日（全部）",
 ) -> str:
     """產生只含未截止且有 deadline 項目的全天事件 .ics 內容（含前 7 天與前 1 天提醒）。"""
     upcoming = _upcoming_rows(rows, today=today)
@@ -351,10 +383,10 @@ def build_ics(
     raw_lines = [
         "BEGIN:VCALENDAR",
         "VERSION:2.0",
-        "PRODID:-//ContestHub//Taiwan High School Contest Hub//ZH",
+        "PRODID:-//ContestHub//Taiwan Student Contest Hub//ZH",
         "CALSCALE:GREGORIAN",
         "METHOD:PUBLISH",
-        "X-WR-CALNAME:全國高中職升學競賽截止日",
+        f"X-WR-CALNAME:{_escape_ical(calname)}",
         "X-WR-TIMEZONE:Asia/Taipei",
     ]
 
@@ -443,7 +475,31 @@ def export_all(
 
     contests_payload = build_contests_payload(rows, today=today)
     upcoming_payload = build_upcoming_payload(rows, today=today, limit=5)
-    ics_content = build_ics(rows, today=today)
+
+    # 依學制與電子科專區產生 5 份 .ics（共用的競賽維持相同 UID）
+    ics_specs = [
+        ("contests.ics", "全國升學競賽截止日（全部）", rows),
+        (
+            "contests-junior.ics",
+            "全國升學競賽截止日（國中）",
+            [r for r in rows if "國中" in parse_levels_value(r.get("levels") or r.get("level"))],
+        ),
+        (
+            "contests-senior.ics",
+            "全國升學競賽截止日（高中）",
+            [r for r in rows if "高中" in parse_levels_value(r.get("levels") or r.get("level"))],
+        ),
+        (
+            "contests-vocational.ics",
+            "全國升學競賽截止日（高職）",
+            [r for r in rows if "高職" in parse_levels_value(r.get("levels") or r.get("level"))],
+        ),
+        (
+            "contests-electronics.ics",
+            "全國升學競賽截止日（電子科相關）",
+            [r for r in rows if (r.get("electronics_related") or "") == "是"],
+        ),
+    ]
 
     contests_path.write_text(
         json.dumps(contests_payload, ensure_ascii=False, indent=2) + "\n",
@@ -453,7 +509,12 @@ def export_all(
         json.dumps(upcoming_payload, ensure_ascii=False, separators=(",", ":")),
         encoding="utf-8",
     )
-    ics_path.write_text(ics_content, encoding="utf-8", newline="")
+    for filename, calname, filtered_rows in ics_specs:
+        (output_dir / filename).write_text(
+            build_ics(filtered_rows, today=today, calname=calname),
+            encoding="utf-8",
+            newline="",
+        )
 
     status_counts = {}
     for it in contests_payload["items"]:

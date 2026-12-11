@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "updated_at": "2026-12-11T12:57:59+08:00",
+  "sources": [
+    {
+      "name": "勞動部技能檢定中心－競賽最新消息",
+      "last_attempt_at": "2026-12-11T12:57:59+08:00",
+      "last_success_at": "2026-12-11T12:57:59+08:00",
+      "last_result": "success",
+      "item_count": 17,
+      "error": null
+    },
+    {
+      "name": "全國高級中等學校技藝競賽－工業類",
+      "last_attempt_at": "2026-12-11T12:57:59+08:00",
+      "last_success_at": "2026-12-11T12:57:59+08:00",
+      "last_result": "success",
+      "item_count": 18,
+      "error": null
+    },
+    {
+      "name": "全國高級中等學校技藝競賽－商業類",
+      "last_attempt_at": "2026-12-11T12:57:59+08:00",
+      "last_success_at": "2026-12-11T12:57:59+08:00",
+      "last_result": "success",
+      "item_count": 15,
+      "error": null
+    },
+    {
+      "name": "國立臺灣科學教育館－科展資訊管理系統",
+      "last_attempt_at": "2026-12-11T12:57:59+08:00",
+      "last_success_at": "2026-12-11T12:57:59+08:00",
+      "last_result": "success",
+      "item_count": 8,
+      "error": null
+    },
+    {
+      "name": "APCS 大學程式設計先修檢測－檢測公告",
+      "last_attempt_at": "2026-12-11T12:57:59+08:00",
+      "last_success_at": "2026-12-11T12:57:59+08:00",
+      "last_result": "success",
+      "item_count": 9,
+      "error": null
+    },
+    {
+      "name": "智慧鐵人創意競賽－最新消息",
+      "last_attempt_at": "2026-12-11T12:57:59+08:00",
+      "last_success_at": "2026-12-11T12:57:59+08:00",
+      "last_result": "success",
+      "item_count": 3,
+      "error": null
+    },
+    {
+      "name": "資安技能金盾獎－最新消息",
+      "last_attempt_at": "2026-12-11T12:57:59+08:00",
+      "last_success_at": "2026-12-11T12:57:59+08:00",
+      "last_result": "success",
+      "item_count": 1,
+      "error": null
+    },
+    {
+      "name": "全國學生音樂比賽－最新消息",
+      "last_attempt_at": "2026-12-11T12:57:59+08:00",
+      "last_success_at": "2026-12-11T12:57:59+08:00",
+      "last_result": "success",
+      "item_count": 8,
+      "error": null
+    },
+    {
+      "name": "全國學生美術比賽－最新消息",
+      "last_attempt_at": "2026-12-11T12:57:59+08:00",
+      "last_success_at": "2026-12-11T12:57:59+08:00",
+      "last_result": "success",
+      "item_count": 7,
+      "error": null
+    },
+    {
+      "name": "教育部國教署－即時新聞",
+      "last_attempt_at": "2026-12-11T12:57:59+08:00",
+      "last_success_at": "2026-12-11T12:57:59+08:00",
+      "last_result": "success",
+      "item_count": 1,
+      "error": null
+    }
+  ]
+}

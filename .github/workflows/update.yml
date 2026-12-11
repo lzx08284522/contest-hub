@@ -46,9 +46,17 @@ jobs:
             TODAY=$(TZ='Asia/Taipei' date +'%Y-%m-%d')
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add docs/data/contests.json docs/data/upcoming.json docs/data/contests.ics
+            git add docs/data/contests.json docs/data/upcoming.json docs/data/contests.ics docs/data/contests-junior.ics docs/data/contests-senior.ics docs/data/contests-vocational.ics docs/data/contests-electronics.ics docs/data/status.json
             git commit -m "chore: 更新競賽資料 (${TODAY})"
             git push
           else
             echo "docs/data 無變動，略過 commit。"
           fi
+
+      - name: 同步競賽截止日至 Google Calendar（有設定 Secrets 才執行）
+        env:
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          GCAL_ID_JUNIOR: ${{ secrets.GCAL_ID_JUNIOR }}
+          GCAL_ID_SENIOR: ${{ secrets.GCAL_ID_SENIOR }}
+          GCAL_ID_VOCATIONAL: ${{ secrets.GCAL_ID_VOCATIONAL }}
+        run: python gcal_sync.py

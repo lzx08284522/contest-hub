@@ -1,5 +1,6 @@
 """SQLite 資料庫管理模組：負責資料表初始化、欄位自動遷移與競賽資料寫入/查詢。"""
 
+import json
 import sqlite3
 from pathlib import Path
 
@@ -8,12 +9,16 @@ DB_PATH = Path(__file__).with_name("contests.db")
 # 預留給後續擴充與欄位自動檢查的新增欄位
 EXTRA_COLUMNS = {
     "published_at": "TEXT",         # 官方公告日期 YYYY-MM-DD（區分公告日與截止日）
-    "level_reason": "TEXT",         # 高中/高職分類判斷依據（方便除錯與檢查）
+    "levels": "TEXT",               # 適用學制陣列 JSON（如 ["國中", "高中", "高職"]）
+    "level_reason": "TEXT",         # 高中/高職/國中分類判斷依據（方便除錯與檢查）
     "category": "TEXT",             # 競賽類別標籤
     "deadline_source": "TEXT",      # 截止日來源：auto（爬蟲） / manual（手動） / catalog（目錄）
     "electronics_related": "TEXT",  # 是否與電子科／電機與電子群／物聯網／嵌入式／程式相關：是 / 否
     "typical_month": "TEXT",        # 通常舉辦或報名月份（由 catalog.csv 提供）
     "eligibility": "TEXT",          # 參賽對象說明
+    "region_note": "TEXT",          # 區域備註（供使用者自訂所在就學區，如免試入學區域）
+    "admission_junior": "TEXT",     # 國中升學關聯說明（免試入學超額比序／特色招生等）
+    "admission_senior": "TEXT",     # 高中／高職升學關聯說明
     "status": "TEXT",               # 狀態：報名中 / 已截止 / 待公告
     "created_at": "TEXT",           # 建立時間
     "updated_at": "TEXT",           # 更新時間
@@ -39,16 +44,20 @@ def init():
                 url TEXT UNIQUE,
                 deadline TEXT,              -- 截止日期 YYYY-MM-DD（抓不到或未公布存 NULL）
                 published_at TEXT,          -- 官方公告日期 YYYY-MM-DD
-                level TEXT,                 -- 高中 / 高職 / 高中高職皆可 / 未分類
+                level TEXT,                 -- 國中 / 高中 / 高職 / 高中高職皆可 / 跨學制 / 未分類
+                levels TEXT,                -- 適用學制 JSON 陣列
                 level_reason TEXT,          -- 判斷依據（記錄命中的關鍵字，方便除錯）
                 category TEXT,              -- 類別標籤
                 admission TEXT,             -- 升學關聯說明（僅供參考，請以當年度簡章為準）
+                admission_junior TEXT,      -- 國中升學關聯說明
+                admission_senior TEXT,      -- 高中／高職升學關聯說明
                 summary TEXT,
                 source TEXT,
                 deadline_source TEXT,       -- 截止日來源：auto / manual / catalog
                 electronics_related TEXT,   -- 是 / 否
                 typical_month TEXT,         -- 通常舉辦或報名月份
                 eligibility TEXT,           -- 參賽對象
+                region_note TEXT,           -- 區域備註
                 status TEXT,                -- 報名中 / 已截止 / 待公告
                 created_at TEXT DEFAULT CURRENT_TIMESTAMP,
                 updated_at TEXT DEFAULT CURRENT_TIMESTAMP
@@ -72,6 +81,14 @@ def upsert(row: dict) -> str:
     2. catalog.csv 只補齊空白日期與目錄欄位（electronics_related、typical_month、eligibility），
        不會覆蓋爬蟲或人工已取得的當年度 deadline 與公告日。
     """
+    raw_levels = row.get("levels")
+    if isinstance(raw_levels, list):
+        levels_json = json.dumps(raw_levels, ensure_ascii=False)
+    elif isinstance(raw_levels, str):
+        levels_json = raw_levels
+    else:
+        levels_json = "[]"
+
     payload = {
         "title": row.get("title", "").strip(),
         "organizer": row.get("organizer"),
@@ -79,15 +96,19 @@ def upsert(row: dict) -> str:
         "deadline": row.get("deadline"),
         "published_at": row.get("published_at"),
         "level": row.get("level") or "未分類",
+        "levels": levels_json,
         "level_reason": row.get("level_reason") or "",
         "category": row.get("category") or "一般競賽",
         "admission": row.get("admission") or "",
+        "admission_junior": row.get("admission_junior") or "",
+        "admission_senior": row.get("admission_senior") or "",
         "summary": row.get("summary") or "",
         "source": row.get("source") or "",
         "deadline_source": row.get("deadline_source"),
         "electronics_related": row.get("electronics_related") or "否",
         "typical_month": row.get("typical_month") or "",
         "eligibility": row.get("eligibility") or "",
+        "region_note": row.get("region_note") or "",
         "status": row.get("status") or "",
     }
     with conn() as c:
@@ -98,15 +119,17 @@ def upsert(row: dict) -> str:
             """
             INSERT INTO contests(
                 title, organizer, url, deadline, published_at,
-                level, level_reason, category, admission, summary, source,
-                deadline_source, electronics_related, typical_month, eligibility, status,
-                created_at, updated_at
+                level, levels, level_reason, category, admission,
+                admission_junior, admission_senior, summary, source,
+                deadline_source, electronics_related, typical_month, eligibility,
+                region_note, status, created_at, updated_at
             )
             VALUES(
                 :title, :organizer, :url, :deadline, :published_at,
-                :level, :level_reason, :category, :admission, :summary, :source,
-                :deadline_source, :electronics_related, :typical_month, :eligibility, :status,
-                CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+                :level, :levels, :level_reason, :category, :admission,
+                :admission_junior, :admission_senior, :summary, :source,
+                :deadline_source, :electronics_related, :typical_month, :eligibility,
+                :region_note, :status, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
             )
             ON CONFLICT(url) DO UPDATE SET
                 title = CASE
@@ -134,6 +157,12 @@ def upsert(row: dict) -> str:
                     WHEN contests.deadline_source = 'manual' THEN contests.level
                     ELSE excluded.level
                 END,
+                levels = CASE
+                    WHEN excluded.deadline_source = 'catalog' AND excluded.levels != '[]' THEN excluded.levels
+                    WHEN contests.deadline_source = 'manual' AND contests.levels != '[]' THEN contests.levels
+                    WHEN excluded.levels != '[]' THEN excluded.levels
+                    ELSE contests.levels
+                END,
                 level_reason = CASE
                     WHEN excluded.deadline_source = 'catalog' AND excluded.level_reason != '' THEN excluded.level_reason
                     WHEN contests.deadline_source = 'manual' THEN contests.level_reason
@@ -146,6 +175,14 @@ def upsert(row: dict) -> str:
                 admission = CASE
                     WHEN excluded.admission != '' THEN excluded.admission
                     ELSE contests.admission
+                END,
+                admission_junior = CASE
+                    WHEN excluded.admission_junior != '' THEN excluded.admission_junior
+                    ELSE contests.admission_junior
+                END,
+                admission_senior = CASE
+                    WHEN excluded.admission_senior != '' THEN excluded.admission_senior
+                    ELSE contests.admission_senior
                 END,
                 summary = CASE
                     WHEN excluded.deadline_source = 'catalog' AND contests.summary != '' THEN contests.summary
@@ -171,6 +208,10 @@ def upsert(row: dict) -> str:
                 eligibility = CASE
                     WHEN excluded.eligibility != '' THEN excluded.eligibility
                     ELSE contests.eligibility
+                END,
+                region_note = CASE
+                    WHEN excluded.region_note != '' THEN excluded.region_note
+                    ELSE contests.region_note
                 END,
                 status = CASE
                     WHEN excluded.status != '' THEN excluded.status
