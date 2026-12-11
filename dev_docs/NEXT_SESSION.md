@@ -1,17 +1,17 @@
 # Contest Hub — 下次續接指引 (NEXT_SESSION.md)
 
 ## 下一步要執行的具體任務
-1. 執行 **Stage I：AI 學習歷程 PDF 產生器 (`portfolio/` + `/portfolio`)**：
-   - 建立 `portfolio/` 模組（`image_analyzer.py`、`content_generator.py`、`layout_engine.py`、`image_optimizer.py`、`pdf_renderer.py`、`pdf_optimizer.py`）
-   - 建立 3 種版型模板（科技工程風、極簡風、正式學術風）
-   - 新增 Flask `/portfolio` 路由、上傳/預覽/下載與暫存檔清理
-   - 新增 `tests/test_portfolio.py` 並執行 `pytest -v`
+1. 執行 **Stage J：UI 與系統整合**：
+   - 建立 PWA `docs/manifest.json` 與 `docs/sw.js`（排除快取敏感照片、心得與私人 PDF）
+   - 在 `docs/index.html` 加入深色/淺色模式切換與統一導覽連結（行事曆、個人設定、PWA 註冊）
+   - 在 `app.py` 新增受權限與頻率限制的手動更新端點 `/api/admin/refresh`
+   - 新增 `tests/test_ui_integration.py` 並執行 `pytest -v`
 
 ## 上一次執行的指令
 - `.venv\bin\python.exe -m pytest -v`
 
 ## 上一次測試結果
-- 48 passed in 4.40s
+- 50 passed in 5.81s
 
 ## 尚未修復的錯誤
 - 無

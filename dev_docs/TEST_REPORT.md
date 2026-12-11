@@ -1,5 +1,10 @@
 # Contest Hub — 測試報告 (TEST_REPORT.md)
 
+## 2026-12-11 — Stage I 驗證
+- **指令**：`python -m pytest -v`
+- **結果**：**50 passed in 5.81s**（新增 `tests/test_portfolio.py` 2 項全過：完整學習歷程 HTML/PDF 管線、Flask `/portfolio` 上傳與 PDF 下載）
+- **備註**：本機 `.venv` 未安裝 `playwright`/`PIL`/`PyMuPDF`，PDF 渲染以 `fallback_basic_pdf` 驗證（完整繁中字型 Chromium 排版於安裝 Playwright 後自動啟用）
+
 ## 2026-12-11 — Stage H 驗證
 - **指令**：`python -m pytest -v`
 - **結果**：**48 passed in 4.40s**（新增 `tests/test_calendar_recommend.py` 2 項全過：5 色事件標記與僅已確認日期輸出、個人化推薦理由計算）

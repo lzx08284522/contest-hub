@@ -1,7 +1,7 @@
 # Contest Hub — 開發進度 (PROGRESS.md)
 
-- **目前 Stage**：完成 **Stage H：行事曆及個人化推薦**，進入 **Stage I：AI 學習歷程 PDF 產生器**
-- **最新本機 Commit**：`e1e4a15`（待提交 Stage H）
+- **目前 Stage**：完成 **Stage I：AI 學習歷程 PDF 產生器**，進入 **Stage J：UI 與系統整合**
+- **最新本機 Commit**：`e327a52`（待提交 Stage I）
 
 ## 已完成任務
 - Stage A～D (`dff55bc`)
@@ -9,7 +9,8 @@
 - Stage E：`ai/` 模組 (`ee9f318`)
 - Stage F：`discovery/` 模組 (`a047bea`)
 - Stage G：`parsers/` 模組與 DB Migration (`e1e4a15`)
-- Stage H：`recommend.py`、`docs/calendar.html`、`docs/calendar.js`、`docs/settings.html`、`docs/recommend.js`、`tests/test_calendar_recommend.py`（48/48 passed）
+- Stage H：行事曆與個人化推薦 (`e327a52`)
+- Stage I：`portfolio/` 模組、`app.py` `/portfolio` 路由、`templates/portfolio.html`、`tests/test_portfolio.py`（50/50 passed）
 
 ## 正在進行的任務
 - Stage E：AI 核心引擎 (`ai/` 模組與 `.env.example`)

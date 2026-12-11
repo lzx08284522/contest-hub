@@ -37,11 +37,11 @@
 - [x] 本機 Git Commit (Stage H)
 
 ## Stage I：AI 學習歷程 PDF 產生器 (`portfolio/` + `/portfolio`)
-- [ ] 建立 `portfolio/image_analyzer.py`、`content_generator.py`、`layout_engine.py`、`image_optimizer.py`、`pdf_renderer.py`、`pdf_optimizer.py`
-- [ ] 建立 3 種 Jinja2 HTML/CSS 版型（科技工程風、極簡風、正式學術風）
-- [ ] 新增 Flask `/portfolio` 路由、上傳/預覽/下載與暫存檔自動清理機制（含外部 AI 傳輸告知）
-- [ ] 新增 `tests/test_portfolio.py` 並通過測試
-- [ ] 本機 Git Commit (Stage I)
+- [x] 建立 `portfolio/image_analyzer.py`、`content_generator.py`、`layout_engine.py`、`image_optimizer.py`、`pdf_renderer.py`、`pdf_optimizer.py`
+- [x] 建立 3 種 Jinja2 HTML/CSS 版型（科技工程風、極簡風、正式學術風）
+- [x] 新增 Flask `/portfolio` 路由、上傳/預覽/下載與暫存檔自動清理機制（含外部 AI 傳輸告知）
+- [x] 新增 `tests/test_portfolio.py` 並通過測試
+- [x] 本機 Git Commit (Stage I)
 
 ## Stage J：UI 與系統整合
 - [ ] 統一導覽列（Dashboard、競賽搜尋、競賽行事曆、AI 學習歷程、個人設定）

@@ -1,9 +1,12 @@
 """全國高中職升學競賽整合網站（Flask 主程式）。"""
 
+import time
+import uuid
 from datetime import date
+from pathlib import Path
 from urllib.parse import urlparse
 
-from flask import Flask, abort, jsonify, redirect, render_template, request, url_for
+from flask import Flask, abort, jsonify, redirect, render_template, request, send_file, url_for
 
 import db
 from crawler import parse_date
@@ -287,6 +290,108 @@ def upcoming():
             "items": items,
         }
     )
+
+
+PORTFOLIO_TMP_DIR = Path(__file__).with_name("tmp_portfolio")
+
+
+def _cleanup_old_portfolio_jobs(max_age_seconds: int = 3600) -> None:
+    """自動清理超過指定時間的學習歷程暫存檔，避免佔用空間或留存私人資料。"""
+    if not PORTFOLIO_TMP_DIR.exists():
+        return
+    now = time.time()
+    for p in PORTFOLIO_TMP_DIR.iterdir():
+        try:
+            if now - p.stat().st_mtime > max_age_seconds:
+                if p.is_file():
+                    p.unlink(missing_ok=True)
+        except OSError:
+            pass
+
+
+@app.route("/portfolio", methods=["GET", "POST"])
+def portfolio_page():
+    """AI 學習歷程 PDF 產生器頁面（上傳照片 + 輸入心得 -> 一鍵生成 A4 PDF）。"""
+    from portfolio import (
+        THEMES,
+        analyze_photos,
+        generate_portfolio_content,
+        optimize_image,
+        optimize_pdf,
+        render_html_to_pdf,
+        render_portfolio_html,
+    )
+
+    _cleanup_old_portfolio_jobs()
+    error = None
+    result = None
+
+    if request.method == "POST":
+        reflection = request.form.get("reflection", "").strip()
+        consent = request.form.get("ai_consent") == "on"
+        if not reflection:
+            error = "請輸入活動心得與經歷。"
+        elif not consent:
+            error = "請先勾選同意將照片與心得送交 AI 處理之告知事項。"
+        else:
+            style = request.form.get("style", "tech").strip()
+            try:
+                max_size_mb = float(request.form.get("max_size_mb", "4.0"))
+            except ValueError:
+                max_size_mb = 4.0
+
+            uploaded = request.files.getlist("photos")
+            photos = []
+            for f in uploaded:
+                if f and f.filename:
+                    raw = f.read()
+                    opt_bytes, mime = optimize_image(raw)
+                    photos.append({"filename": f.filename, "bytes": opt_bytes, "mime_type": mime})
+
+            img_analysis = analyze_photos(photos)
+            metadata = {
+                "activity_name": request.form.get("activity_name", "").strip(),
+                "student_name": request.form.get("student_name", "").strip(),
+                "school": request.form.get("school", "").strip(),
+                "department": request.form.get("department", "").strip(),
+                "style": style,
+            }
+            content = generate_portfolio_content(reflection, img_analysis, metadata)
+            html = render_portfolio_html(content, photos=photos, style=style)
+
+            job_id = uuid.uuid4().hex[:12]
+            PORTFOLIO_TMP_DIR.mkdir(parents=True, exist_ok=True)
+            pdf_path = PORTFOLIO_TMP_DIR / f"{job_id}.pdf"
+            render_info = render_html_to_pdf(html, pdf_path, title=content["title"])
+            opt_info = optimize_pdf(pdf_path, max_size_mb=max_size_mb)
+            result = {
+                "job_id": job_id,
+                "content": content,
+                "renderer": render_info["renderer"],
+                **opt_info,
+            }
+
+    return render_template("portfolio.html", themes=THEMES, error=error, result=result)
+
+
+@app.route("/portfolio/preview/<job_id>")
+def portfolio_preview(job_id: str):
+    if not job_id.isalnum():
+        abort(404)
+    pdf_path = PORTFOLIO_TMP_DIR / f"{job_id}.pdf"
+    if not pdf_path.exists():
+        abort(404)
+    return send_file(pdf_path, mimetype="application/pdf")
+
+
+@app.route("/portfolio/download/<job_id>")
+def portfolio_download(job_id: str):
+    if not job_id.isalnum():
+        abort(404)
+    pdf_path = PORTFOLIO_TMP_DIR / f"{job_id}.pdf"
+    if not pdf_path.exists():
+        abort(404)
+    return send_file(pdf_path, mimetype="application/pdf", as_attachment=True, download_name=f"portfolio-{job_id}.pdf")
 
 
 @app.errorhandler(404)
