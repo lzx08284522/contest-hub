@@ -1,5 +1,10 @@
 # Contest Hub — 測試報告 (TEST_REPORT.md)
 
+## 2026-12-11 — Stage F 驗證
+- **指令**：`python -m pytest -v`
+- **結果**：**40 passed in 1.47s**（新增 `tests/test_discovery.py` 3 項全過：民國/西元關鍵字產生、官方/第三方網域分類、探索管線去重與錯誤容錯）
+- **真實外部 API**：Google CSE Search API 真實呼叫為 **BLOCKED**（無 `GOOGLE_CSE_API_KEY` / `GOOGLE_CSE_CX`）
+
 ## 2026-12-11 — Stage E 驗證
 - **指令**：`python -m pytest -v`
 - **結果**：**37 passed in 1.37s**（新增 `tests/test_ai.py` 3 項全過：無 Key 自動降級 Mock、Mock 文字/JSON/圖片/PDF 與快取、Gemini Provider Mock HTTP 與 Token 統計）

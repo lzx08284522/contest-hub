@@ -1,12 +1,13 @@
 # Contest Hub — 開發進度 (PROGRESS.md)
 
-- **目前 Stage**：完成 **Stage E：AI 核心引擎**，進入 **Stage F：AI 主動搜尋全台競賽**
-- **最新本機 Commit**：待提交 Stage E
+- **目前 Stage**：完成 **Stage F：AI 主動搜尋全台競賽**，進入 **Stage G：AI 競賽資料分析**
+- **最新本機 Commit**：`ee9f318`（待提交 Stage F）
 
 ## 已完成任務
-- Stage A～D 完整驗證與本機 Commit (`dff55bc`)
+- Stage A～D (`dff55bc`)
 - 持久化開發紀錄 (`bd4342b`)
-- Stage E：`ai/` 模組（`config.py`、`schemas.py`、`prompts.py`、`provider.py`、`mock_provider.py`、`gemini_provider.py`）、`.env.example`、`tests/test_ai.py`（37/37 passed）
+- Stage E：`ai/` 模組 (`ee9f318`)
+- Stage F：`discovery/` 模組與 `tests/test_discovery.py`（40/40 passed）
 
 ## 正在進行的任務
 - Stage E：AI 核心引擎 (`ai/` 模組與 `.env.example`)

@@ -16,12 +16,12 @@
 - [x] 本機 Git Commit (Stage E)
 
 ## Stage F：AI 主動搜尋全台競賽 (`discovery/`)
-- [ ] 建立 `discovery/query_builder.py`（民國/西元年、學制、類別、科系）
-- [ ] 建立 `discovery/search_provider.py`（支援合法 Search API / Mock / 混合搜尋）
-- [ ] 建立 `discovery/source_registry.py` 與 `discovery/source_validator.py`（robots.txt、2s 間隔、錯誤紀錄）
-- [ ] 建立 `discovery/discover.py`（完整搜尋管線與單點失敗容錯）
-- [ ] 新增 `tests/test_discovery.py` 並通過測試
-- [ ] 本機 Git Commit (Stage F)
+- [x] 建立 `discovery/query_builder.py`（民國/西元年、學制、類別、科系）
+- [x] 建立 `discovery/search_provider.py`（支援合法 Search API / Mock / 混合搜尋）
+- [x] 建立 `discovery/source_registry.py` 與 `discovery/source_validator.py`（robots.txt、2s 間隔、錯誤紀錄）
+- [x] 建立 `discovery/discover.py`（完整搜尋管線與單點失敗容錯）
+- [x] 新增 `tests/test_discovery.py` 並通過測試
+- [x] 本機 Git Commit (Stage F)
 
 ## Stage G：AI 競賽資料分析 (`parsers/` + DB Migration)
 - [ ] 建立 `db.py` Migration 擴充欄位（多階段日期、資格、費用、升學等級 A/B/C/D、驗證狀態等，保留既有資料）
