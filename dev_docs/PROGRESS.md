@@ -1,11 +1,12 @@
 # Contest Hub — 開發進度 (PROGRESS.md)
 
-- **目前 Stage**：完成 Stage A～D 恢復與開發紀錄建立，準備開始 **Stage E：AI 核心引擎**
-- **最新本機 Commit**：`dff55bc` (`feat: 完成 Stage A-D（國中分類、五份分流 ICS、Google Calendar 同步與爬蟲狀態監控）`)
+- **目前 Stage**：完成 **Stage E：AI 核心引擎**，進入 **Stage F：AI 主動搜尋全台競賽**
+- **最新本機 Commit**：待提交 Stage E
 
 ## 已完成任務
-- Stage A～D 完整驗證（34/34 pytest 通過）與本機 Commit 檢查點
-- 建立持久化開發文件：`AGENTS.md`、`.clinerules/project.md`、`dev_docs/*`
+- Stage A～D 完整驗證與本機 Commit (`dff55bc`)
+- 持久化開發紀錄 (`bd4342b`)
+- Stage E：`ai/` 模組（`config.py`、`schemas.py`、`prompts.py`、`provider.py`、`mock_provider.py`、`gemini_provider.py`）、`.env.example`、`tests/test_ai.py`（37/37 passed）
 
 ## 正在進行的任務
 - Stage E：AI 核心引擎 (`ai/` 模組與 `.env.example`)

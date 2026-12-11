@@ -9,11 +9,11 @@
 - [x] 建立 `AGENTS.md`、`.clinerules/project.md` 與 `dev_docs/*`
 
 ## Stage E：AI 核心引擎 (`ai/`)
-- [ ] 建立 `.env.example` 與 `ai/config.py`
-- [ ] 建立 `ai/schemas.py` 與 `ai/prompts.py`
-- [ ] 建立 `ai/provider.py`、`ai/mock_provider.py`、`ai/gemini_provider.py`（含 timeout、retry、rate limit、cache、token 紀錄）
-- [ ] 新增 `tests/test_ai.py` 並通過測試
-- [ ] 本機 Git Commit (Stage E)
+- [x] 建立 `.env.example` 與 `ai/config.py`
+- [x] 建立 `ai/schemas.py` 與 `ai/prompts.py`
+- [x] 建立 `ai/provider.py`、`ai/mock_provider.py`、`ai/gemini_provider.py`（含 timeout、retry、rate limit、cache、token 紀錄）
+- [x] 新增 `tests/test_ai.py` 並通過測試
+- [x] 本機 Git Commit (Stage E)
 
 ## Stage F：AI 主動搜尋全台競賽 (`discovery/`)
 - [ ] 建立 `discovery/query_builder.py`（民國/西元年、學制、類別、科系）

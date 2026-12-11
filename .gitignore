@@ -14,11 +14,19 @@ tools/
 *.tmp
 
 # 敏感金鑰與 Google 服務帳戶憑證（絕對不可提交到 Git）
+.env
+.env.local
 *service-account*.json
 *service_account*.json
 *credentials*.json
 *.pem
 *.key
 secrets/
+
+# AI 快取與學習歷程暫存檔（禁止提交至 Git）
+.ai_cache/
+tmp_portfolio/
+uploads/
+generated_pdfs/
 
 # 注意：不要排除靜態網站資料 docs/data/*.json、docs/data/*.ics 與 data/manual.csv

@@ -1,5 +1,10 @@
 # Contest Hub — 測試報告 (TEST_REPORT.md)
 
+## 2026-12-11 — Stage E 驗證
+- **指令**：`python -m pytest -v`
+- **結果**：**37 passed in 1.37s**（新增 `tests/test_ai.py` 3 項全過：無 Key 自動降級 Mock、Mock 文字/JSON/圖片/PDF 與快取、Gemini Provider Mock HTTP 與 Token 統計）
+- **真實外部 API**：Gemini 真實呼叫仍為 **BLOCKED**（無 `GEMINI_API_KEY`）
+
 ## 2026-12-11 — Stage A～D 恢復驗證
 - **執行環境**：Windows (win32), Python 3.14.7 (`.venv\bin\python.exe`), pytest 9.2.0
 - **指令**：`python -m pytest -v`
