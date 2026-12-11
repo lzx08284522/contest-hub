@@ -46,7 +46,7 @@ class GeminiAIProvider(AIProvider):
             try:
                 resp = requests.post(
                     self._endpoint(),
-                    params={"key": self.config.gemini_api_key},
+                    headers={"x-goog-api-key": self.config.gemini_api_key, "Content-Type": "application/json"},
                     json=payload,
                     timeout=self.config.timeout_seconds,
                 )

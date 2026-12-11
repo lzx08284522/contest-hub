@@ -18,7 +18,7 @@ class AIConfig:
     enabled: bool = True
     provider: str = "mock"  # "gemini" | "mock"
     gemini_api_key: str = ""
-    gemini_model: str = "gemini-2.5-flash"
+    gemini_model: str = "gemini-flash-latest"
     timeout_seconds: int = 30
     max_retries: int = 3
     rate_limit_rpm: int = 15
@@ -49,7 +49,7 @@ class AIConfig:
             enabled=enabled,
             provider=provider,
             gemini_api_key=gemini_api_key,
-            gemini_model=os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash",
+            gemini_model=os.getenv("GEMINI_MODEL", "gemini-flash-latest").strip() or "gemini-flash-latest",
             timeout_seconds=max(5, int(os.getenv("AI_TIMEOUT_SECONDS", "30"))),
             max_retries=max(1, int(os.getenv("AI_MAX_RETRIES", "3"))),
             rate_limit_rpm=max(1, int(os.getenv("AI_RATE_LIMIT_RPM", "15"))),

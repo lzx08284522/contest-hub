@@ -4,13 +4,13 @@
 
 | 功能項目 | 狀態 | 說明 |
 | --- | --- | --- |
-| 原有爬蟲、SQLite、Flask、ESP32 API、5 份 ICS | **LIVE PASS** | `pytest` 既有 34 項全過，資料格式完全相容 |
-| AI 核心引擎 (`ai/`) + Budget Manager (`ai/budget.py`) | **MOCK PASS** | Mock 與 Mocked HTTP 測試通過；真實 Gemini 呼叫待 `.env` 填入 `GEMINI_API_KEY` (**BLOCKED**) |
-| Tavily 主動搜尋 (`discovery/tavily_provider.py`) | **MOCK PASS** | Basic 模式、24h 快取與每日/每月額度控管測試通過；真實呼叫待 `.env` 填入 `TAVILY_API_KEY` (**BLOCKED**) |
-| HTML/PDF 簡章解析、混合分析、DB Migration (`parsers/`) | **MOCK PASS** | 民國/西元日期、表格、掃描 PDF 備援、A/B/C/D 分級與去重全過 |
+| 原有爬蟲、SQLite、Flask、ESP32 API、5 份 ICS | **LIVE PASS** | `pytest` 既有 34 項全過；`contests.json` 137 筆、`upcoming.json` 5 筆 |
+| Gemini 真實 API (`ai/gemini_provider.py`, `gemini-flash-latest`) | **LIVE PASS** | `health_check.py --live` 通過（tokens=66），改用 `x-goog-api-key` Header 防金鑰外洩 |
+| Tavily 真實搜尋 (`discovery/tavily_provider.py`) | **LIVE PASS** | `health_check.py --live` 與 M3 真實搜尋通過，24h 快取與預算控管正常 |
+| HTML/PDF 簡章解析、混合分析、DB Migration (`parsers/`) | **LIVE PASS** | M3 真實 Tavily + Gemini 結構化分析通過（`accepted=1, errors=0, official=True`） |
 | 網站內建行事曆（月/週/列表、5 色）與個人化推薦 | **LIVE PASS** | 靜態頁與 `recommend.py` 測試全過 |
-| Google CalDAV + OAuth 2.0 (`calendar_sync/`) | **MOCK PASS** | 穩定 UID、RFC 5545、Dry Run 與 Mocked PUT 全過；真實同步待本機 `credentials.json` 與瀏覽器授權 (**BLOCKED**) |
-| AI 學習歷程 PDF 產生器 (`portfolio/` + `/portfolio`) | **MOCK PASS** | 上傳、預覽、下載、暫存清理全過；完整 Chromium 排版待安裝 `playwright`/`Pillow`/`PyMuPDF` (**BLOCKED**) |
+| Google CalDAV + OAuth 2.0 (`calendar_sync/`) | **BLOCKED (LIVE) / MOCK PASS** | OAuth `token.json` 已取得，但 Google Cloud 專案尚未啟用 Google Calendar API（403） |
+| AI 學習歷程產生器 (`portfolio/` + `/portfolio`) | **LIVE PASS (AI) / BLOCKED (Chromium)** | 真實 Gemini 內容生成通過；完整 Chromium 繁中 PDF 排版待安裝 Playwright Chromium |
 | PWA (`manifest.json`/`sw.js`)、深淺色模式、`/api/admin/refresh` | **LIVE PASS** | 私人資產排除快取、Token 驗證與 429 限流測試全過 |
 | GitHub Actions 強化 + `Dockerfile` + 一鍵啟動腳本 | **LIVE PASS** | `concurrency`、空資料防護、Windows/Linux 腳本與 `health_check.py` 就緒 |
 

@@ -1,5 +1,14 @@
 # Contest Hub — 測試報告 (TEST_REPORT.md)
 
+## 2026-12-11 — Stage M 真實 API 驗證
+- **`pytest -v`**：56 passed
+- **`health_check.py --live`**：
+  - Tavily basic search：**LIVE PASS**（命中 24h 快取，本日消耗 2 點 / 上限 10 點）
+  - Gemini (`gemini-flash-latest`)：**LIVE PASS**（tokens=66，使用 `x-goog-api-key` Header）
+- **M3 真實搜尋 + Gemini 分析**：**LIVE PASS**（`queries=1, raw=1, accepted=1, errors=0, official=True`）
+- **M4 真實 Gemini 學習歷程生成**：**LIVE PASS**（PDF 輸出於 `test_outputs/live_portfolio_tech.pdf`，`fallback_basic_pdf`）
+- **M2 Google CalDAV 真實同步**：**BLOCKED**（`token.json` 已就緒，但 Google Cloud 專案尚未啟用 Google Calendar API）
+
 ## 2026-12-11 — Stage J 驗證
 - **指令**：`python -m pytest -v`
 - **結果**：**52 passed in 5.80s**（新增 `tests/test_ui_integration.py` 2 項全過：PWA manifest 與 SW 排除私人資產、`/api/admin/refresh` Token 權限與 429 頻率限制）
