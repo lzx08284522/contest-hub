@@ -44,12 +44,12 @@
 - [x] 本機 Git Commit (Stage I)
 
 ## Stage J：UI 與系統整合
-- [ ] 統一導覽列（Dashboard、競賽搜尋、競賽行事曆、AI 學習歷程、個人設定）
-- [ ] 首頁真實統計 Dashboard 與手動更新（含權限/頻率限制）
-- [ ] 深色/淺色模式切換、手機/電腦響應式優化
-- [ ] 加入 PWA `manifest.json` 與 `sw.js`（排除快取敏感照片/心得/私人 PDF）
-- [ ] 新增 `tests/test_ui_integration.py` 並通過測試
-- [ ] 本機 Git Commit (Stage J)
+- [x] 統一導覽列（Dashboard、競賽搜尋、競賽行事曆、AI 學習歷程、個人設定）
+- [x] 首頁真實統計 Dashboard 與手動更新（含權限/頻率限制）
+- [x] 深色/淺色模式切換、手機/電腦響應式優化
+- [x] 加入 PWA `manifest.json` 與 `sw.js`（排除快取敏感照片/心得/私人 PDF）
+- [x] 新增 `tests/test_ui_integration.py` 並通過測試
+- [x] 本機 Git Commit (Stage J)
 
 ## Stage K：自動化與部署
 - [ ] 擴充 `.github/workflows/update.yml`（concurrency、timeout、異常資料量檢查、測試驗證後同步）

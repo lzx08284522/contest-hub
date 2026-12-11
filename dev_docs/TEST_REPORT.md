@@ -1,5 +1,9 @@
 # Contest Hub — 測試報告 (TEST_REPORT.md)
 
+## 2026-12-11 — Stage J 驗證
+- **指令**：`python -m pytest -v`
+- **結果**：**52 passed in 5.80s**（新增 `tests/test_ui_integration.py` 2 項全過：PWA manifest 與 SW 排除私人資產、`/api/admin/refresh` Token 權限與 429 頻率限制）
+
 ## 2026-12-11 — Stage I 驗證
 - **指令**：`python -m pytest -v`
 - **結果**：**50 passed in 5.81s**（新增 `tests/test_portfolio.py` 2 項全過：完整學習歷程 HTML/PDF 管線、Flask `/portfolio` 上傳與 PDF 下載）

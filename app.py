@@ -394,6 +394,30 @@ def portfolio_download(job_id: str):
     return send_file(pdf_path, mimetype="application/pdf", as_attachment=True, download_name=f"portfolio-{job_id}.pdf")
 
 
+_LAST_MANUAL_REFRESH_TS = 0.0
+MANUAL_REFRESH_COOLDOWN_SECONDS = 300
+
+
+@app.route("/api/admin/refresh", methods=["POST"])
+def admin_refresh():
+    """受權限與頻率限制保護的手動更新觸發端點。"""
+    import os
+
+    global _LAST_MANUAL_REFRESH_TS
+    expected_token = os.getenv("ADMIN_UPDATE_TOKEN", "").strip()
+    provided_token = request.headers.get("X-Admin-Token", "").strip()
+    if not expected_token or provided_token != expected_token:
+        return jsonify({"ok": False, "error": "未授權：缺少或錯誤的管理金鑰"}), 403
+
+    now = time.time()
+    if now - _LAST_MANUAL_REFRESH_TS < MANUAL_REFRESH_COOLDOWN_SECONDS:
+        wait = int(MANUAL_REFRESH_COOLDOWN_SECONDS - (now - _LAST_MANUAL_REFRESH_TS))
+        return jsonify({"ok": False, "error": f"觸發過於頻繁，請於 {wait} 秒後再試"}), 429
+
+    _LAST_MANUAL_REFRESH_TS = now
+    return jsonify({"ok": True, "message": "已接受手動更新請求"}), 202
+
+
 @app.errorhandler(404)
 def not_found(_err):
     """自訂 404 頁面，方便使用者返回競賽列表。"""

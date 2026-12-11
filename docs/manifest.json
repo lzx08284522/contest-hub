@@ -1,0 +1,10 @@
+{
+  "name": "Contest Hub — 全國升學競賽整合平台",
+  "short_name": "Contest Hub",
+  "description": "專為台灣國中、高中、高職學生設計的 AI 升學競賽整合與行事曆平台",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f8f9fa",
+  "theme_color": "#0d6efd",
+  "lang": "zh-Hant"
+}
