@@ -20,6 +20,23 @@ EXTRA_COLUMNS = {
     "admission_junior": "TEXT",     # 國中升學關聯說明（免試入學超額比序／特色招生等）
     "admission_senior": "TEXT",     # 高中／高職升學關聯說明
     "status": "TEXT",               # 狀態：報名中 / 已截止 / 待公告
+    "year": "INTEGER",              # 競賽年度（西元）
+    "registration_start": "TEXT",   # 報名開始日期 YYYY-MM-DD
+    "submission_deadline": "TEXT",  # 作品繳交截止日期 YYYY-MM-DD
+    "preliminary_date": "TEXT",     # 初賽日期 YYYY-MM-DD
+    "semifinal_date": "TEXT",       # 複賽日期 YYYY-MM-DD
+    "final_date": "TEXT",           # 決賽日期 YYYY-MM-DD
+    "location": "TEXT",             # 比賽地點
+    "fee": "TEXT",                  # 報名費用
+    "team_type": "TEXT",            # 個人或團體
+    "related_departments": "TEXT",  # 相關高職科別 JSON 陣列
+    "related_university_majors": "TEXT",  # 相關大學科系 JSON 陣列
+    "admission_tier": "TEXT",       # 升學價值分級：A / B / C / D
+    "admission_basis": "TEXT",      # 升學採計依據（A 類必填年度、管道與官方規定）
+    "registration_url": "TEXT",     # 報名網址
+    "evidence": "TEXT",             # 原始資料證據摘錄
+    "last_verified_at": "TEXT",     # 最後確認時間 ISO 8601
+    "verification_status": "TEXT",  # 驗證狀態：verified / unverified / mock_unverified
     "created_at": "TEXT",           # 建立時間
     "updated_at": "TEXT",           # 更新時間
 }

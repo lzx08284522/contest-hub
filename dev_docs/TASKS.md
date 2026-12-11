@@ -24,10 +24,10 @@
 - [x] 本機 Git Commit (Stage F)
 
 ## Stage G：AI 競賽資料分析 (`parsers/` + DB Migration)
-- [ ] 建立 `db.py` Migration 擴充欄位（多階段日期、資格、費用、升學等級 A/B/C/D、驗證狀態等，保留既有資料）
-- [ ] 建立 `parsers/html_parser.py`、`parsers/pdf_parser.py`、`parsers/contest_analyzer.py`（AI + Rule-Based 混合分析、智慧去重）
-- [ ] 新增 `tests/test_parsers.py` 並通過測試
-- [ ] 本機 Git Commit (Stage G)
+- [x] 建立 `db.py` Migration 擴充欄位（多階段日期、資格、費用、升學等級 A/B/C/D、驗證狀態等，保留既有資料）
+- [x] 建立 `parsers/html_parser.py`、`parsers/pdf_parser.py`、`parsers/contest_analyzer.py`（AI + Rule-Based 混合分析、智慧去重）
+- [x] 新增 `tests/test_parsers.py` 並通過測試
+- [x] 本機 Git Commit (Stage G)
 
 ## Stage H：行事曆及個人化推薦
 - [ ] 新增網站內建行事曆頁面（月/週/列表檢視、5 色事件標記、篩選、詳細資料）

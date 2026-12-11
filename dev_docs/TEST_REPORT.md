@@ -1,5 +1,9 @@
 # Contest Hub — 測試報告 (TEST_REPORT.md)
 
+## 2026-12-11 — Stage G 驗證
+- **指令**：`python -m pytest -v`
+- **結果**：**46 passed in 3.54s**（新增 `tests/test_parsers.py` 6 項全過：民國/西元日期、HTML 表格與 PDF 附件擷取、混合分析與 A/B/C/D 防護、智慧去重保留 manual 優先權、掃描型 PDF AI 備援、DB Migration）
+
 ## 2026-12-11 — Stage F 驗證
 - **指令**：`python -m pytest -v`
 - **結果**：**40 passed in 1.47s**（新增 `tests/test_discovery.py` 3 項全過：民國/西元關鍵字產生、官方/第三方網域分類、探索管線去重與錯誤容錯）

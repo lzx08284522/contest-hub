@@ -1,16 +1,16 @@
 # Contest Hub — 下次續接指引 (NEXT_SESSION.md)
 
 ## 下一步要執行的具體任務
-1. 執行 **Stage G：AI 競賽資料分析 (`parsers/` + `db.py` Migration)**：
-   - 擴充 `db.py` Migration（保留現有資料，新增多階段日期、資格、費用、升學等級 A/B/C/D、驗證狀態等欄位）
-   - 建立 `parsers/html_parser.py`、`parsers/pdf_parser.py`、`parsers/contest_analyzer.py`
-   - 新增 `tests/test_parsers.py` 並執行 `pytest -v`
+1. 執行 **Stage H：行事曆及個人化推薦**：
+   - 建立網站內建行事曆頁面（`docs/calendar.html` + `docs/calendar.js`：月/週/列表檢視、5 色事件標記、篩選、詳細資料）
+   - 建立個人化設定與推薦頁面（`docs/settings.html` + `docs/recommend.js`：LocalStorage 保存設定、推薦理由）
+   - 新增 `tests/test_calendar_recommend.py` 並執行 `pytest -v`
 
 ## 上一次執行的指令
 - `.venv\bin\python.exe -m pytest -v`
 
 ## 上一次測試結果
-- 40 passed in 1.47s
+- 46 passed in 3.54s
 
 ## 尚未修復的錯誤
 - 無
