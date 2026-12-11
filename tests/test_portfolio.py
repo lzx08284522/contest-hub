@@ -42,7 +42,9 @@ def test_portfolio_pipeline_generates_valid_pdf(tmp_path: Path):
     assert opt["actual_bytes"] == r_info["size_bytes"]
 
 
-def test_flask_portfolio_route_post_and_download(client):
+def test_flask_portfolio_route_post_and_download(client, monkeypatch):
+    monkeypatch.setenv("AI_PROVIDER", "mock")
+    monkeypatch.setenv("GEMINI_API_KEY", "")
     resp_get = client.get("/portfolio")
     assert resp_get.status_code == 200
 

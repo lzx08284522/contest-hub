@@ -15,7 +15,7 @@ from ai.provider import get_ai_provider
 def test_config_falls_back_to_mock_without_api_key(monkeypatch):
     monkeypatch.setenv("AI_ENABLED", "true")
     monkeypatch.setenv("AI_PROVIDER", "gemini")
-    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.setenv("GEMINI_API_KEY", "")
     cfg = AIConfig.from_env()
     assert cfg.provider == "mock"
     provider = get_ai_provider(cfg)
