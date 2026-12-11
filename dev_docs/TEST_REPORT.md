@@ -1,5 +1,11 @@
 # Contest Hub — 測試報告 (TEST_REPORT.md)
 
+## 2026-12-11 — Stage M+ 最終整合驗收（Python 3.12 `.venv312`）
+- **`pytest -v`**：56 passed（含 Playwright Chromium + PyMuPDF 正式壓縮驗證）
+- **M+2 CalDAV Dry Run**：**LIVE DRY RUN PASS**（`all`: 11、`senior`: 10、`vocational`: 11、`electronics`: 4，共 36 筆，等待使用者確認後寫入）
+- **M+3 Chromium 三版型 PDF**：**LIVE PASS**（`tech`: 0.251 MB、`minimal`: 0.251 MB、`academic`: 0.309 MB，皆使用 `playwright_chromium`）
+- **M+5 Flask 單一入口**：整合 `/calendar`、`/settings`、`/portfolio`、`/data/*`、PWA 資產至 `http://127.0.0.1:5000`
+
 ## 2026-12-11 — Stage M 真實 API 驗證
 - **`pytest -v`**：56 passed
 - **`health_check.py --live`**：

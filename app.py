@@ -418,6 +418,34 @@ def admin_refresh():
     return jsonify({"ok": True, "message": "已接受手動更新請求"}), 202
 
 
+DOCS_DIR = Path(__file__).with_name("docs")
+
+
+@app.route("/calendar")
+def calendar_page():
+    """單一入口：提供網站內建行事曆頁面（與 GitHub Pages 共用 docs/calendar.html）。"""
+    return send_file(DOCS_DIR / "calendar.html")
+
+
+@app.route("/settings")
+def settings_page():
+    """單一入口：提供個人設定與升學推薦頁面（與 GitHub Pages 共用 docs/settings.html）。"""
+    return send_file(DOCS_DIR / "settings.html")
+
+
+@app.route("/<any('calendar.js', 'recommend.js', 'theme.js', 'style.css', 'manifest.json', 'sw.js'):filename>")
+def docs_static_asset(filename: str):
+    return send_file(DOCS_DIR / filename)
+
+
+@app.route("/data/<path:filename>")
+def docs_data_file(filename: str):
+    target = (DOCS_DIR / "data" / filename).resolve()
+    if not str(target).startswith(str((DOCS_DIR / "data").resolve())) or not target.exists():
+        abort(404)
+    return send_file(target)
+
+
 @app.errorhandler(404)
 def not_found(_err):
     """自訂 404 頁面，方便使用者返回競賽列表。"""

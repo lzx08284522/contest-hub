@@ -1,5 +1,6 @@
 # Python 虛擬環境與快取
 .venv/
+.venv312/
 .venv_old_backup/
 __pycache__/
 *.py[cod]

@@ -39,7 +39,7 @@ def test_portfolio_pipeline_generates_valid_pdf(tmp_path: Path):
 
     opt = optimize_pdf(out_pdf, max_size_mb=4.0)
     assert opt["within_limit"] is True
-    assert opt["actual_bytes"] == r_info["size_bytes"]
+    assert 0 < opt["actual_bytes"] <= r_info["size_bytes"]
 
 
 def test_flask_portfolio_route_post_and_download(client, monkeypatch):
