@@ -96,7 +96,19 @@ class GoogleCSESearchProvider(SearchProvider):
 
 
 def get_search_provider() -> SearchProvider:
+    try:
+        from dotenv import load_dotenv
+
+        load_dotenv(override=False)
+    except Exception:
+        pass
     mode = os.getenv("SEARCH_PROVIDER", "mock").strip().lower()
+    tavily_key = os.getenv("TAVILY_API_KEY", "").strip()
+    if mode == "tavily" and tavily_key:
+        from discovery.tavily_provider import TavilySearchProvider
+
+        return TavilySearchProvider(tavily_key)
+
     cse_key = os.getenv("GOOGLE_CSE_API_KEY", "").strip()
     cse_cx = os.getenv("GOOGLE_CSE_CX", "").strip()
     if mode == "google_cse" and cse_key and cse_cx:

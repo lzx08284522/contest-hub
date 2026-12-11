@@ -4,4 +4,8 @@ beautifulsoup4==4.15.0
 pytest==9.2.0
 google-api-python-client==2.166.0
 google-auth==2.38.0
+google-auth-oauthlib>=1.2.0
+python-dotenv>=1.0.1
+icalendar>=6.0.0
+
 

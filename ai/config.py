@@ -27,6 +27,12 @@ class AIConfig:
 
     @classmethod
     def from_env(cls) -> "AIConfig":
+        try:
+            from dotenv import load_dotenv
+
+            load_dotenv(override=False)
+        except Exception:
+            pass
         enabled = _parse_bool(os.getenv("AI_ENABLED"), default=True)
         gemini_api_key = os.getenv("GEMINI_API_KEY", "").strip()
         raw_provider = os.getenv("AI_PROVIDER", "").strip().lower()
