@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>我的收藏與追蹤｜Contest Hub</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="design-system.css" rel="stylesheet">
+  <script src="theme.js" defer></script>
+  <script src="shell.js" defer></script>
+</head>
+<body>
+<div class="ch-layout">
+  <aside id="chSidebar" class="ch-sidebar">
+    <div class="d-flex align-items-center justify-content-between px-2 mb-3">
+      <span class="fw-bold text-primary ch-nav-label">Contest Hub</span>
+      <button id="sidebarToggle" class="btn btn-sm btn-outline-secondary">☰</button>
+    </div>
+    <a class="ch-nav-link" data-ch-link="dashboard" href="dashboard.html"><span>📊</span><span class="ch-nav-label">首頁儀表板</span></a>
+    <a class="ch-nav-link" data-ch-link="explore" href="index.html"><span>🔍</span><span class="ch-nav-label">競賽探索</span></a>
+    <a class="ch-nav-link" data-ch-link="calendar" href="calendar.html"><span>📅</span><span class="ch-nav-label">智慧行事曆</span></a>
+    <a class="ch-nav-link" data-ch-link="recommend" href="settings.html"><span>✨</span><span class="ch-nav-label">AI 個人推薦</span></a>
+    <a class="ch-nav-link" data-ch-link="portfolio" href="http://127.0.0.1:5000/portfolio"><span>📄</span><span class="ch-nav-label">AI 學習歷程</span></a>
+    <a class="ch-nav-link active" data-ch-link="favorites" href="favorites.html"><span>⭐</span><span class="ch-nav-label">我的收藏</span></a>
+  </aside>
+
+  <div class="ch-main">
+    <header class="ch-topbar">
+      <h1 class="h5 mb-0 fw-bold">我的收藏與報名追蹤</h1>
+      <button id="themeToggleBtn" class="btn btn-sm btn-outline-secondary">🌙 深色</button>
+    </header>
+    <main class="container-fluid p-4">
+      <p class="small text-muted mb-3">所有收藏與報名狀態（已收藏／有興趣／準備報名／已報名／已完成）僅儲存在你的瀏覽器 LocalStorage，不會上傳至公開 GitHub。</p>
+      <div id="favoritesContainer" class="vstack gap-3"></div>
+    </main>
+  </div>
+</div>
+
+<nav class="ch-bottom-nav">
+  <a class="btn btn-sm" data-ch-link="dashboard" href="dashboard.html">📊 儀表板</a>
+  <a class="btn btn-sm" data-ch-link="explore" href="index.html">🔍 探索</a>
+  <a class="btn btn-sm" data-ch-link="calendar" href="calendar.html">📅 行事曆</a>
+  <a class="btn btn-sm text-primary fw-bold" data-ch-link="favorites" href="favorites.html">⭐ 收藏</a>
+</nav>
+<script src="favorites.js"></script>
+</body>
+</html>

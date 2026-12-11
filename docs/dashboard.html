@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>首頁儀表板｜Contest Hub</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="design-system.css" rel="stylesheet">
+  <link rel="manifest" href="manifest.json">
+  <script src="theme.js" defer></script>
+  <script src="shell.js" defer></script>
+</head>
+<body>
+<div class="ch-layout">
+  <aside id="chSidebar" class="ch-sidebar">
+    <div class="d-flex align-items-center justify-content-between px-2 mb-3">
+      <span class="fw-bold text-primary ch-nav-label">Contest Hub</span>
+      <button id="sidebarToggle" class="btn btn-sm btn-outline-secondary">☰</button>
+    </div>
+    <a class="ch-nav-link active" data-ch-link="dashboard" href="dashboard.html"><span>📊</span><span class="ch-nav-label">首頁儀表板</span></a>
+    <a class="ch-nav-link" data-ch-link="explore" href="index.html"><span>🔍</span><span class="ch-nav-label">競賽探索</span></a>
+    <a class="ch-nav-link" data-ch-link="calendar" href="calendar.html"><span>📅</span><span class="ch-nav-label">智慧行事曆</span></a>
+    <a class="ch-nav-link" data-ch-link="recommend" href="settings.html"><span>✨</span><span class="ch-nav-label">AI 個人推薦</span></a>
+    <a class="ch-nav-link" data-ch-link="portfolio" href="http://127.0.0.1:5000/portfolio"><span>📄</span><span class="ch-nav-label">AI 學習歷程</span></a>
+    <a class="ch-nav-link" data-ch-link="favorites" href="favorites.html"><span>⭐</span><span class="ch-nav-label">我的收藏</span></a>
+  </aside>
+
+  <div class="ch-main">
+    <header class="ch-topbar">
+      <h1 class="h5 mb-0 fw-bold">全國升學競賽儀表板</h1>
+      <div class="d-flex align-items-center gap-2">
+        <span id="lastUpdated" class="small text-muted">更新時間載入中...</span>
+        <button id="themeToggleBtn" class="btn btn-sm btn-outline-secondary">🌙 深色</button>
+      </div>
+    </header>
+
+    <main class="container-fluid p-4">
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3"><div class="ch-card p-3"><div class="small text-muted">收錄總競賽</div><div id="statTotal" class="ch-stat-value">-</div></div></div>
+        <div class="col-6 col-lg-3"><div class="ch-card p-3"><div class="small text-muted">開放報名中</div><div id="statActive" class="ch-stat-value">-</div></div></div>
+        <div class="col-6 col-lg-3"><div class="ch-card p-3"><div class="small text-muted">7 天內截止</div><div id="stat7d" class="ch-stat-value text-danger">-</div></div></div>
+        <div class="col-6 col-lg-3"><div class="ch-card p-3"><div class="small text-muted">30 天內截止</div><div id="stat30d" class="ch-stat-value text-warning">-</div></div></div>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-lg-7">
+          <div class="ch-card p-3 h-100">
+            <h2 class="h6 fw-bold mb-3">即將截止競賽</h2>
+            <div id="upcomingBox" class="vstack gap-2"></div>
+          </div>
+        </div>
+        <div class="col-lg-5">
+          <div class="ch-card p-3 h-100">
+            <h2 class="h6 fw-bold mb-3">各教育階段統計（真實資料）</h2>
+            <div id="levelStats" class="vstack gap-2 small"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<nav class="ch-bottom-nav">
+  <a class="btn btn-sm text-primary fw-bold" data-ch-link="dashboard" href="dashboard.html">📊 儀表板</a>
+  <a class="btn btn-sm" data-ch-link="explore" href="index.html">🔍 探索</a>
+  <a class="btn btn-sm" data-ch-link="calendar" href="calendar.html">📅 行事曆</a>
+  <a class="btn btn-sm" data-ch-link="favorites" href="favorites.html">⭐ 收藏</a>
+</nav>
+
+<script>
+(() => {
+  const esc = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  fetch("data/contests.json").then((r) => r.json()).then((json) => {
+    const items = json.items || [];
+    const today = new Date();
+    const todayStr = today.toISOString().slice(0, 10);
+    const active = items.filter((c) => c.deadline && c.deadline >= todayStr);
+    const inDays = (c, d) => {
+      if (!c.deadline) return false;
+      const diff = (new Date(c.deadline) - today) / 86400000;
+      return diff >= 0 && diff <= d;
+    };
+    document.getElementById("lastUpdated").textContent = `資料更新：${json.generated_at || "未知"}`;
+    document.getElementById("statTotal").textContent = items.length;
+    document.getElementById("statActive").textContent = active.length;
+    document.getElementById("stat7d").textContent = items.filter((c) => inDays(c, 7)).length;
+    document.getElementById("stat30d").textContent = items.filter((c) => inDays(c, 30)).length;
+
+    const up = active.sort((a, b) => a.deadline.localeCompare(b.deadline)).slice(0, 6);
+    document.getElementById("upcomingBox").innerHTML = up.length
+      ? up.map((c) => `<div class="d-flex justify-content-between align-items-center border-bottom pb-2"><div><a href="${esc(c.url || '#')}" target="_blank" rel="noopener" class="fw-semibold text-decoration-none">${esc(c.title)}</a><div class="small text-muted">${esc(c.level || '未分類')} · ${esc(c.category || '')}</div></div><span class="badge text-bg-danger">${esc(c.deadline)}</span></div>`).join("")
+      : `<div class="text-muted small">目前無即將截止之已確認日期競賽。</div>`;
+
+    const counts = { "國中": 0, "高中": 0, "高職": 0, "其他/未分類": 0 };
+    for (const c of items) {
+      const lv = `${c.level || ""} ${(c.levels || []).join(" ")}`;
+      let hit = false;
+      if (lv.includes("國中")) { counts["國中"]++; hit = true; }
+      if (lv.includes("高中")) { counts["高中"]++; hit = true; }
+      if (lv.includes("高職")) { counts["高職"]++; hit = true; }
+      if (!hit) counts["其他/未分類"]++;
+    }
+    document.getElementById("levelStats").innerHTML = Object.entries(counts).map(([k, v]) =>
+      `<div class="d-flex justify-content-between"><span>${k}</span><span class="fw-bold">${v} 筆</span></div>`
+    ).join("");
+  });
+})();
+</script>
+</body>
+</html>

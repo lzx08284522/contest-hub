@@ -3,81 +3,96 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AI 學習歷程 PDF 產生器｜Contest Hub</title>
+  <title>AI 學習歷程工作室｜Contest Hub</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="/design-system.css" rel="stylesheet">
+  <script src="/theme.js" defer></script>
+  <script src="/shell.js" defer></script>
 </head>
-<body class="bg-light">
-<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
-  <div class="container">
-    <a class="navbar-brand fw-bold" href="/">Contest Hub</a>
-    <div class="navbar-nav ms-auto flex-row gap-3">
-      <a class="nav-link" href="/">競賽列表</a>
-      <a class="nav-link active" href="/portfolio">AI 學習歷程</a>
-      <a class="nav-link" href="/add">手動新增</a>
+<body>
+<div class="ch-layout">
+  <aside id="chSidebar" class="ch-sidebar">
+    <div class="d-flex align-items-center justify-content-between px-2 mb-3">
+      <span class="fw-bold text-primary ch-nav-label">Contest Hub</span>
+      <button id="sidebarToggle" class="btn btn-sm btn-outline-secondary">☰</button>
     </div>
-  </div>
-</nav>
+    <a class="ch-nav-link" href="/dashboard"><span>📊</span><span class="ch-nav-label">首頁儀表板</span></a>
+    <a class="ch-nav-link" href="/"><span>🔍</span><span class="ch-nav-label">競賽探索</span></a>
+    <a class="ch-nav-link" href="/calendar"><span>📅</span><span class="ch-nav-label">智慧行事曆</span></a>
+    <a class="ch-nav-link" href="/settings"><span>✨</span><span class="ch-nav-label">AI 個人推薦</span></a>
+    <a class="ch-nav-link active" href="/portfolio"><span>📄</span><span class="ch-nav-label">AI 學習歷程</span></a>
+    <a class="ch-nav-link" href="/favorites"><span>⭐</span><span class="ch-nav-label">我的收藏</span></a>
+  </aside>
 
-<main class="container py-4">
-  <h1 class="h4 mb-3">AI 學習歷程 PDF 產生器</h1>
-  <div class="alert alert-warning small">
-    <strong>隱私與真實性提醒：</strong>按下生成後，你上傳的照片與心得將送交 AI 進行分析與排版（本機未設定外部 API Key 時僅使用離線 Mock 模式）。原始照片與生成的 PDF 僅暫存於本機伺服器並自動清理，<strong>不會公開也不會上傳至 GitHub</strong>。AI 不會虛構未提及的獎項或成績。
-  </div>
+  <div class="ch-main">
+    <header class="ch-topbar">
+      <h1 class="h5 mb-0 fw-bold">AI 學習歷程工作室</h1>
+      <button id="themeToggleBtn" class="btn btn-sm btn-outline-secondary">🌙 深色</button>
+    </header>
 
-  {% if error %}
-  <div class="alert alert-danger">{{ error }}</div>
-  {% endif %}
-
-  <form method="post" enctype="multipart/form-data" class="card mb-4">
-    <div class="card-body vstack gap-3">
-      <div>
-        <label class="form-label fw-bold">1. 上傳活動照片（可多選）</label>
-        <input type="file" name="photos" class="form-control" accept="image/*" multiple>
+    <main class="container-fluid p-4">
+      <div class="alert alert-warning small mb-4">
+        <strong>隱私與零付費額度提醒：</strong>照片與心得僅於本機處理並受免費額度控管，<strong>不會公開或上傳至 GitHub</strong>；AI 不會虛構未提及的獎項或成績。
       </div>
-      <div>
-        <label class="form-label fw-bold">2. 活動心得與經歷（必填）</label>
-        <textarea name="reflection" rows="5" class="form-control" required placeholder="請輸入你真實參與的過程、遇到的問題與收穫反思..."></textarea>
-      </div>
-      <details>
-        <summary class="text-primary" style="cursor:pointer">選填欄位（活動名稱、姓名、學校、版型與大小限制）</summary>
-        <div class="row g-2 mt-2">
-          <div class="col-md-6"><input name="activity_name" class="form-control form-control-sm" placeholder="活動名稱（選填）"></div>
-          <div class="col-md-6"><input name="student_name" class="form-control form-control-sm" placeholder="姓名（選填）"></div>
-          <div class="col-md-6"><input name="school" class="form-control form-control-sm" placeholder="學校（選填）"></div>
-          <div class="col-md-6"><input name="department" class="form-control form-control-sm" placeholder="科別（選填）"></div>
-          <div class="col-md-6">
-            <select name="style" class="form-select form-select-sm">
-              {% for k, v in themes.items() %}
-              <option value="{{ k }}">{{ v.name }}</option>
-              {% endfor %}
-            </select>
-          </div>
-          <div class="col-md-6"><input name="max_size_mb" type="number" step="0.5" min="1" max="20" value="4.0" class="form-control form-control-sm" placeholder="PDF 目標大小上限 (MB)"></div>
+      {% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+
+      <div class="row g-4">
+        <div class="col-lg-5">
+          <form method="post" enctype="multipart/form-data" class="ch-card p-3 vstack gap-3">
+            <div>
+              <label class="form-label fw-semibold">1. 上傳活動照片（可多選）</label>
+              <input type="file" name="photos" class="form-control" accept="image/*" multiple>
+            </div>
+            <div>
+              <label class="form-label fw-semibold">2. 活動心得與經歷（必填）</label>
+              <textarea name="reflection" rows="5" class="form-control" required placeholder="請輸入你真實參與的過程、遇到的問題與收穫反思..."></textarea>
+            </div>
+            <div class="row g-2">
+              <div class="col-6"><input name="activity_name" class="form-control form-control-sm" placeholder="活動名稱（選填）"></div>
+              <div class="col-6"><input name="student_name" class="form-control form-control-sm" placeholder="姓名（選填）"></div>
+              <div class="col-6"><input name="school" class="form-control form-control-sm" placeholder="學校（選填）"></div>
+              <div class="col-6"><input name="department" class="form-control form-control-sm" placeholder="科別（選填）"></div>
+              <div class="col-6">
+                <select name="style" class="form-select form-select-sm">
+                  {% for k, v in themes.items() %}<option value="{{ k }}">{{ v.name }}</option>{% endfor %}
+                </select>
+              </div>
+              <div class="col-6"><input name="max_size_mb" type="number" step="0.5" min="1" max="20" value="4.0" class="form-control form-control-sm" placeholder="大小上限 (MB)"></div>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" name="ai_consent" id="aiConsent" required>
+              <label class="form-check-label small" for="aiConsent">我同意將上述照片與心得送交 AI 整理學習歷程。</label>
+            </div>
+            <button type="submit" class="btn btn-primary">AI 一鍵生成學習歷程 PDF</button>
+          </form>
         </div>
-      </details>
-      <div class="form-check">
-        <input class="form-check-input" type="checkbox" name="ai_consent" id="aiConsent" required>
-        <label class="form-check-label small" for="aiConsent">我了解並同意將上述照片與心得傳送至 AI 進行學習歷程整理。</label>
-      </div>
-      <button type="submit" class="btn btn-primary">AI 一鍵生成學習歷程 PDF</button>
-    </div>
-  </form>
 
-  {% if result %}
-  <div class="card">
-    <div class="card-header fw-bold d-flex justify-content-between align-items-center">
-      <span>生成完成：{{ result.content.title }}</span>
-      <div class="d-flex gap-2">
-        <a class="btn btn-sm btn-outline-primary" href="/portfolio/preview/{{ result.job_id }}" target="_blank">預覽 PDF</a>
-        <a class="btn btn-sm btn-success" href="/portfolio/download/{{ result.job_id }}">下載 PDF</a>
+        <div class="col-lg-7">
+          <div class="ch-card p-3 h-100">
+            {% if result %}
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+              <div>
+                <div class="fw-bold">{{ result.content.title }}</div>
+                <div class="small text-muted">{{ result.actual_mb }} MB / {{ result.max_size_mb }} MB ｜ {{ result.renderer }} ｜ {{ result.page_count }} 頁</div>
+              </div>
+              <div class="d-flex gap-2">
+                <a class="btn btn-sm btn-outline-primary" href="/portfolio/preview/{{ result.job_id }}" target="_blank">新分頁預覽</a>
+                <a class="btn btn-sm btn-success" href="/portfolio/download/{{ result.job_id }}">下載 PDF</a>
+              </div>
+            </div>
+            <iframe src="/portfolio/preview/{{ result.job_id }}" style="width:100%;height:560px;border:1px solid var(--ch-border);border-radius:8px"></iframe>
+            {% else %}
+            <div class="text-center text-muted py-5">
+              <div class="fs-1 mb-2">📄</div>
+              <p class="mb-1 fw-semibold">PDF 預覽區</p>
+              <p class="small mb-0">在左側上傳照片與心得並按下生成後，這裡會直接顯示 Chromium 渲染的 A4 繁體中文 PDF 預覽。</p>
+            </div>
+            {% endif %}
+          </div>
+        </div>
       </div>
-    </div>
-    <div class="card-body small">
-      <p class="mb-1"><strong>實際大小：</strong>{{ result.actual_mb }} MB（目標上限 {{ result.max_size_mb }} MB — {{ "符合限制" if result.within_limit else "超出限制，請減少照片或調高上限" }}）</p>
-      <p class="mb-0 text-muted">渲染引擎：{{ result.renderer }} ｜ 頁數：{{ result.page_count }}</p>
-    </div>
+    </main>
   </div>
-  {% endif %}
-</main>
+</div>
 </body>
 </html>

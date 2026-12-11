@@ -47,7 +47,7 @@ def test_caldav_sync_dry_run_and_mocked_put():
     provider = GoogleCalDAVProvider("fake-bearer-token")
     mock_resp = MagicMock(status_code=201)
     mock_resp.raise_for_status.return_value = None
-    with patch("calendar_sync.caldav_provider.requests.put", return_value=mock_resp) as mock_put:
+    with patch.object(provider.session, "put", return_value=mock_resp) as mock_put:
         live = sync_calendars(contests, provider=provider, calendar_ids={"all": "cal-all"}, dry_run=False)
         assert live["status"] == "synced"
         assert live["synced_count"] == 1

@@ -17,6 +17,7 @@ class GoogleCalDAVProvider(CalendarSyncProvider):
     def __init__(self, access_token: str, timeout: int = 20) -> None:
         self.access_token = access_token.strip()
         self.timeout = timeout
+        self.session = requests.Session()
 
     def _headers(self, content_type: str | None = None) -> dict[str, str]:
         headers = {"Authorization": f"Bearer {self.access_token}"}
@@ -32,7 +33,7 @@ class GoogleCalDAVProvider(CalendarSyncProvider):
         if dry_run:
             return {"action": "dry_run_upsert", "calendar_id": calendar_id, "uid": uid, "url": url}
 
-        resp = requests.put(
+        resp = self.session.put(
             url,
             data=ics_payload.encode("utf-8"),
             headers=self._headers("text/calendar; charset=utf-8"),
@@ -47,7 +48,7 @@ class GoogleCalDAVProvider(CalendarSyncProvider):
         if dry_run:
             return {"action": "dry_run_delete", "calendar_id": calendar_id, "uid": uid, "url": url}
 
-        resp = requests.delete(url, headers=self._headers(), timeout=self.timeout, verify=True)
+        resp = self.session.delete(url, headers=self._headers(), timeout=self.timeout, verify=True)
         if resp.status_code == 404:
             return {"action": "not_found", "calendar_id": calendar_id, "uid": uid}
         resp.raise_for_status()

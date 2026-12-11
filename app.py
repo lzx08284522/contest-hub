@@ -421,6 +421,18 @@ def admin_refresh():
 DOCS_DIR = Path(__file__).with_name("docs")
 
 
+@app.route("/dashboard")
+def dashboard_page():
+    """單一入口：首頁儀表板（真實統計資料）。"""
+    return send_file(DOCS_DIR / "dashboard.html")
+
+
+@app.route("/favorites")
+def favorites_page():
+    """單一入口：我的收藏與報名追蹤（LocalStorage）。"""
+    return send_file(DOCS_DIR / "favorites.html")
+
+
 @app.route("/calendar")
 def calendar_page():
     """單一入口：提供網站內建行事曆頁面（與 GitHub Pages 共用 docs/calendar.html）。"""
@@ -433,7 +445,7 @@ def settings_page():
     return send_file(DOCS_DIR / "settings.html")
 
 
-@app.route("/<any('calendar.js', 'recommend.js', 'theme.js', 'style.css', 'manifest.json', 'sw.js'):filename>")
+@app.route("/<any('design-system.css', 'shell.js', 'favorites.js', 'calendar.js', 'recommend.js', 'theme.js', 'style.css', 'manifest.json', 'sw.js'):filename>")
 def docs_static_asset(filename: str):
     return send_file(DOCS_DIR / filename)
 
