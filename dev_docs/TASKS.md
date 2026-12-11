@@ -1,0 +1,58 @@
+# Contest Hub — 開發任務清單 (TASKS.md)
+
+## Stage A～D：基礎擴充、ICS、Google Calendar 與監控
+- [x] 恢復與檢查 Stage A～D 未提交修改
+- [x] 執行 `pytest -v` 全部通過（34 passed）
+- [x] 建立 Stage A～D 本機 Git Commit 檢查點 (`dff55bc`)
+
+## 持久化開發紀錄
+- [x] 建立 `AGENTS.md`、`.clinerules/project.md` 與 `dev_docs/*`
+
+## Stage E：AI 核心引擎 (`ai/`)
+- [ ] 建立 `.env.example` 與 `ai/config.py`
+- [ ] 建立 `ai/schemas.py` 與 `ai/prompts.py`
+- [ ] 建立 `ai/provider.py`、`ai/mock_provider.py`、`ai/gemini_provider.py`（含 timeout、retry、rate limit、cache、token 紀錄）
+- [ ] 新增 `tests/test_ai.py` 並通過測試
+- [ ] 本機 Git Commit (Stage E)
+
+## Stage F：AI 主動搜尋全台競賽 (`discovery/`)
+- [ ] 建立 `discovery/query_builder.py`（民國/西元年、學制、類別、科系）
+- [ ] 建立 `discovery/search_provider.py`（支援合法 Search API / Mock / 混合搜尋）
+- [ ] 建立 `discovery/source_registry.py` 與 `discovery/source_validator.py`（robots.txt、2s 間隔、錯誤紀錄）
+- [ ] 建立 `discovery/discover.py`（完整搜尋管線與單點失敗容錯）
+- [ ] 新增 `tests/test_discovery.py` 並通過測試
+- [ ] 本機 Git Commit (Stage F)
+
+## Stage G：AI 競賽資料分析 (`parsers/` + DB Migration)
+- [ ] 建立 `db.py` Migration 擴充欄位（多階段日期、資格、費用、升學等級 A/B/C/D、驗證狀態等，保留既有資料）
+- [ ] 建立 `parsers/html_parser.py`、`parsers/pdf_parser.py`、`parsers/contest_analyzer.py`（AI + Rule-Based 混合分析、智慧去重）
+- [ ] 新增 `tests/test_parsers.py` 並通過測試
+- [ ] 本機 Git Commit (Stage G)
+
+## Stage H：行事曆及個人化推薦
+- [ ] 新增網站內建行事曆頁面（月/週/列表檢視、5 色事件標記、篩選、詳細資料）
+- [ ] 新增個人化設定（LocalStorage：學制、年級、科別、目標科系、興趣、地區）與推薦引擎（含推薦理由）
+- [ ] 確保 5 份 ICS、`gcal_sync.py`、`upcoming.json`、ESP32 API 相容
+- [ ] 新增 `tests/test_calendar_recommend.py` 並通過測試
+- [ ] 本機 Git Commit (Stage H)
+
+## Stage I：AI 學習歷程 PDF 產生器 (`portfolio/` + `/portfolio`)
+- [ ] 建立 `portfolio/image_analyzer.py`、`content_generator.py`、`layout_engine.py`、`image_optimizer.py`、`pdf_renderer.py`、`pdf_optimizer.py`
+- [ ] 建立 3 種 Jinja2 HTML/CSS 版型（科技工程風、極簡風、正式學術風）
+- [ ] 新增 Flask `/portfolio` 路由、上傳/預覽/下載與暫存檔自動清理機制（含外部 AI 傳輸告知）
+- [ ] 新增 `tests/test_portfolio.py` 並通過測試
+- [ ] 本機 Git Commit (Stage I)
+
+## Stage J：UI 與系統整合
+- [ ] 統一導覽列（Dashboard、競賽搜尋、競賽行事曆、AI 學習歷程、個人設定）
+- [ ] 首頁真實統計 Dashboard 與手動更新（含權限/頻率限制）
+- [ ] 深色/淺色模式切換、手機/電腦響應式優化
+- [ ] 加入 PWA `manifest.json` 與 `sw.js`（排除快取敏感照片/心得/私人 PDF）
+- [ ] 新增 `tests/test_ui_integration.py` 並通過測試
+- [ ] 本機 Git Commit (Stage J)
+
+## Stage K：自動化與部署
+- [ ] 擴充 `.github/workflows/update.yml`（concurrency、timeout、異常資料量檢查、測試驗證後同步）
+- [ ] 建立 `Dockerfile` 與部署說明
+- [ ] 執行全套 `pytest -v` 驗收並更新 `dev_docs/TEST_REPORT.md`
+- [ ] 本機 Git Commit (Stage K)
