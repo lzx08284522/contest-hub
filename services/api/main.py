@@ -141,10 +141,11 @@ def create_app(folder=None):
             return store.save(db,user,"profile",user,data.model_dump())
 
     @v1.get("/opportunities")
-    def opportunities(q:str="",level:str="",category:str="",upcoming:bool=False):
+    def opportunities(kind:str="",q:str="",level:str="",category:str="",upcoming:bool=False):
         today=datetime.now(TAIPEI_TZ).date().isoformat()
         return [r for r in m.catalog() if (not q or q.casefold() in " ".join(
             r.get(k) or "" for k in ("title","organizer","summary","category")).casefold())
+            and (not kind or kind==r["kind"])
             and (not level or level in r.get("levels",[]))
             and (not category or category==r.get("category"))
             and (not upcoming or (r.get("deadline") or "")>=today)]

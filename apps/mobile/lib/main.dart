@@ -56,7 +56,8 @@ class Workspace extends StatefulWidget {
 class _WorkspaceState extends State<Workspace> {
   final api = TraceApi();
   int tab = 0;
-  String email = '', password = '', query = '', filter = '';
+  String activityKind='';
+ String email = '', password = '', query = '', filter = '';
   bool busy = false, signup = false;
   Map<String, List<RowData>> rows = {};
   RowData profile = {};
@@ -90,7 +91,7 @@ class _WorkspaceState extends State<Workspace> {
             draft = null;
             tab = 0;
             password = '';
-            query = '';
+            query = ''; activityKind='';
             filter = '';
           }
         });
@@ -213,7 +214,7 @@ class _WorkspaceState extends State<Workspace> {
       } else if (kind == 'profile') ...{
         'display_name': '暱稱',
         'school': '學校',
-        'grade': '年級',
+        'grade': '年級', 'interests':'興趣，以逗號分隔',
       } else
         'title': '標題',
       if (kind == 'projects') 'description': '說明',
@@ -329,14 +330,14 @@ class _WorkspaceState extends State<Workspace> {
                 Padding(
                   padding: const EdgeInsets.only(top: 12),
                   child: TextFormField(
-                    initialValue: f.key == 'tags'
+                    initialValue: ['tags','interests'].contains(f.key)
                         ? (doc[f.key] ?? []).join('，')
                         : doc[f.key] ?? '',
                     decoration: InputDecoration(labelText: f.value),
                     minLines: f.key == 'raw_text' ? 3 : 1,
                     maxLines: 6,
                     onChanged: (v) {
-                      doc[f.key] = f.key == 'tags'
+                      doc[f.key] = ['tags','interests'].contains(f.key)
                           ? v
                                 .split(RegExp('[，,]'))
                                 .map((s) => s.trim())
@@ -538,7 +539,10 @@ class _WorkspaceState extends State<Workspace> {
                     await reload();
                   }),
                 ),
-                if (o['deadline'] != null)
+                if(saved!=null) DropdownButton<String>(value:saved['status'], items: const {'saved':'已收藏','preparing':'準備中','registered':'已報名','done':'已完成'}.entries.map((e)=>DropdownMenuItem(value:e.key,child:Text(e.value))).toList(),onChanged:(v)=>run(()async{
+await api.call('enrollments/${saved['id']}',method:'PUT',body:{'opportunity_id':o['id'],'status':v}); await reload();
+})),
+if (o['deadline'] != null && !list('calendar').any((e)=>e['opportunity_id']==o['id']))
                   IconButton(
                     tooltip: '加入個人日曆',
                     icon: const Icon(Icons.event_available),
@@ -747,7 +751,9 @@ class _WorkspaceState extends State<Workspace> {
             entry('projects', x),
           section('最近紀錄'),
           for (final x in rec.take(3)) entry('records', x),
-          section('近期截止'),
+          section('七天內截止的收藏'),
+for(final o in upcoming.where((o)=> list('enrollments').any((r)=>r['opportunity_id']==o['id'] && ['saved','preparing'].contains(r['status'])) && DateTime.parse(o['deadline']).difference(DateUtils.dateOnly(DateTime.now())).inDays<=7)) opportunity(o),
+section('近期截止'),
           for (final o in upcoming.take(3)) opportunity(o),
         ];
       case 1:
@@ -791,18 +797,22 @@ class _WorkspaceState extends State<Workspace> {
             ),
             onChanged: (v) => setState(() => query = v),
           ),
-          section('我的收藏'),
+          Wrap(spacing:8,children:[for(final term in {'camp':'營隊','workshop':'研習','contest':'競賽','':'近期'}.entries) ChoiceChip(label:Text(term.value),selected:activityKind==term.key,onSelected:(_)=>setState(()=>activityKind=term.key))]),
+if(query.isEmpty && (profile['interests']??[]).isNotEmpty)...[
+section('依興趣推薦'),
+for(final o in upcoming.where((o)=> (profile['interests'] as List).any((i)=>[o['title'],o['summary'],o['category']].join(' ').toLowerCase().contains(i.toString().toLowerCase()))).take(3)) opportunity(o)],
+section('我的收藏'),
           for (final o in list('opportunities').where(
             (o) =>
                 list('enrollments').any((r) => r['opportunity_id'] == o['id']),
           ))
             opportunity(o),
-          section(query.isEmpty ? '近期截止' : '搜尋結果'),
+          section(query.isEmpty && activityKind.isEmpty ? '近期截止' : '搜尋結果'),
           for (final o
-              in query.isEmpty
+              in query.isEmpty && activityKind.isEmpty
                   ? upcoming
                   : list('opportunities')
-                        .where((x) => x.toString().contains(query)))
+                        .where((x) => (activityKind.isEmpty || x['kind']==activityKind) && x.toString().toLowerCase().contains(query.toLowerCase())))
             opportunity(o),
         ];
       default:
@@ -892,7 +902,7 @@ class _WorkspaceState extends State<Workspace> {
         onDestinationSelected: (i) => setState(() {
           tab = i;
           filter = '';
-          query = '';
+          query = ''; activityKind='';
         }),
         destinations: [
           for (int i = 0; i < 5; i++)

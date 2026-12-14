@@ -1,4 +1,4 @@
-﻿import pytest
+import pytest
 from fastapi.testclient import TestClient
 
 from services.api.main import create_app
@@ -150,3 +150,29 @@ def test_real_local_speech_when_installed(clients):
     result=a.post(ROOT+"/ai/jobs/"+job["id"]+"/confirm",json={"learning":"今天我學習了程式設計"}).json()
     assert result["raw_text"]=="保留原文" and result["learning"]=="今天我學習了程式設計"
     assert a.get(ROOT+"/evidence/"+evidence["id"]).content==wav.read_bytes()
+
+
+def test_migration_and_catalog(clients,tmp_path):
+    import sqlite3
+    from database.import_contests import migrate
+    src=tmp_path/"old.sqlite"
+    with sqlite3.connect(src) as db:
+        db.execute("CREATE TABLE contests(id INTEGER,title TEXT,url TEXT,deadline TEXT)")
+        db.execute("INSERT INTO contests VALUES (1,'test','https://example.invalid/',NULL)")
+    db.close()
+    original=src.read_bytes()
+    assert migrate(src,tmp_path/"out")["count"]==1
+    assert original==src.read_bytes()
+    a,b=clients
+    rows=a.get(ROOT+"/opportunities").json()
+    assert len(rows)==len({r["id"] for r in rows})
+    camp=a.get(ROOT+"/opportunities?kind=camp").json()[0]
+    assert camp["deadline"]=="2026-12-14"
+    assert a.get(ROOT+"/opportunities?kind=workshop").json()[0]["levels"]==["高中","高職"]
+    data={"opportunity_id":camp["id"]}
+    path=ROOT+"/enrollments"
+    key=a.post(path,json=data).json()["id"]
+    data["status"]="registered"
+    assert a.put(path+"/"+key,json=data).json()["status"]=="registered"
+    assert b.put(path+"/"+key,json=data).status_code==404
+    assert b.get(path).json()==[]

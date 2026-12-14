@@ -1,0 +1,33 @@
+[
+  {
+    "id": 1000000001,
+    "kind": "camp",
+    "title": "長庚大學 2027 高中生寒假營隊",
+    "organizer": "長庚大學",
+    "category": "營隊",
+    "levels": [
+      "高中"
+    ],
+    "level": "高中",
+    "deadline": "2026-12-14",
+    "verified_at": "2026-12-14",
+    "summary": "2027/1/25–27，智慧機器人、AI 或生醫主題。高一至高三，住宿費用含課程共 7,900 元，審核錄取，額滿為止。",
+    "url": "https://www.ccsh.tn.edu.tw/newsupload/2027長庚大學高中生寒假營隊公文.pdf"
+  },
+  {
+    "id": 1000000002,
+    "kind": "workshop",
+    "category": "研習",
+    "organizer": "教育部青年發展署",
+    "title": "116 年青年生涯領航計畫企劃撰寫工作坊（中區）",
+    "levels": [
+      "高中",
+      "高職"
+    ],
+    "level": "高中職",
+    "deadline": "2026-12-09",
+    "verified_at": "2026-12-14",
+    "summary": "12/20 中區場次，高中職學生含實驗教育及自學生，高三優先。12/9 下午五點截止。",
+    "url": "https://www.shsh.ylc.edu.tw/news/教育部青年發展署辦理「116年青年生涯領航計畫實/"
+  }
+]

@@ -80,4 +80,7 @@ class Selection(Input):
 def catalog():
     import json
     from .store import ROOT
-    return json.loads((ROOT/"docs/data/contests.json").read_text("utf8"))["items"]
+    contests=json.loads((ROOT/"docs/data/contests.json").read_text("utf8"))["items"]
+
+    extra=json.loads((ROOT/"services/api/activities.json").read_text("utf8"))
+    return [dict(r,kind="contest") for r in contests]+extra
