@@ -735,6 +735,8 @@ def save_status_json(results: list[dict], status_path: Path = STATUS_JSON) -> di
             }
         )
 
+    attempted = {row["name"] for row in sources_out}
+    sources_out.extend(row for name, row in prev_by_name.items() if name not in attempted)
     payload = {
         "version": 1,
         "updated_at": now_iso,
@@ -750,7 +752,16 @@ def save_status_json(results: list[dict], status_path: Path = STATUS_JSON) -> di
 
 if __name__ == "__main__":
     db.init()
-    if len(sys.argv) > 1:
+    if sys.argv[1:2] == ["--rotate"]:
+        from discovery.rotation import select_feeds
+        limit = int(sys.argv[2]) if len(sys.argv) > 2 else 5
+        batch = select_feeds(SOURCES, STATUS_JSON, datetime.now(TAIPEI_TZ), limit)
+        if batch:
+            results = crawl_all(batch)
+            save_status_json(results)
+            if all(row.get("error") for row in results):
+                raise SystemExit(1)
+    elif len(sys.argv) > 1:
         stats = import_csv(sys.argv[1])
         print(f"CSV 匯入完成 → 新增 {stats['inserted']} 筆、更新 {stats['updated']} 筆")
     else:

@@ -1,3 +1,7 @@
+## 2026-12-14 O2 — 加入 python crawler.py --rotate 5，保留未輪到的狀態並退避失敗來源，11 passed
+
+下一步 O3 附件解析，尚未變更每日工作流程。使用 .venv312，未授權外部寫入、部署及推送。
+
 ## 2026-12-14 O1 — 建立可重建的 SQLite 來源目錄，67 個網址含 10 個已設定來源，1 passed
 
 下一步 O2 輪替，python -m discovery.directory 可重建目錄。使用 .venv312，未授權外部寫入、部署及推送。
