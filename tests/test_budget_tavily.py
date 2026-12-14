@@ -72,3 +72,15 @@ def test_tavily_provider_uses_basic_mode_cache_and_budget(tmp_path: Path):
         assert mock_post.call_count == 1
         assert bm.summary()["tavily_daily_searches"] == 1
         assert bm.summary()["cache_hits"] == 1
+
+def test_attempts_share_limits_across_instances(tmp_path):
+    import pytest
+    from ai.budget import APIBudgetManager, BudgetExceededError
+    path = tmp_path / "state.json"
+    first, second = [APIBudgetManager(path, gemini_daily_limit=1, tavily_daily_limit=1)
+                     for _ in range(2)]
+    for service in ("gemini", "tavily"):
+        first.reserve(service)
+        second.record_error()
+        with pytest.raises(BudgetExceededError):
+            second.reserve(service)

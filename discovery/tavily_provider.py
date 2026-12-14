@@ -62,7 +62,7 @@ class TavilySearchProvider(SearchProvider):
         if cached := self._read_cache(cpath):
             return cached
 
-        self.budget.check_tavily(credits=1)
+        self.budget.reserve("tavily")
         try:
             resp = requests.post(
                 self.ENDPOINT,
@@ -89,7 +89,7 @@ class TavilySearchProvider(SearchProvider):
                 for item in items
                 if item.get("url")
             ]
-            self.budget.record_tavily(credits=1)
+            self.budget.success()
             self._write_cache(cpath, results)
             return results
         except Exception:

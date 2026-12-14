@@ -18,6 +18,7 @@ from rules import (
 )
 
 app = Flask(__name__)
+app.config["MAX_CONTENT_LENGTH"] = 20 * 1024 * 1024
 db.init()
 
 CATEGORIES = ["技藝/技能", "科學展覽", "程式/資訊", "專題/創意", "一般競賽"]
@@ -350,7 +351,8 @@ def portfolio_page():
                     opt_bytes, mime = optimize_image(raw)
                     photos.append({"filename": f.filename, "bytes": opt_bytes, "mime_type": mime})
 
-            img_analysis = analyze_photos(photos)
+            from ai.provider import get_ai_provider
+            provider = get_ai_provider()
             metadata = {
                 "activity_name": request.form.get("activity_name", "").strip(),
                 "student_name": request.form.get("student_name", "").strip(),
@@ -358,10 +360,15 @@ def portfolio_page():
                 "department": request.form.get("department", "").strip(),
                 "style": style,
             }
-            content = generate_portfolio_content(reflection, img_analysis, metadata)
+            try:
+                img_analysis = analyze_photos(photos, ai_provider=provider)
+                content = generate_portfolio_content(reflection, img_analysis, metadata, ai_provider=provider)
+            except (RuntimeError, ValueError, OSError):
+                return render_template("portfolio.html", themes=THEMES, result=None,
+                                       error="AI 服務或額度暫時無法使用，請稍後再試。"), 503
             html = render_portfolio_html(content, photos=photos, style=style)
 
-            job_id = uuid.uuid4().hex[:12]
+            job_id = uuid.uuid4().hex
             PORTFOLIO_TMP_DIR.mkdir(parents=True, exist_ok=True)
             pdf_path = PORTFOLIO_TMP_DIR / f"{job_id}.pdf"
             render_info = render_html_to_pdf(html, pdf_path, title=content["title"])

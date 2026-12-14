@@ -4,9 +4,13 @@ from __future__ import annotations
 
 import json
 import os
-from datetime import date, datetime, timezone
+from datetime import datetime, timezone, timedelta
+from threading import RLock
 from pathlib import Path
 from typing import Any
+
+
+_LOCK = RLock()
 
 
 class BudgetExceededError(RuntimeError):
@@ -36,7 +40,7 @@ class APIBudgetManager:
         self.state = self._load()
 
     def _default_state(self) -> dict[str, Any]:
-        today = date.today().isoformat()
+        today = datetime.now(timezone(timedelta(hours=8))).date().isoformat()
         month = today[:7]
         return {
             "day": today,
@@ -57,9 +61,9 @@ class APIBudgetManager:
             try:
                 loaded = json.loads(self.state_path.read_text(encoding="utf-8"))
                 data.update(loaded)
-            except Exception:
-                pass
-        today = date.today().isoformat()
+            except (ValueError, OSError, TypeError) as exc:
+                raise BudgetExceededError("額度紀錄無法讀取，暫停外部呼叫") from exc
+        today = datetime.now(timezone(timedelta(hours=8))).date().isoformat()
         month = today[:7]
         if data.get("day") != today:
             data["day"] = today
@@ -72,7 +76,35 @@ class APIBudgetManager:
 
     def save(self) -> None:
         self.state_path.parent.mkdir(parents=True, exist_ok=True)
-        self.state_path.write_text(json.dumps(self.state, ensure_ascii=False, indent=2), encoding="utf-8")
+        tmp = self.state_path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(self.state, ensure_ascii=False, indent=2), encoding="utf-8")
+
+        tmp.replace(self.state_path)
+
+    def reserve(self, provider):
+        """Charge each network attempt, including retries, before sending."""
+        with _LOCK:
+            self.state = self._load()
+            if provider == "gemini":
+                self.check_gemini()
+                self._task_gemini_calls += 1
+                self.state["gemini_daily_calls"] += 1
+            elif provider == "tavily":
+                self.check_tavily()
+                self.state["tavily_daily_searches"] += 1
+                self.state["tavily_monthly_credits"] += 1
+            else:
+                raise ValueError(provider)
+            self.save()
+
+    def success(self, usage=None):
+        with _LOCK:
+            self.state = self._load()
+            if usage:
+                self.state["gemini_prompt_tokens"] += usage.prompt_tokens
+                self.state["gemini_completion_tokens"] += usage.completion_tokens
+            self.state["last_success_at"] = datetime.now(timezone.utc).isoformat()
+            self.save()
 
     def check_tavily(self, credits: int = 1) -> None:
         if self.state["tavily_daily_searches"] + credits > self.tavily_daily_limit:
@@ -101,12 +133,16 @@ class APIBudgetManager:
         self.save()
 
     def record_cache_hit(self) -> None:
-        self.state["cache_hits"] += 1
-        self.save()
+        with _LOCK:
+            self.state = self._load()
+            self.state["cache_hits"] += 1
+            self.save()
 
     def record_error(self) -> None:
-        self.state["api_errors"] += 1
-        self.save()
+        with _LOCK:
+            self.state = self._load()
+            self.state["api_errors"] += 1
+            self.save()
 
     def summary(self) -> dict[str, Any]:
         return {

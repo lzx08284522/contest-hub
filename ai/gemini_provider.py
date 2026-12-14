@@ -10,6 +10,7 @@ from typing import Any
 
 import requests
 
+from ai.budget import APIBudgetManager
 from ai.config import AIConfig
 from ai.provider import AIProvider
 from ai.schemas import AIResponse, TokenUsage
@@ -22,6 +23,7 @@ class GeminiAIProvider(AIProvider):
 
     def __init__(self, config: AIConfig | None = None) -> None:
         super().__init__(config)
+        self.budget = APIBudgetManager(self.config.cache_dir / "api_budget.json")
         self.provider_name = "gemini"
         self.model_name = self.config.gemini_model
 
@@ -43,6 +45,7 @@ class GeminiAIProvider(AIProvider):
         last_error: Exception | None = None
         for attempt in range(1, self.config.max_retries + 1):
             self.rate_limiter.acquire()
+            self.budget.reserve("gemini")
             try:
                 resp = requests.post(
                     self._endpoint(),
@@ -57,6 +60,7 @@ class GeminiAIProvider(AIProvider):
                 body = resp.json()
                 text = self._extract_text(body)
                 usage = self._extract_usage(body)
+                self.budget.success(usage)
                 self._record_usage(usage)
                 parsed_data = self._parse_json_text(text) if expect_json else None
                 return AIResponse(
@@ -64,6 +68,7 @@ class GeminiAIProvider(AIProvider):
                     model=self.model_name, cached=False, usage=usage
                 )
             except Exception as exc:
+                self.budget.record_error()
                 last_error = exc
                 if attempt < self.config.max_retries:
                     time.sleep(min(2 ** (attempt - 1), 8))
