@@ -133,6 +133,9 @@ def test_import_csv_sample():
 
 
 def test_extract_deadline_from_text_ranges_and_single():
+    assert crawler.extract_deadline_from_text("請於115年8月17日前提出修正意見") is None
+    assert crawler.extract_deadline_from_text("比賽日期115年8月1日至115年8月7日") is None
+    assert crawler.extract_deadline_from_text("報名於115年8月1日開始") is None
     assert crawler.extract_deadline_from_text("開放報名期間：2026/11/23 ~ 2026/12/11") == "2026-12-11"
     assert crawler.extract_deadline_from_text("報名時間為115年11月24日至12月7日止") == "2026-12-07"
     assert crawler.extract_deadline_from_text("決賽報名系統開放時間：【115 年11 月20 日 】9 時 至 【115年12 月25 日】17 時") == "2026-12-25"

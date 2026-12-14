@@ -251,7 +251,7 @@ def extract_deadline_from_text(text: str | None) -> str | None:
     # 1. 優先比對明確區間「起始日 ~ / 至 / 到 結束日」（取結束日）
     # 1a. 結束日也有完整年份（例：2026/11/23 ~ 2026/12/11、115年11月20日至115年12月25日）
     full_range = re.finditer(
-        r"(?:報名|收件|投稿|徵件|開放|申請|初賽|比賽|期限)[^。\n]{0,40}?"
+        r"(?:報名|收件|投稿|徵件)[^。\n]{0,40}?"
         r"(?:民國\s*)?\d{2,4}\s*[-/.年]\s*\d{1,2}\s*[-/.月]\s*\d{1,2}\s*日?"
         r"[^~\-至到]{0,20}(?:~|～|至|到|－|-)\s*【?\s*"
         r"((?:民國\s*)?\d{2,4}\s*[-/.年]\s*\d{1,2}\s*[-/.月]\s*\d{1,2})",
@@ -264,7 +264,7 @@ def extract_deadline_from_text(text: str | None) -> str | None:
 
     # 1b. 結束日省略年份、沿用起始年份（例：115年11月24日至12月7日、2026/11/23 ~ 12/11）
     short_range = re.finditer(
-        r"(?:報名|收件|投稿|徵件|開放|申請|期限)[^。\n]{0,40}?"
+        r"(?:報名|收件|投稿|徵件)[^。\n]{0,40}?"
         r"(?:民國\s*)?(\d{2,4})\s*[-/.年]\s*\d{1,2}\s*[-/.月]\s*\d{1,2}\s*日?"
         r"[^~\-至到]{0,20}(?:~|～|至|到)\s*【?\s*"
         r"(\d{1,2})\s*[-/.月]\s*(\d{1,2})",
@@ -278,9 +278,8 @@ def extract_deadline_from_text(text: str | None) -> str | None:
 
     # 2. 明確單一截止日語句（例：報名至116年1月14日止、截止日期：2027-03-15）
     single_patterns = [
-        r"(?:報名|收件|投稿|徵件|申請|繳交|上傳)[^。\n]{0,18}?(?:至|於|到|截止[日期時間]*[:：]?)\s*【?\s*"
+        r"(?:報名|收件|投稿|徵件)(?:時間|期限|期間)?[ ：:]*(?:即日起)?(?:至|到|截止[日期時間]*[:：]?)\s*【?\s*"
         r"((?:民國\s*)?\d{2,4}\s*[-/.年]\s*\d{1,2}\s*[-/.月]\s*\d{1,2})",
-        r"((?:民國\s*)?\d{2,4}\s*[-/.年]\s*\d{1,2}\s*[-/.月]\s*\d{1,2})\s*日?\s*】?\s*(?:前|止|截止)",
     ]
     for pat in single_patterns:
         m = re.search(pat, src)
@@ -368,8 +367,16 @@ def make_row(
 def _fetch_detail_deadline(url: str, src: dict, delay_sec: float) -> str | None:
     """抓取單筆競賽詳細頁嘗試擷取報名截止日；逾時或失敗時回傳 None 不中斷。"""
     time.sleep(delay_sec)
+    if urlparse(url).netloc != urlparse(src["url"]).netloc:
+        return None
+    ok, _, pause = check_robots(url)
+    if not ok:
+        return None
+    time.sleep(max(pause, 2))
     try:
-        resp = requests.get(url, headers=HEADERS, timeout=TIMEOUT)
+        resp = requests.get(url, headers=HEADERS, timeout=TIMEOUT, allow_redirects=False)
+        if resp.status_code != 200:
+            return None
         resp.raise_for_status()
     except requests.exceptions.RequestException:
         return None
@@ -553,6 +560,8 @@ def crawl(src: dict) -> dict:
                 continue
 
             full_url = urljoin(page_url, href)
+            if urlparse(full_url).scheme not in ("http", "https"):
+                continue
             if full_url in seen_urls:
                 continue
             seen_urls.add(full_url)
@@ -599,6 +608,9 @@ def crawl(src: dict) -> dict:
                 deadline = _fetch_detail_deadline(full_url, src, effective_delay)
                 detail_fetches += 1
 
+            if src.get("require_deadline") and not deadline:
+                result["skipped"] += 1
+                continue
             collected_rows.append(
                 make_row(
                     title=title,
@@ -767,7 +779,7 @@ if __name__ == "__main__":
         limit = int(sys.argv[2]) if len(sys.argv) > 2 else 5
         batch = select_feeds(SOURCES, STATUS_JSON, datetime.now(TAIPEI_TZ), limit)
         if batch:
-            results = crawl_all(batch)
+            results = crawl_all([dict(feed, require_deadline=True) for feed in batch])
             save_status_json(results)
             if all(row.get("error") for row in results):
                 raise SystemExit(1)
