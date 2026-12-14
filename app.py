@@ -2,7 +2,7 @@
 
 import time
 import uuid
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -119,7 +119,7 @@ def index():
     with db.conn() as c:
         raw_rows = c.execute(sql, args).fetchall()
 
-    today = date.today()
+    today = datetime.now(timezone(timedelta(hours=8))).date()
     rows = [enrich_row(r, today) for r in raw_rows]
 
     return render_template(
@@ -250,7 +250,7 @@ def add_contest():
 def upcoming():
     """提供即將截止競賽的 JSON API（預留給 ESP32、Google 日曆等後續階段串接）。"""
     db.init()
-    today = date.today()
+    today = datetime.now(timezone(timedelta(hours=8))).date()
     today_str = today.isoformat()
     level = request.args.get("level", "").strip()
     try:
@@ -267,7 +267,7 @@ def upcoming():
     if level:
         sql += " AND (level = ? OR level = '高中高職皆可')"
         args.append(level)
-    sql += " ORDER BY deadline ASC LIMIT ?"
+    sql += " ORDER BY deadline ASC, id ASC LIMIT ?"
     args.append(limit)
 
     with db.conn() as c:

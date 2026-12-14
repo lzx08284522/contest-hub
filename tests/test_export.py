@@ -60,6 +60,8 @@ def test_export_json_and_upcoming_structure(tmp_path):
         today=today,
     )
     assert res["skipped"] is False
+    from discovery.verify_exports import verify
+    assert verify(out_dir, today) == (8, 6, 5)
     assert res["total"] == 8
     assert res["upcoming"] == 5
 
