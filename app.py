@@ -390,8 +390,9 @@ def portfolio_page():
                 img_analysis = analyze_photos(photos, ai_provider=provider)
                 content = generate_portfolio_content(reflection, img_analysis, metadata, ai_provider=provider)
             except (RuntimeError, ValueError, OSError):
-                return render_template("portfolio.html", themes=THEMES, result=None,
-                                       error="AI 服務或額度暫時無法使用，請稍後再試。"), 503
+                from portfolio.content_generator import original_content
+                error = "AI 未成功生成，以下 PDF 僅排版你的原文與照片。"
+                content = original_content(reflection, len(photos), metadata)
             html = render_portfolio_html(content, photos=photos, style=style)
 
             job_id = uuid.uuid4().hex

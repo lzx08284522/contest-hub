@@ -6,7 +6,6 @@ from dataclasses import asdict, dataclass, field
 from typing import Any
 from urllib.parse import urlparse
 
-from parsers.contest_analyzer import ContestAnalyzer
 from ai.provider import AIProvider, get_ai_provider
 from discovery.query_builder import build_queries
 from discovery.search_provider import SearchProvider, SearchResult, get_search_provider
@@ -52,6 +51,7 @@ class DiscoveryPipeline:
         max_queries: int = 6,
         per_query_results: int = 5,
     ) -> DiscoveryReport:
+        from parsers.contest_analyzer import ContestAnalyzer
         queries = build_queries(
             year=year,
             levels=levels,

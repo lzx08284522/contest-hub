@@ -90,3 +90,16 @@ def test_gemini_provider_mocked_http_json_and_token_usage(tmp_path: Path):
         res_cached = provider.generate_json("測試提示詞", system_prompt="系統提示")
         assert res_cached.cached is True
         assert mock_post.call_count == 1
+
+def test_permanent_error_stops_after_one_attempt(tmp_path):
+    import pytest
+    import requests
+    provider = GeminiAIProvider(AIConfig(provider="gemini", gemini_api_key="fixture",
+                                        cache_dir=tmp_path, cache_enabled=False, max_retries=3))
+    response = requests.Response()
+    response.status_code = 402
+    with patch("ai.gemini_provider.requests.post", return_value=response) as post:
+        with pytest.raises(RuntimeError):
+            provider.generate_json("test")
+        assert post.call_count == 1
+        assert provider.budget.state["gemini_daily_calls"] == 1

@@ -54,6 +54,7 @@ class GeminiAIProvider(AIProvider):
                     timeout=self.config.timeout_seconds,
                 )
                 if resp.status_code in {429, 500, 502, 503, 504} and attempt < self.config.max_retries:
+                    self.budget.record_error()
                     time.sleep(min(2 ** (attempt - 1), 8))
                     continue
                 resp.raise_for_status()
@@ -70,10 +71,13 @@ class GeminiAIProvider(AIProvider):
             except Exception as exc:
                 self.budget.record_error()
                 last_error = exc
+                status = getattr(getattr(exc, "response", None), "status_code", None)
+                if status and status < 500 and status not in (408, 429):
+                    break
                 if attempt < self.config.max_retries:
                     time.sleep(min(2 ** (attempt - 1), 8))
 
-        raise RuntimeError(f"Gemini API 呼叫失敗（重試 {self.config.max_retries} 次）: {last_error}") from last_error
+        raise RuntimeError("Gemini API 呼叫失敗") from last_error
 
     @staticmethod
     def _extract_text(body: dict[str, Any]) -> str:

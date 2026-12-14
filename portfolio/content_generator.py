@@ -18,11 +18,7 @@ def generate_portfolio_content(
     provider = ai_provider or get_ai_provider()
     meta = metadata or {}
     if provider.provider_name == "mock":
-        return dict(title=meta.get("activity_name") or "活動心得", subtitle="原文整理",
-                    author=meta.get("student_name", ""), school=meta.get("school", ""),
-                    department=meta.get("department", ""), summary="", process="", outcomes="",
-                    reflection=reflection_text, photo_captions=[f"照片 {n+1}" for n in range(len(image_descriptions))],
-                    layout_suggestion=meta.get("style") or "tech")
+        return original_content(reflection_text, len(image_descriptions), meta)
     prompt = build_portfolio_prompt(reflection_text, image_descriptions, meta)
     resp = provider.generate_json(prompt, system_prompt=PORTFOLIO_GENERATION_SYSTEM_PROMPT)
     data = dict(resp.data or {}) if isinstance(resp.data, dict) else {}
@@ -43,3 +39,12 @@ def generate_portfolio_content(
         "photo_captions": captions,
         "layout_suggestion": meta.get("style") or data.get("layout_suggestion") or "tech",
     }
+
+
+def original_content(reflection_text, photo_count, meta):
+    """Preserve user input when generation is disabled or unavailable."""
+    return dict(title=meta.get("activity_name") or "活動心得", subtitle="原文整理",
+                    author=meta.get("student_name", ""), school=meta.get("school", ""),
+                    department=meta.get("department", ""), summary="", process="", outcomes="",
+                    reflection=reflection_text, photo_captions=[f"照片 {n+1}" for n in range(photo_count)],
+                    layout_suggestion=meta.get("style") or "tech")
