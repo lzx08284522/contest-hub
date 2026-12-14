@@ -78,3 +78,4 @@ pytest -v 86 passed in 31.69s，httpx 棄用提示 1。Dart 靜態分析、元�
 T3 2026-12-14 pytest -v 88 passed，Flutter analyze、widget、Web release 成功。Vosk 合成音實測有同音字錯誤。
 T4 pytest -v 89 passed，原始 SQLite 唯讀快照逐筆相同。
 Web-1 START 與 CHECK 回傳健康，143 筆活動。
+Web-2 Flutter analyze、widget、release 通過。隔離啟停測試通過。Playwright 圖片及 WAV 上傳、Vosk 確認、PDF、DOCX 實測，PDF 目視與 Word 結構檢查。

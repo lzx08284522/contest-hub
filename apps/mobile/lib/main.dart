@@ -56,8 +56,8 @@ class Workspace extends StatefulWidget {
 class _WorkspaceState extends State<Workspace> {
   final api = TraceApi();
   int tab = 0;
-  String activityKind='';
- String email = '', password = '', query = '', filter = '';
+  String activityKind = '';
+  String email = '', password = '', query = '', filter = '';
   bool busy = false, signup = false;
   Map<String, List<RowData>> rows = {};
   RowData profile = {};
@@ -91,7 +91,8 @@ class _WorkspaceState extends State<Workspace> {
             draft = null;
             tab = 0;
             password = '';
-            query = ''; activityKind='';
+            query = '';
+            activityKind = '';
             filter = '';
           }
         });
@@ -214,7 +215,8 @@ class _WorkspaceState extends State<Workspace> {
       } else if (kind == 'profile') ...{
         'display_name': '暱稱',
         'school': '學校',
-        'grade': '年級', 'interests':'興趣，以逗號分隔',
+        'grade': '年級',
+        'interests': '興趣，以逗號分隔',
       } else
         'title': '標題',
       if (kind == 'projects') 'description': '說明',
@@ -330,14 +332,14 @@ class _WorkspaceState extends State<Workspace> {
                 Padding(
                   padding: const EdgeInsets.only(top: 12),
                   child: TextFormField(
-                    initialValue: ['tags','interests'].contains(f.key)
+                    initialValue: ['tags', 'interests'].contains(f.key)
                         ? (doc[f.key] ?? []).join('，')
                         : doc[f.key] ?? '',
                     decoration: InputDecoration(labelText: f.value),
                     minLines: f.key == 'raw_text' ? 3 : 1,
                     maxLines: 6,
                     onChanged: (v) {
-                      doc[f.key] = ['tags','interests'].contains(f.key)
+                      doc[f.key] = ['tags', 'interests'].contains(f.key)
                           ? v
                                 .split(RegExp('[，,]'))
                                 .map((s) => s.trim())
@@ -539,10 +541,35 @@ class _WorkspaceState extends State<Workspace> {
                     await reload();
                   }),
                 ),
-                if(saved!=null) DropdownButton<String>(value:saved['status'], items: const {'saved':'已收藏','preparing':'準備中','registered':'已報名','done':'已完成'}.entries.map((e)=>DropdownMenuItem(value:e.key,child:Text(e.value))).toList(),onChanged:(v)=>run(()async{
-await api.call('enrollments/${saved['id']}',method:'PUT',body:{'opportunity_id':o['id'],'status':v}); await reload();
-})),
-if (o['deadline'] != null && !list('calendar').any((e)=>e['opportunity_id']==o['id']))
+                if (saved != null)
+                  DropdownButton<String>(
+                    value: saved['status'],
+                    items:
+                        const {
+                              'saved': '已收藏',
+                              'preparing': '準備中',
+                              'registered': '已報名',
+                              'done': '已完成',
+                            }.entries
+                            .map(
+                              (e) => DropdownMenuItem(
+                                value: e.key,
+                                child: Text(e.value),
+                              ),
+                            )
+                            .toList(),
+                    onChanged: (v) => run(() async {
+                      await api.call(
+                        'enrollments/${saved['id']}',
+                        method: 'PUT',
+                        body: {'opportunity_id': o['id'], 'status': v},
+                      );
+                      await reload();
+                    }),
+                  ),
+                if (o['deadline'] != null &&
+                    !list('calendar')
+                        .any((e) => e['opportunity_id'] == o['id']))
                   IconButton(
                     tooltip: '加入個人日曆',
                     icon: const Icon(Icons.event_available),
@@ -589,6 +616,7 @@ if (o['deadline'] != null && !list('calendar').any((e)=>e['opportunity_id']==o['
     }
     if (choice == 'attach') {
       await api.attach(id);
+      await reload();
       return;
     }
     final assets = (await api.call('records/$id/evidence') as List)
@@ -751,9 +779,22 @@ if (o['deadline'] != null && !list('calendar').any((e)=>e['opportunity_id']==o['
             entry('projects', x),
           section('最近紀錄'),
           for (final x in rec.take(3)) entry('records', x),
-          section('七天內截止的收藏'),
-for(final o in upcoming.where((o)=> list('enrollments').any((r)=>r['opportunity_id']==o['id'] && ['saved','preparing'].contains(r['status'])) && DateTime.parse(o['deadline']).difference(DateUtils.dateOnly(DateTime.now())).inDays<=7)) opportunity(o),
-section('近期截止'),
+          const _Split(),
+          if (list('enrollments').isNotEmpty) section('七天內截止的收藏'),
+          for (final o in upcoming.where(
+            (o) =>
+                list('enrollments').any(
+                  (r) =>
+                      r['opportunity_id'] == o['id'] &&
+                      ['saved', 'preparing'].contains(r['status']),
+                ) &&
+                DateTime.parse(o['deadline'])
+                        .difference(DateUtils.dateOnly(DateTime.now()))
+                        .inDays <=
+                    7,
+          ))
+            opportunity(o),
+          section('近期截止'),
           for (final o in upcoming.take(3)) opportunity(o),
         ];
       case 1:
@@ -773,6 +814,7 @@ section('近期截止'),
             (x) => local(x['occurred_at']) == date(day),
           ))
             entry('records', x),
+          const _Split(),
           section('所有日程'),
           for (final x in events) entry('calendar', x),
         ];
@@ -780,6 +822,7 @@ section('近期截止'),
         return [
           section('個人專案', add: () => edit('projects')),
           for (final x in projects) entry('projects', x),
+          const _Split(),
           section('學習時間軸', add: () => edit('records')),
           TextField(
             decoration: const InputDecoration(labelText: '標題、內容或能力標籤'),
@@ -797,22 +840,55 @@ section('近期截止'),
             ),
             onChanged: (v) => setState(() => query = v),
           ),
-          Wrap(spacing:8,children:[for(final term in {'camp':'營隊','workshop':'研習','contest':'競賽','':'近期'}.entries) ChoiceChip(label:Text(term.value),selected:activityKind==term.key,onSelected:(_)=>setState(()=>activityKind=term.key))]),
-if(query.isEmpty && (profile['interests']??[]).isNotEmpty)...[
-section('依興趣推薦'),
-for(final o in upcoming.where((o)=> (profile['interests'] as List).any((i)=>[o['title'],o['summary'],o['category']].join(' ').toLowerCase().contains(i.toString().toLowerCase()))).take(3)) opportunity(o)],
-section('我的收藏'),
+          Wrap(
+            spacing: 8,
+            children: [
+              for (final term in {
+                'camp': '營隊',
+                'workshop': '研習',
+                'contest': '競賽',
+                '': '近期',
+              }.entries)
+                ChoiceChip(
+                  label: Text(term.value),
+                  selected: activityKind == term.key,
+                  onSelected: (_) => setState(() => activityKind = term.key),
+                ),
+            ],
+          ),
+          if (query.isEmpty && (profile['interests'] ?? []).isNotEmpty) ...[
+            section('依興趣推薦'),
+            for (final o
+                in upcoming
+                    .where(
+                      (o) => (profile['interests'] as List).any(
+                        (i) => [o['title'], o['summary'], o['category']]
+                            .join(' ')
+                            .toLowerCase()
+                            .contains(i.toString().toLowerCase()),
+                      ),
+                    )
+                    .take(3))
+              opportunity(o),
+          ],
+          section('我的收藏'),
           for (final o in list('opportunities').where(
             (o) =>
                 list('enrollments').any((r) => r['opportunity_id'] == o['id']),
           ))
             opportunity(o),
+          const _Split(),
           section(query.isEmpty && activityKind.isEmpty ? '近期截止' : '搜尋結果'),
           for (final o
               in query.isEmpty && activityKind.isEmpty
                   ? upcoming
-                  : list('opportunities')
-                        .where((x) => (activityKind.isEmpty || x['kind']==activityKind) && x.toString().toLowerCase().contains(query.toLowerCase())))
+                  : list('opportunities').where(
+                      (x) =>
+                          (activityKind.isEmpty || x['kind'] == activityKind) &&
+                          x.toString().toLowerCase().contains(
+                            query.toLowerCase(),
+                          ),
+                    ))
             opportunity(o),
         ];
       default:
@@ -836,6 +912,44 @@ section('我的收藏'),
             title: const Text('備份個人資料'),
             onTap: () => run(() => api.download('backup', 'trace.zip')),
           ),
+          const _Split(),
+          section('專案與能力證據'),
+          const Text('依已整理紀錄統計。標籤次數代表紀錄頻率，不能推算錄取機率。'),
+          for (final project in [
+            ...projects,
+            <String, dynamic>{'title': '未指定專案', 'id': null},
+          ])
+            Builder(
+              builder: (context) {
+                final related = rec
+                    .where(
+                      (r) =>
+                          r['project_id'] == project['id'] &&
+                          r['draft'] == false,
+                    )
+                    .toList();
+                if (related.isEmpty) {
+                  return const SizedBox.shrink();
+                }
+                final tags = <String, int>{};
+                for (final r in related) {
+                  for (final tag in (r['tags'] as List).toSet()) {
+                    tags[tag] = (tags[tag] ?? 0) + 1;
+                  }
+                }
+                return ExpansionTile(
+                  title: Text("${project['title']} · ${related.length} 筆"),
+                  subtitle: Text(
+                    tags.isEmpty
+                        ? '尚無能力標籤'
+                        : tags.entries
+                              .map((e) => '${e.key} × ${e.value}')
+                              .join('、'),
+                  ),
+                  children: [for (final r in related) entry('records', r)],
+                );
+              },
+            ),
           section('升學目標', add: () => edit('goals')),
           for (final x in list('goals')) entry('goals', x),
           TextButton(
@@ -847,6 +961,34 @@ section('我的收藏'),
               }
             }),
             child: const Text('登出'),
+          ),
+          TextButton(
+            onPressed: () async {
+              final yes = await showDialog<bool>(
+                context: context,
+                builder: (c) => AlertDialog(
+                  title: const Text('永久刪除本機帳號？'),
+                  content: const Text('所有專案、紀錄與附件將一併刪除，無法復原。請先下載備份。'),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(c),
+                      child: const Text('取消'),
+                    ),
+                    TextButton(
+                      onPressed: () => Navigator.pop(c, true),
+                      child: const Text('確認永久刪除'),
+                    ),
+                  ],
+                ),
+              );
+              if (yes == true && mounted) {
+                await run(() async {
+                  await api.call('account?confirm=DELETE', method: 'DELETE');
+                  api.token = null;
+                });
+              }
+            },
+            child: const Text('刪除本機帳號與資料'),
           ),
         ];
     }
@@ -863,6 +1005,25 @@ section('我的收藏'),
       Icons.explore_outlined,
       Icons.person_outline,
     ];
+    final width = MediaQuery.sizeOf(context).width;
+    final rail = width >= 760;
+    final desktop = width >= 1080;
+    final items = content();
+    final cut = items.indexWhere((w) => w is _Split);
+    void navigate(int i) => setState(() {
+      tab = i;
+      filter = '';
+      query = '';
+      activityKind = '';
+    });
+    Widget pane(Iterable<Widget> children, String key) => Expanded(
+      child: ListView(
+        primary: false,
+        key: ValueKey('$tab-$key'),
+        padding: const EdgeInsets.fromLTRB(24, 12, 24, 96),
+        children: children.toList(),
+      ),
+    );
     return Scaffold(
       appBar: AppBar(
         title: Text(
@@ -880,15 +1041,46 @@ section('我的收藏'),
         children: [
           if (busy) const LinearProgressIndicator(),
           Expanded(
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 740),
-                child: ListView(
-                  key: ValueKey(tab),
-                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 90),
-                  children: content(),
+            child: Row(
+              children: [
+                if (rail) ...[
+                  NavigationRail(
+                    extended: width >= 1240,
+                    selectedIndex: tab,
+                    onDestinationSelected: navigate,
+                    labelType: width >= 1240
+                        ? NavigationRailLabelType.none
+                        : NavigationRailLabelType.all,
+                    destinations: [
+                      for (int i = 0; i < 5; i++)
+                        NavigationRailDestination(
+                          icon: Icon(icons[i]),
+                          label: Text(names[i]),
+                        ),
+                    ],
+                  ),
+                  const VerticalDivider(width: 1),
+                ],
+                Expanded(
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: desktop ? 1400 : 760,
+                      ),
+                      child: Row(
+                        children: [
+                          if (desktop && cut >= 0) ...[
+                            pane(items.take(cut), 'left'),
+                            const VerticalDivider(width: 1),
+                            pane(items.skip(cut + 1), 'right'),
+                          ] else
+                            pane(items, 'main'),
+                        ],
+                      ),
+                    ),
+                  ),
                 ),
-              ),
+              ],
             ),
           ),
         ],
@@ -897,18 +1089,22 @@ section('我的收藏'),
         onPressed: busy ? null : () => edit('records'),
         child: const Icon(Icons.add),
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: tab,
-        onDestinationSelected: (i) => setState(() {
-          tab = i;
-          filter = '';
-          query = ''; activityKind='';
-        }),
-        destinations: [
-          for (int i = 0; i < 5; i++)
-            NavigationDestination(icon: Icon(icons[i]), label: names[i]),
-        ],
-      ),
+      bottomNavigationBar: rail
+          ? null
+          : NavigationBar(
+              selectedIndex: tab,
+              onDestinationSelected: navigate,
+              destinations: [
+                for (int i = 0; i < 5; i++)
+                  NavigationDestination(icon: Icon(icons[i]), label: names[i]),
+              ],
+            ),
     );
   }
+}
+
+class _Split extends StatelessWidget {
+  const _Split();
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
 }
