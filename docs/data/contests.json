@@ -1,26 +1,7 @@
 {
   "version": 1,
-  "generated_at": "2026-12-08T11:46:50+08:00",
+  "generated_at": "2026-12-14T14:46:24+08:00",
   "items": [
-    {
-      "id": 1,
-      "title": "有關「115學年度全國學生音樂比賽」決賽上低音號指定曲【草案】預告，請惠予轉知所屬學校於115年8月17日前提供修正意...",
-      "organizer": "國立臺灣藝術教育館（全國學生音樂比賽）",
-      "url": "https://web.arte.gov.tw/music/News_M/disp.asp?id=1168",
-      "deadline": "2026-08-17",
-      "published_at": "2026-07-15",
-      "level": "高中高職皆可",
-      "level_reason": "命中共通關鍵字（全國學生音樂比賽）",
-      "category": "一般競賽",
-      "admission": "可作為學習歷程「多元表現」或相關藝文／語文／語言能力佐證（僅供參考，請以當年度簡章為準）",
-      "summary": "2026/07/15 有關「115學年度全國學生音樂比賽」決賽上低音號指定曲【草案】預告，請惠予轉知所屬學校於115年8月17日前提供修正意...",
-      "source": "全國學生音樂比賽－最新消息",
-      "deadline_source": "auto",
-      "electronics_related": "否",
-      "typical_month": "",
-      "eligibility": "",
-      "status": "已截止"
-    },
     {
       "id": 2,
       "title": "「2026年10月04日、11月01日檢測」即將開放報名",
@@ -29,15 +10,22 @@
       "deadline": "2026-08-21",
       "published_at": "2026-07-20",
       "level": "高中高職皆可",
+      "levels": [
+        "高中",
+        "高職"
+      ],
       "level_reason": "命中共通關鍵字（APCS）",
       "category": "程式/資訊",
       "admission": "高中／高職：可能作為大學「APCS 組」或資訊相關校系甄選參採，亦可列入學習歷程參考（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "「2026年10月04日、11月01日檢測」即將開放報名 2026.07.20",
       "source": "APCS 大學程式設計先修檢測－檢測公告",
       "deadline_source": "auto",
       "electronics_related": "是",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "已截止"
     },
     {
@@ -48,15 +36,21 @@
       "deadline": "2026-09-11",
       "published_at": "2026-08-10",
       "level": "高職",
+      "levels": [
+        "高職"
+      ],
       "level_reason": "命中高職關鍵字（技藝競賽、商業類）",
       "category": "技藝/技能",
       "admission": "高職：可能關聯四技二專「技優甄審／技優保送」，實際資格需符合得獎名次、職類與當年度簡章規定（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "2026/05/18 士林高商 大會公告 不分職種 115學年度全國高級中等學校學生商業類技藝競賽第一階段報名作業115/5/25-115/6/12 1477",
       "source": "全國高級中等學校技藝競賽－商業類",
       "deadline_source": "auto",
       "electronics_related": "否",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "已截止"
     },
     {
@@ -67,15 +61,22 @@
       "deadline": "2026-10-18",
       "published_at": "2026-06-11",
       "level": "高中高職皆可",
+      "levels": [
+        "高中",
+        "高職"
+      ],
       "level_reason": "命中共通關鍵字（全國學生美術比賽）",
       "category": "一般競賽",
       "admission": "可作為學習歷程「多元表現」或相關藝文／語文／語言能力佐證（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "2026/06/11 115學年度全國學生美術比賽實施要點",
       "source": "全國學生美術比賽－最新消息",
       "deadline_source": "auto",
       "electronics_related": "否",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "已截止"
     },
     {
@@ -86,15 +87,22 @@
       "deadline": "2026-10-23",
       "published_at": "2026-10-22",
       "level": "高中高職皆可",
+      "levels": [
+        "高中",
+        "高職"
+      ],
       "level_reason": "命中共通關鍵字（全國學生美術比賽）",
       "category": "一般競賽",
       "admission": "可作為學習歷程「多元表現」或相關藝文／語文／語言能力佐證（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "2026/10/22 因應颱風影響115學年度全國學生美術比賽收件事宜",
       "source": "全國學生美術比賽－最新消息",
       "deadline_source": "auto",
       "electronics_related": "否",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "已截止"
     },
     {
@@ -105,15 +113,22 @@
       "deadline": "2026-11-11",
       "published_at": "2026-10-03",
       "level": "高中高職皆可",
+      "levels": [
+        "高中",
+        "高職"
+      ],
       "level_reason": "命中共通關鍵字（智慧鐵人）",
       "category": "專題/創意",
       "admission": "可作為學習歷程「多元表現」或「專題實作」之競賽紀錄參考（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "2026-10-03 2027 第24屆智慧鐵人創意競賽 紀錄報導團隊小記者招募",
       "source": "智慧鐵人創意競賽－最新消息",
       "deadline_source": "auto",
       "electronics_related": "是",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "已截止"
     },
     {
@@ -124,16 +139,23 @@
       "deadline": "2026-12-11",
       "published_at": "2026-11-09",
       "level": "高中高職皆可",
+      "levels": [
+        "高中",
+        "高職"
+      ],
       "level_reason": "命中共通關鍵字（APCS）",
       "category": "程式/資訊",
       "admission": "高中／高職：可能作為大學「APCS 組」或資訊相關校系甄選參採，亦可列入學習歷程參考（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "「2027年01月10日、03月14日檢測」即將開放報名 2026.11.09",
       "source": "APCS 大學程式設計先修檢測－檢測公告",
       "deadline_source": "auto",
       "electronics_related": "是",
       "typical_month": "",
       "eligibility": "",
-      "status": "報名中"
+      "region_note": "",
+      "status": "已截止"
     },
     {
       "id": 8,
@@ -143,15 +165,22 @@
       "deadline": "2026-12-25",
       "published_at": "2026-11-20",
       "level": "高中高職皆可",
+      "levels": [
+        "高中",
+        "高職"
+      ],
       "level_reason": "命中共通關鍵字（全國學生音樂比賽）",
       "category": "一般競賽",
       "admission": "可作為學習歷程「多元表現」或相關藝文／語文／語言能力佐證（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "2026/11/20 決賽報名系統開放時間：【115 年11 月20 日 】9 時 至 【115年12 月25 日】17 時 ( 為給予各縣...",
       "source": "全國學生音樂比賽－最新消息",
       "deadline_source": "auto",
       "electronics_related": "否",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "報名中"
     },
     {
@@ -161,16 +190,48 @@
       "url": "https://cirn.k12ea.gov.tw/Web1240/index.aspx",
       "deadline": "2027-01-14",
       "published_at": null,
-      "level": "高中高職皆可",
-      "level_reason": "來自年度競賽目錄（catalog.csv）手動分類為「高中高職皆可」",
+      "level": "國中",
+      "levels": [
+        "國中"
+      ],
+      "level_reason": "由 manual.csv 手動指定為「國中」",
       "category": "專題/創意",
       "admission": "可作為學習歷程「多元表現」或「專題實作」之競賽紀錄參考（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "國中：可能關聯各區免試入學超額比序多元學習表現或特色招生等高中職入學管道，請查詢各區當年度簡章（僅供參考，請以當年度簡章為準）",
+      "admission_senior": "",
       "summary": "全國統一網路報名至116年1月14日下午5時止（以官網與當年度簡章為準）",
       "source": "manual.csv",
       "deadline_source": "manual",
       "electronics_related": "是",
       "typical_month": "12-1月報名",
       "eligibility": "依當年度簡章開放各組別報名（含運算思維與科技任務實作）",
+      "region_note": "",
+      "status": "報名中"
+    },
+    {
+      "id": 138,
+      "title": "2027全國高中職學校專題製作競賽",
+      "organizer": "正修科技大學",
+      "url": "https://academic.csu.edu.tw/p/406-1007-30503%2Cr556.php?Lang=zh-tw",
+      "deadline": "2027-02-19",
+      "published_at": null,
+      "level": "高中高職皆可",
+      "levels": [
+        "高中",
+        "高職"
+      ],
+      "level_reason": "由 manual.csv 手動指定為「高中高職皆可」",
+      "category": "專題/創意",
+      "admission": "可作為學習歷程「多元表現」或「專題實作」之競賽紀錄參考（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "可作為學習歷程「多元表現」或「專題實作」之競賽紀錄參考（僅供參考，請以當年度簡章為準）",
+      "summary": "依主辦校公告第六節，線上報名至 2027 年 2 月 19 日中午 12 時。每組至多 5 名學生，每人限報 1 組。",
+      "source": "manual.csv",
+      "deadline_source": "manual",
+      "electronics_related": "否",
+      "typical_month": "",
+      "eligibility": "",
+      "region_note": "",
       "status": "報名中"
     },
     {
@@ -181,15 +242,22 @@
       "deadline": "2027-03-10",
       "published_at": null,
       "level": "高中高職皆可",
-      "level_reason": "來自年度競賽目錄（catalog.csv）手動分類為「高中高職皆可」",
+      "levels": [
+        "高中",
+        "高職"
+      ],
+      "level_reason": "由 manual.csv 手動指定為「高中高職皆可」",
       "category": "一般競賽",
       "admission": "可作為學習歷程「多元表現」或相關藝文／語文／語言能力佐證（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "可作為學習歷程「多元表現」或相關藝文／語文／語言能力佐證（僅供參考，請以當年度簡章為準）",
       "summary": "第2學期投稿時間為116年2月1日至3月10日中午12時止（因中學生網站 robots.txt 禁止爬取，改由 manual.csv 手動維護）",
       "source": "manual.csv",
       "deadline_source": "manual",
       "electronics_related": "否",
       "typical_month": "10月、3月截稿",
       "eligibility": "全國高級中等學校在學學生",
+      "region_note": "",
       "status": "報名中"
     },
     {
@@ -200,15 +268,22 @@
       "deadline": "2027-03-15",
       "published_at": null,
       "level": "高中高職皆可",
-      "level_reason": "來自年度競賽目錄（catalog.csv）手動分類為「高中高職皆可」",
+      "levels": [
+        "高中",
+        "高職"
+      ],
+      "level_reason": "由 manual.csv 手動指定為「高中高職皆可」",
       "category": "一般競賽",
       "admission": "可作為學習歷程「多元表現」或相關藝文／語文／語言能力佐證（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "可作為學習歷程「多元表現」或相關藝文／語文／語言能力佐證（僅供參考，請以當年度簡章為準）",
       "summary": "第2學期投稿時間為116年2月1日至3月15日中午12時止（因中學生網站 robots.txt 禁止爬取，改由 manual.csv 手動維護）",
       "source": "manual.csv",
       "deadline_source": "manual",
       "electronics_related": "否",
       "typical_month": "10月、3月截稿",
       "eligibility": "全國高級中等學校在學學生（涵蓋工程技術、資訊等 21 類）",
+      "region_note": "",
       "status": "報名中"
     },
     {
@@ -219,15 +294,19 @@
       "deadline": null,
       "published_at": "2026-12-03",
       "level": "未分類",
+      "levels": [],
       "level_reason": "未命中任何高中／高職關鍵字，預設為未分類",
       "category": "一般競賽",
       "admission": "升學關聯性待確認，請依主辦單位與招生委員會公告為準（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "2026/12/03 北科附工 競賽事項 不分職種 HOT! 更新公告 置頂 115工科賽各職種_學術科試題 722",
       "source": "全國高級中等學校技藝競賽－工業類",
       "deadline_source": null,
       "electronics_related": "否",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -238,15 +317,21 @@
       "deadline": null,
       "published_at": "2026-12-03",
       "level": "高職",
+      "levels": [
+        "高職"
+      ],
       "level_reason": "命中高職關鍵字（技藝競賽、商業類）",
       "category": "技藝/技能",
       "admission": "高職：可能關聯四技二專「技優甄審／技優保送」，實際資格需符合得獎名次、職類與當年度簡章規定（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "2026/12/03 士林高商 大會公告 不分職種 HOT! 置頂 115學年度全國高級中等學校學生商業類技藝競賽頒獎典禮--線上直播連結 1873",
       "source": "全國高級中等學校技藝競賽－商業類",
       "deadline_source": null,
       "electronics_related": "否",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -257,15 +342,21 @@
       "deadline": null,
       "published_at": "2026-12-03",
       "level": "高職",
+      "levels": [
+        "高職"
+      ],
       "level_reason": "命中高職關鍵字（技藝競賽、商業類）",
       "category": "技藝/技能",
       "admission": "高職：可能關聯四技二專「技優甄審／技優保送」，實際資格需符合得獎名次、職類與當年度簡章規定；可作為學習歷程「多元表現」或「專題實作」之競賽紀錄參考（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "2026/12/03 士林高商 大會公告 不分職種 HOT! 置頂 115學年度商業類技藝競賽數位動畫、會計資訊及商業簡報職種學科試題疑義結果公告 921",
       "source": "全國高級中等學校技藝競賽－商業類",
       "deadline_source": null,
       "electronics_related": "是",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -276,15 +367,21 @@
       "deadline": null,
       "published_at": "2026-12-03",
       "level": "高職",
+      "levels": [
+        "高職"
+      ],
       "level_reason": "命中高職關鍵字（技藝競賽、商業類）",
       "category": "技藝/技能",
       "admission": "高職：可能關聯四技二專「技優甄審／技優保送」，實際資格需符合得獎名次、職類與當年度簡章規定；可作為學習歷程「多元表現」或「專題實作」之競賽紀錄參考（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "2026/12/03 士林高商 大會公告 不分職種 HOT! 置頂 115學年度商業類技藝競賽學科試題及答案公告（網頁設計、程式設計、文書處理、電腦繪圖、會計資訊、商業簡報、數位動畫） 1729",
       "source": "全國高級中等學校技藝競賽－商業類",
       "deadline_source": null,
       "electronics_related": "是",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -295,15 +392,21 @@
       "deadline": null,
       "published_at": "2026-12-02",
       "level": "高職",
+      "levels": [
+        "高職"
+      ],
       "level_reason": "命中高職關鍵字（技藝競賽）",
       "category": "技藝/技能",
       "admission": "高職：可能關聯四技二專「技優甄審／技優保送」，實際資格需符合得獎名次、職類與當年度簡章規定（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "2026/12/02 士林高商 大會公告 不分職種 HOT! 置頂 115全國商科技藝競賽職場英文及平面設計學科試題及答案 885",
       "source": "全國高級中等學校技藝競賽－商業類",
       "deadline_source": null,
       "electronics_related": "否",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -314,15 +417,19 @@
       "deadline": null,
       "published_at": "2026-12-02",
       "level": "未分類",
+      "levels": [],
       "level_reason": "未命中任何高中／高職關鍵字，預設為未分類",
       "category": "一般競賽",
       "admission": "升學關聯性待確認，請依主辦單位與招生委員會公告為準（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "2026/12/02 士林高商 大會公告 不分職種 職場英文進入第二階段競賽名單公告 864",
       "source": "全國高級中等學校技藝競賽－商業類",
       "deadline_source": null,
       "electronics_related": "否",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -333,15 +440,22 @@
       "deadline": null,
       "published_at": "2026-12-02",
       "level": "高中高職皆可",
+      "levels": [
+        "高中",
+        "高職"
+      ],
       "level_reason": "命中共通關鍵字（智慧鐵人）",
       "category": "專題/創意",
       "admission": "可作為學習歷程「多元表現」或「專題實作」之競賽紀錄參考（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "2026-12-02 24屆(2027)智慧鐵人創意競賽開始報名",
       "source": "智慧鐵人創意競賽－最新消息",
       "deadline_source": null,
       "electronics_related": "是",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -352,15 +466,21 @@
       "deadline": null,
       "published_at": "2026-11-29",
       "level": "高職",
+      "levels": [
+        "高職"
+      ],
       "level_reason": "命中高職關鍵字（技藝競賽）",
       "category": "技藝/技能",
       "admission": "高職：可能關聯四技二專「技優甄審／技優保送」，實際資格需符合得獎名次、職類與當年度簡章規定；可作為學習歷程「多元表現」或「專題實作」之競賽紀錄參考（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "2026/11/29 士林高商 大會公告 不分職種 115全國商科技藝競賽交通資訊再次提醒 386",
       "source": "全國高級中等學校技藝競賽－商業類",
       "deadline_source": null,
       "electronics_related": "是",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -371,15 +491,19 @@
       "deadline": null,
       "published_at": "2026-11-26",
       "level": "未分類",
+      "levels": [],
       "level_reason": "未命中任何高中／高職關鍵字，預設為未分類",
       "category": "一般競賽",
       "admission": "升學關聯性待確認，請依主辦單位與招生委員會公告為準（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "2026/11/26 北科附工 競賽事項 22 測量 更新公告 115工科賽_22測量職種賽後檢討會會議資料 116",
       "source": "全國高級中等學校技藝競賽－工業類",
       "deadline_source": null,
       "electronics_related": "否",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -390,15 +514,19 @@
       "deadline": null,
       "published_at": "2026-11-26",
       "level": "未分類",
+      "levels": [],
       "level_reason": "未命中任何高中／高職關鍵字，預設為未分類",
       "category": "一般競賽",
       "admission": "升學關聯性待確認，請依主辦單位與招生委員會公告為準（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "2026/11/26 北科附工 競賽事項 14 車床 更新公告 115工科賽_14車床職種_賽後檢討會議資料 60",
       "source": "全國高級中等學校技藝競賽－工業類",
       "deadline_source": null,
       "electronics_related": "否",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -409,15 +537,21 @@
       "deadline": null,
       "published_at": "2026-11-24",
       "level": "高職",
+      "levels": [
+        "高職"
+      ],
       "level_reason": "命中高職關鍵字（技能競賽、技能檢定、全國技能、分區技能競賽）",
       "category": "技藝/技能",
       "admission": "高職：可能關聯四技二專「技優甄審／技優保送」，實際資格需符合得獎名次、職類與當年度簡章規定（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "【報名訊息】第57屆全國技能競賽北中南區分區技能競賽11... 115-11-24 7911",
       "source": "勞動部技能檢定中心－競賽最新消息",
       "deadline_source": null,
       "electronics_related": "否",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -428,15 +562,19 @@
       "deadline": null,
       "published_at": "2026-11-23",
       "level": "未分類",
+      "levels": [],
       "level_reason": "未命中任何高中／高職關鍵字，預設為未分類",
       "category": "一般競賽",
       "admission": "升學關聯性待確認，請依主辦單位與招生委員會公告為準（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "2026/11/23 北科附工 競賽事項 14 車床 更新公告 置頂 115學年度車床工職類領隊會議簡報 423",
       "source": "全國高級中等學校技藝競賽－工業類",
       "deadline_source": null,
       "electronics_related": "否",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -447,15 +585,21 @@
       "deadline": null,
       "published_at": "2026-11-17",
       "level": "高職",
+      "levels": [
+        "高職"
+      ],
       "level_reason": "命中高職關鍵字（技能競賽）",
       "category": "技藝/技能",
       "admission": "高職：可能關聯四技二專「技優甄審／技優保送」，實際資格需符合得獎名次、職類與當年度簡章規定（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "2026/11/17 北科附工 競賽事項 14 車床 更新公告 115 學年度全國工科技能競賽—高速車床精度需求(上網公告周知) 519",
       "source": "全國高級中等學校技藝競賽－工業類",
       "deadline_source": null,
       "electronics_related": "否",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -466,15 +610,19 @@
       "deadline": null,
       "published_at": "2026-11-17",
       "level": "未分類",
+      "levels": [],
       "level_reason": "未命中任何高中／高職關鍵字，預設為未分類",
       "category": "一般競賽",
       "admission": "升學關聯性待確認，請依主辦單位與招生委員會公告為準（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "2026/11/17 北科附工 競賽事項 14 車床 更新公告 14車床職類選手試車之注意事項(115北科附工) 143",
       "source": "全國高級中等學校技藝競賽－工業類",
       "deadline_source": null,
       "electronics_related": "否",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -485,15 +633,21 @@
       "deadline": null,
       "published_at": "2026-11-16",
       "level": "高職",
+      "levels": [
+        "高職"
+      ],
       "level_reason": "命中高職關鍵字（技藝競賽、工業類）",
       "category": "技藝/技能",
       "admission": "高職：可能關聯四技二專「技優甄審／技優保送」，實際資格需符合得獎名次、職類與當年度簡章規定（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "2026/11/16 北科附工 競賽事項 14 車床 HOT! 置頂 115學年度工業類科技藝競賽-安全鞋廠商贊助「車床選手」、「鉗工選手」安全鞋一雙，請上網填具表單 140",
       "source": "全國高級中等學校技藝競賽－工業類",
       "deadline_source": null,
       "electronics_related": "是",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -504,15 +658,21 @@
       "deadline": null,
       "published_at": "2026-11-16",
       "level": "高職",
+      "levels": [
+        "高職"
+      ],
       "level_reason": "命中高職關鍵字（技藝競賽、商業類）",
       "category": "技藝/技能",
       "admission": "高職：可能關聯四技二專「技優甄審／技優保送」，實際資格需符合得獎名次、職類與當年度簡章規定（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "2026/11/16 士林高商 大會公告 不分職種 11 5 學年度全國高級中等學校學生商業類技藝競賽 各職種參賽人數及獲獎人數統計表 1275",
       "source": "全國高級中等學校技藝競賽－商業類",
       "deadline_source": null,
       "electronics_related": "否",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -523,15 +683,19 @@
       "deadline": null,
       "published_at": "2026-11-10",
       "level": "未分類",
+      "levels": [],
       "level_reason": "未命中任何高中／高職關鍵字，預設為未分類",
       "category": "一般競賽",
       "admission": "升學關聯性待確認，請依主辦單位與招生委員會公告為準（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "2026/11/10 北科附工 競賽事項 10 工業配線 更新公告 工業配線職種-電腦規格、電腦測試時間、編輯軟體版本公告 389",
       "source": "全國高級中等學校技藝競賽－工業類",
       "deadline_source": null,
       "electronics_related": "否",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -542,15 +706,19 @@
       "deadline": null,
       "published_at": "2026-11-04",
       "level": "未分類",
+      "levels": [],
       "level_reason": "未命中任何高中／高職關鍵字，預設為未分類",
       "category": "一般競賽",
       "admission": "升學關聯性待確認，請依主辦單位與招生委員會公告為準（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "2026/11/04 北科附工 競賽事項 29 機器手臂技術 更新公告 115學年度機器手臂技術職種－賽前競賽說明及相關資料公告 575",
       "source": "全國高級中等學校技藝競賽－工業類",
       "deadline_source": null,
       "electronics_related": "是",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -561,15 +729,21 @@
       "deadline": null,
       "published_at": "2026-10-30",
       "level": "高職",
+      "levels": [
+        "高職"
+      ],
       "level_reason": "命中高職關鍵字（技藝競賽、商業類）",
       "category": "技藝/技能",
       "admission": "高職：可能關聯四技二專「技優甄審／技優保送」，實際資格需符合得獎名次、職類與當年度簡章規定（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "2026/10/30 士林高商 大會公告 (D)文書處理 公告115商業類技藝競賽文書處理職種第六題模擬試題(巨集及資料前處理範例) 1006",
       "source": "全國高級中等學校技藝競賽－商業類",
       "deadline_source": null,
       "electronics_related": "否",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -580,15 +754,21 @@
       "deadline": null,
       "published_at": "2026-10-29",
       "level": "高職",
+      "levels": [
+        "高職"
+      ],
       "level_reason": "命中高職關鍵字（技能競賽、全國技能、分區技能競賽）",
       "category": "技藝/技能",
       "admission": "高職：可能關聯四技二專「技優甄審／技優保送」，實際資格需符合得獎名次、職類與當年度簡章規定（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "【簡章公告】116年第57屆全國技能競賽分區技能競賽簡章 115-10-29 4415",
       "source": "勞動部技能檢定中心－競賽最新消息",
       "deadline_source": null,
       "electronics_related": "否",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -599,15 +779,22 @@
       "deadline": null,
       "published_at": "2026-10-18",
       "level": "高中高職皆可",
+      "levels": [
+        "高中",
+        "高職"
+      ],
       "level_reason": "命中共通關鍵字（全國學生美術比賽）",
       "category": "一般競賽",
       "admission": "可作為學習歷程「多元表現」或相關藝文／語文／語言能力佐證（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "2026/10/18 115學年度全國學生美術比賽現場創作公告事宜",
       "source": "全國學生美術比賽－最新消息",
       "deadline_source": null,
       "electronics_related": "否",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -618,15 +805,19 @@
       "deadline": null,
       "published_at": "2026-10-13",
       "level": "未分類",
+      "levels": [],
       "level_reason": "未命中任何高中／高職關鍵字，預設為未分類",
       "category": "一般競賽",
       "admission": "升學關聯性待確認，請依主辦單位與招生委員會公告為準（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "2026/10/13 北科附工 競賽事項 29 機器手臂技術 更新公告 置頂 115工科賽_29機器手臂技術職種_工程筆記公版公告 917",
       "source": "全國高級中等學校技藝競賽－工業類",
       "deadline_source": null,
       "electronics_related": "是",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -637,15 +828,22 @@
       "deadline": null,
       "published_at": "2026-10-13",
       "level": "高中高職皆可",
+      "levels": [
+        "高中",
+        "高職"
+      ],
       "level_reason": "命中共通關鍵字（智慧鐵人）",
       "category": "專題/創意",
       "admission": "可作為學習歷程「多元表現」或「專題實作」之競賽紀錄參考（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "2026-10-13 【重要聲明】智慧鐵人競賽官方 Facebook 粉絲專頁遷移暨平台異動公告",
       "source": "智慧鐵人創意競賽－最新消息",
       "deadline_source": null,
       "electronics_related": "是",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -656,15 +854,19 @@
       "deadline": null,
       "published_at": "2026-10-08",
       "level": "未分類",
+      "levels": [],
       "level_reason": "未命中任何高中／高職關鍵字，預設為未分類",
       "category": "程式/資訊",
       "admission": "可作為學習歷程「多元表現」或「專題實作」之競賽紀錄參考（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "2026/10/08 北科附工 競賽事項 29 機器手臂技術 更新公告 115工科賽_29機器手臂技術最新教材與程式碼更新115.10.08 649",
       "source": "全國高級中等學校技藝競賽－工業類",
       "deadline_source": null,
       "electronics_related": "是",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -675,15 +877,22 @@
       "deadline": null,
       "published_at": "2026-10-01",
       "level": "高中高職皆可",
+      "levels": [
+        "高中",
+        "高職"
+      ],
       "level_reason": "命中共通關鍵字（全國學生音樂比賽）",
       "category": "一般競賽",
       "admission": "可作為學習歷程「多元表現」或相關藝文／語文／語言能力佐證（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "2026/10/01 115學年度全國學生音樂比賽指定曲【個人項目】相關內容修正及補充說明",
       "source": "全國學生音樂比賽－最新消息",
       "deadline_source": null,
       "electronics_related": "否",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -694,15 +903,19 @@
       "deadline": null,
       "published_at": "2026-09-24",
       "level": "未分類",
+      "levels": [],
       "level_reason": "未命中任何高中／高職關鍵字，預設為未分類",
       "category": "一般競賽",
       "admission": "升學關聯性待確認，請依主辦單位與招生委員會公告為準（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "2026/09/24 北科附工 競賽事項 29 機器手臂技術 更新公告 115工科賽_機械人手臂_物件檔和放置板與物件說明書 659",
       "source": "全國高級中等學校技藝競賽－工業類",
       "deadline_source": null,
       "electronics_related": "是",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -713,15 +926,21 @@
       "deadline": null,
       "published_at": "2026-09-24",
       "level": "高職",
+      "levels": [
+        "高職"
+      ],
       "level_reason": "命中高職關鍵字（技藝競賽）",
       "category": "技藝/技能",
       "admission": "高職：可能關聯四技二專「技優甄審／技優保送」，實際資格需符合得獎名次、職類與當年度簡章規定（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "2026/09/24 北科附工 競賽事項 14 車床 更新公告 115工科技藝競賽車床職種車床試題第一階段草圖公告 496",
       "source": "全國高級中等學校技藝競賽－工業類",
       "deadline_source": null,
       "electronics_related": "否",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -732,15 +951,21 @@
       "deadline": null,
       "published_at": "2026-09-22",
       "level": "高職",
+      "levels": [
+        "高職"
+      ],
       "level_reason": "命中高職關鍵字（技藝競賽、商業類）",
       "category": "技藝/技能",
       "admission": "高職：可能關聯四技二專「技優甄審／技優保送」，實際資格需符合得獎名次、職類與當年度簡章規定（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "2026/09/22 士林高商 大會公告 不分職種 HOT! 115商業類技藝競賽參賽學校校旗繳交及更換事宜，詳如說明。 358",
       "source": "全國高級中等學校技藝競賽－商業類",
       "deadline_source": null,
       "electronics_related": "否",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -751,15 +976,21 @@
       "deadline": null,
       "published_at": "2026-09-18",
       "level": "高職",
+      "levels": [
+        "高職"
+      ],
       "level_reason": "命中高職關鍵字（技能檢定）",
       "category": "檢測/證照",
       "admission": "升學關聯性待確認，請依主辦單位與招生委員會公告為準（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "【第19屆身障賽-選手專區】英雄榜、參賽證明、免術證明、... 115-09-18 5625",
       "source": "勞動部技能檢定中心－競賽最新消息",
       "deadline_source": null,
       "electronics_related": "否",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -770,15 +1001,19 @@
       "deadline": null,
       "published_at": "2026-09-11",
       "level": "未分類",
+      "levels": [],
       "level_reason": "未命中任何高中／高職關鍵字，預設為未分類",
       "category": "程式/資訊",
       "admission": "可作為學習歷程「多元表現」或「專題實作」之競賽紀錄參考（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "2026/09/11 士林高商 競賽事項 (C)程式設計 提供程式設計評測系統相關網址及表件 513",
       "source": "全國高級中等學校技藝競賽－商業類",
       "deadline_source": null,
       "electronics_related": "是",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -789,15 +1024,21 @@
       "deadline": null,
       "published_at": "2026-09-03",
       "level": "高職",
+      "levels": [
+        "高職"
+      ],
       "level_reason": "命中高職關鍵字（技藝競賽、商業類）",
       "category": "技藝/技能",
       "admission": "高職：可能關聯四技二專「技優甄審／技優保送」，實際資格需符合得獎名次、職類與當年度簡章規定（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "2026/09/03 士林高商 大會公告 不分職種 HOT! 更新公告 115商業類技藝競賽重要日程表及競賽活動日程表(更新職場英文賽後講評時間) 2800",
       "source": "全國高級中等學校技藝競賽－商業類",
       "deadline_source": null,
       "electronics_related": "否",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -808,15 +1049,22 @@
       "deadline": null,
       "published_at": "2026-09-02",
       "level": "高中高職皆可",
+      "levels": [
+        "高中",
+        "高職"
+      ],
       "level_reason": "來自年度競賽目錄（catalog.csv）手動分類為「高中高職皆可」",
       "category": "科學展覽",
       "admission": "獲獎可能關聯特殊選才、保送或國際科學代表權選拔，僅供參考，請以當年度簡章為準",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "臺灣國際科展訊息 2026-09-02 2027年臺灣國際科學展覽會國內學生報名作業注意事項請至文件...",
       "source": "國立臺灣科學教育館－科展資訊管理系統",
       "deadline_source": "catalog",
       "electronics_related": "是",
       "typical_month": "10-11月報名、1-2月決賽",
       "eligibility": "全國高中職學生（設工程學科B組鼓勵技高實務研究參與）",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -827,15 +1075,22 @@
       "deadline": null,
       "published_at": "2026-09-01",
       "level": "高中高職皆可",
+      "levels": [
+        "高中",
+        "高職"
+      ],
       "level_reason": "命中共通關鍵字（資安技能金盾獎）",
       "category": "程式/資訊",
       "admission": "可作為學習歷程「多元表現」或「專題實作」之競賽紀錄參考（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "2026.09.01 115年度資安技能金盾獎競賽「線上報名開跑」、「地點時程搶先看」！",
       "source": "資安技能金盾獎－最新消息",
       "deadline_source": null,
       "electronics_related": "是",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -846,15 +1101,19 @@
       "deadline": null,
       "published_at": "2026-08-26",
       "level": "未分類",
+      "levels": [],
       "level_reason": "未命中任何高中／高職關鍵字，預設為未分類",
       "category": "一般競賽",
       "admission": "升學關聯性待確認，請依主辦單位與招生委員會公告為準（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "2026/08/26 北科附工 競賽事項 29 機器手臂技術 更新公告 115工科賽_29_機械手臂技術_競賽相關資料 799",
       "source": "全國高級中等學校技藝競賽－工業類",
       "deadline_source": null,
       "electronics_related": "是",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -865,15 +1124,22 @@
       "deadline": null,
       "published_at": "2026-08-17",
       "level": "高中高職皆可",
+      "levels": [
+        "高中",
+        "高職"
+      ],
       "level_reason": "命中共通關鍵字（全國學生音樂比賽）",
       "category": "一般競賽",
       "admission": "可作為學習歷程「多元表現」或相關藝文／語文／語言能力佐證（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "2026/08/17 115學年度全國學生音樂比賽 【決賽】個人項目上低音號類組指定曲公告",
       "source": "全國學生音樂比賽－最新消息",
       "deadline_source": null,
       "electronics_related": "否",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -884,15 +1150,47 @@
       "deadline": null,
       "published_at": "2026-08-12",
       "level": "高職",
+      "levels": [
+        "高職"
+      ],
       "level_reason": "命中高職關鍵字（技藝競賽、商業類）",
       "category": "技藝/技能",
       "admission": "高職：可能關聯四技二專「技優甄審／技優保送」，實際資格需符合得獎名次、職類與當年度簡章規定（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "2026/08/12 士林高商 大會公告 不分職種 115學年度商業類學生技藝競賽「服務調查」相關事宜 607",
       "source": "全國高級中等學校技藝競賽－商業類",
       "deadline_source": null,
       "electronics_related": "否",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
+      "status": "待公告"
+    },
+    {
+      "id": 1,
+      "title": "有關「115學年度全國學生音樂比賽」決賽上低音號指定曲【草案】預告，請惠予轉知所屬學校於115年8月17日前提供修正意...",
+      "organizer": "國立臺灣藝術教育館（全國學生音樂比賽）",
+      "url": "https://web.arte.gov.tw/music/News_M/disp.asp?id=1168",
+      "deadline": null,
+      "published_at": "2026-07-15",
+      "level": "高中高職皆可",
+      "levels": [
+        "高中",
+        "高職"
+      ],
+      "level_reason": "由 manual.csv 手動指定為「高中高職皆可」",
+      "category": "一般競賽",
+      "admission": "可作為學習歷程「多元表現」或相關藝文／語文／語言能力佐證（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "可作為學習歷程「多元表現」或相關藝文／語文／語言能力佐證（僅供參考，請以當年度簡章為準）",
+      "summary": "原公告為指定曲草案徵詢意見，未提供報名截止日期。",
+      "source": "全國學生音樂比賽－最新消息",
+      "deadline_source": "manual",
+      "electronics_related": "否",
+      "typical_month": "",
+      "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -903,15 +1201,22 @@
       "deadline": null,
       "published_at": "2026-07-15",
       "level": "高中高職皆可",
+      "levels": [
+        "高中",
+        "高職"
+      ],
       "level_reason": "命中共通關鍵字（全國學生音樂比賽）",
       "category": "一般競賽",
       "admission": "可作為學習歷程「多元表現」或相關藝文／語文／語言能力佐證（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "2026/07/15 115學年度全國學生音樂比賽【決賽】指定曲公告",
       "source": "全國學生音樂比賽－最新消息",
       "deadline_source": null,
       "electronics_related": "否",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -922,15 +1227,22 @@
       "deadline": null,
       "published_at": "2026-07-15",
       "level": "高中高職皆可",
+      "levels": [
+        "高中",
+        "高職"
+      ],
       "level_reason": "命中共通關鍵字（全國學生音樂比賽）",
       "category": "一般競賽",
       "admission": "可作為學習歷程「多元表現」或相關藝文／語文／語言能力佐證（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "2026/07/15 檢送「115學年度全國學生音樂比賽【決賽】實施要點」1份，請查照轉知。",
       "source": "全國學生音樂比賽－最新消息",
       "deadline_source": null,
       "electronics_related": "否",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -941,15 +1253,21 @@
       "deadline": null,
       "published_at": "2026-07-01",
       "level": "高職",
+      "levels": [
+        "高職"
+      ],
       "level_reason": "命中高職關鍵字（技藝競賽、工業類）",
       "category": "技藝/技能",
       "admission": "高職：可能關聯四技二專「技優甄審／技優保送」，實際資格需符合得獎名次、職類與當年度簡章規定（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "2026/07/01 北科附工 競賽事項 不分職種 HOT! 更新公告 置頂 115學年全國高級中等學校學生工業類技藝競賽 【各職種競賽公告115.11.23更新】 13517",
       "source": "全國高級中等學校技藝競賽－工業類",
       "deadline_source": null,
       "electronics_related": "是",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -960,15 +1278,22 @@
       "deadline": null,
       "published_at": "2026-06-26",
       "level": "高中高職皆可",
+      "levels": [
+        "高中",
+        "高職"
+      ],
       "level_reason": "命中共通關鍵字（全國學生美術比賽）",
       "category": "一般競賽",
       "admission": "可作為學習歷程「多元表現」或相關藝文／語文／語言能力佐證（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "2026/06/26 114學年度全國學生美術比賽巡迴展「特優作品」退件",
       "source": "全國學生美術比賽－最新消息",
       "deadline_source": null,
       "electronics_related": "否",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -979,15 +1304,21 @@
       "deadline": null,
       "published_at": "2026-06-22",
       "level": "高職",
+      "levels": [
+        "高職"
+      ],
       "level_reason": "命中高職關鍵字（技能檢定）",
       "category": "檢測/證照",
       "admission": "升學關聯性待確認，請依主辦單位與招生委員會公告為準（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "【第56屆全國賽-選手專區】計畫、簡章、競賽規則、選手須... 115-06-22 8019",
       "source": "勞動部技能檢定中心－競賽最新消息",
       "deadline_source": null,
       "electronics_related": "否",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -998,15 +1329,22 @@
       "deadline": null,
       "published_at": "2026-05-18",
       "level": "高中高職皆可",
+      "levels": [
+        "高中",
+        "高職"
+      ],
       "level_reason": "命中共通關鍵字（全國學生音樂比賽）",
       "category": "一般競賽",
       "admission": "可作為學習歷程「多元表現」或相關藝文／語文／語言能力佐證（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "2026/05/18 有關「114學年度全國學生音樂比賽」特優獎盃寄送說明",
       "source": "全國學生音樂比賽－最新消息",
       "deadline_source": null,
       "electronics_related": "否",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -1017,15 +1355,22 @@
       "deadline": null,
       "published_at": "2026-05-14",
       "level": "高中高職皆可",
+      "levels": [
+        "高中",
+        "高職"
+      ],
       "level_reason": "命中共通關鍵字（全國學生美術比賽）",
       "category": "一般競賽",
       "admission": "可作為學習歷程「多元表現」或相關藝文／語文／語言能力佐證（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "2026/05/14 114學年度全國學生美術比賽優勝作品專輯電子書",
       "source": "全國學生美術比賽－最新消息",
       "deadline_source": null,
       "electronics_related": "是",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -1036,15 +1381,21 @@
       "deadline": null,
       "published_at": "2026-05-13",
       "level": "高職",
+      "levels": [
+        "高職"
+      ],
       "level_reason": "命中高職關鍵字（技藝競賽、商業類）",
       "category": "技藝/技能",
       "admission": "高職：可能關聯四技二專「技優甄審／技優保送」，實際資格需符合得獎名次、職類與當年度簡章規定（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "2026/05/13 士林高商 一般事務 不分職種 115學年度全國高級中等學校商業類技藝競賽住宿參考資料 612",
       "source": "全國高級中等學校技藝競賽－商業類",
       "deadline_source": null,
       "electronics_related": "否",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -1055,15 +1406,19 @@
       "deadline": null,
       "published_at": "2026-04-24",
       "level": "未分類",
+      "levels": [],
       "level_reason": "未命中任何高中／高職關鍵字，預設為未分類",
       "category": "一般競賽",
       "admission": "升學關聯性待確認，請依主辦單位與招生委員會公告為準（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "2026/04/24 北科附工 大會公告 不分職種 HOT! 競賽地點附近飯店及交通路線規劃 1180",
       "source": "全國高級中等學校技藝競賽－工業類",
       "deadline_source": null,
       "electronics_related": "否",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -1074,15 +1429,19 @@
       "deadline": null,
       "published_at": "2026-04-24",
       "level": "未分類",
+      "levels": [],
       "level_reason": "未命中任何高中／高職關鍵字，預設為未分類",
       "category": "程式/資訊",
       "admission": "可作為學習歷程「多元表現」或「專題實作」之競賽紀錄參考（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "2026/04/24 北科附工 大會公告 不分職種 HOT! 競賽地點附近餐廳及便當店資訊 491",
       "source": "全國高級中等學校技藝競賽－工業類",
       "deadline_source": null,
       "electronics_related": "是",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -1093,15 +1452,19 @@
       "deadline": null,
       "published_at": "2026-04-24",
       "level": "未分類",
+      "levels": [],
       "level_reason": "未命中任何高中／高職關鍵字，預設為未分類",
       "category": "程式/資訊",
       "admission": "可作為學習歷程「多元表現」或「專題實作」之競賽紀錄參考（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "2026/04/24 北科附工 大會公告 不分職種 HOT! 競賽地點附近飯店資訊 594",
       "source": "全國高級中等學校技藝競賽－工業類",
       "deadline_source": null,
       "electronics_related": "是",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -1112,15 +1475,21 @@
       "deadline": null,
       "published_at": "2026-04-23",
       "level": "高中",
+      "levels": [
+        "高中"
+      ],
       "level_reason": "命中高中關鍵字（科展）",
       "category": "科學展覽",
       "admission": "可能用於個人申請、四技二專甄選備審或特殊選才之研究成果佐證（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "全國中小學科展訊息 2026-04-23 第66屆全國科展補充規定事項公告，請本(66)屆參展師生詳閱...",
       "source": "國立臺灣科學教育館－科展資訊管理系統",
       "deadline_source": null,
       "electronics_related": "否",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -1131,15 +1500,21 @@
       "deadline": null,
       "published_at": "2026-04-16",
       "level": "高職",
+      "levels": [
+        "高職"
+      ],
       "level_reason": "命中高職關鍵字（技藝競賽、技能檢定）",
       "category": "技藝/技能",
       "admission": "高職：可能關聯四技二專「技優甄審／技優保送」，實際資格需符合得獎名次、職類與當年度簡章規定（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "【競賽報名】4/20~4/27受理114學年度直轄市、縣... 115-04-16 2476",
       "source": "勞動部技能檢定中心－競賽最新消息",
       "deadline_source": null,
       "electronics_related": "否",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -1150,15 +1525,22 @@
       "deadline": null,
       "published_at": "2026-03-16",
       "level": "高中高職皆可",
+      "levels": [
+        "高中",
+        "高職"
+      ],
       "level_reason": "命中共通關鍵字（APCS）",
       "category": "程式/資訊",
       "admission": "高中／高職：可能作為大學「APCS 組」或資訊相關校系甄選參採，亦可列入學習歷程參考（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "「2026年06月07日、07月05日檢測」即將開放報名 2026.03.16",
       "source": "APCS 大學程式設計先修檢測－檢測公告",
       "deadline_source": null,
       "electronics_related": "是",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -1169,15 +1551,22 @@
       "deadline": null,
       "published_at": "2026-02-26",
       "level": "高中高職皆可",
+      "levels": [
+        "高中",
+        "高職"
+      ],
       "level_reason": "命中共通關鍵字（全國學生美術比賽）",
       "category": "一般競賽",
       "admission": "可作為學習歷程「多元表現」或相關藝文／語文／語言能力佐證（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "2026/02/26 114學年度全國學生美術比賽獎狀簽收",
       "source": "全國學生美術比賽－最新消息",
       "deadline_source": null,
       "electronics_related": "否",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -1188,15 +1577,21 @@
       "deadline": null,
       "published_at": "2026-02-11",
       "level": "高職",
+      "levels": [
+        "高職"
+      ],
       "level_reason": "命中高職關鍵字（技能競賽、技能檢定、身心障礙者技能競賽）",
       "category": "技藝/技能",
       "admission": "高職：可能關聯四技二專「技優甄審／技優保送」，實際資格需符合得獎名次、職類與當年度簡章規定；具指標性之競賽經歷，部分校系於特殊選才或書面審查時可能會納入參考（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "公告「第19屆全國身心障礙者技能競賽暨第11屆國際展能節... 115-02-11 3792",
       "source": "勞動部技能檢定中心－競賽最新消息",
       "deadline_source": null,
       "electronics_related": "否",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -1207,15 +1602,22 @@
       "deadline": null,
       "published_at": "2026-02-07",
       "level": "高中高職皆可",
+      "levels": [
+        "高中",
+        "高職"
+      ],
       "level_reason": "命中共通關鍵字（臺灣國際科學展覽、臺灣國際科展）；命中高中關鍵字（科展、科學展覽）",
       "category": "科學展覽",
       "admission": "可能用於個人申請、四技二專甄選備審或特殊選才之研究成果佐證；具指標性之競賽經歷，部分校系於特殊選才或書面審查時可能會納入參考（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "臺灣國際科展訊息 2026-02-07 英雄出少年 2026臺灣國際科學展覽會菁英輩出",
       "source": "國立臺灣科學教育館－科展資訊管理系統",
       "deadline_source": null,
       "electronics_related": "否",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -1226,15 +1628,22 @@
       "deadline": null,
       "published_at": "2026-02-03",
       "level": "高中高職皆可",
+      "levels": [
+        "高中",
+        "高職"
+      ],
       "level_reason": "命中共通關鍵字（臺灣國際科學展覽、臺灣國際科展）；命中高中關鍵字（科展、科學展覽）",
       "category": "科學展覽",
       "admission": "可能用於個人申請、四技二專甄選備審或特殊選才之研究成果佐證；具指標性之競賽經歷，部分校系於特殊選才或書面審查時可能會納入參考（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "臺灣國際科展訊息 2026-02-03 歷屆最多超過30國青少年科學家聚首「2026年臺灣國際科學展...",
       "source": "國立臺灣科學教育館－科展資訊管理系統",
       "deadline_source": null,
       "electronics_related": "否",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -1245,15 +1654,22 @@
       "deadline": null,
       "published_at": "2026-02-02",
       "level": "高中高職皆可",
+      "levels": [
+        "高中",
+        "高職"
+      ],
       "level_reason": "命中共通關鍵字（臺灣國際科學展覽、臺灣國際科展）；命中高中關鍵字（科展、科學展覽）",
       "category": "科學展覽",
       "admission": "可能用於個人申請、四技二專甄選備審或特殊選才之研究成果佐證；具指標性之競賽經歷，部分校系於特殊選才或書面審查時可能會納入參考（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "臺灣國際科展訊息 2026-02-02 國內外參賽團隊創新高-「2026臺灣國際科學展覽會」盛大展開",
       "source": "國立臺灣科學教育館－科展資訊管理系統",
       "deadline_source": null,
       "electronics_related": "否",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -1264,15 +1680,22 @@
       "deadline": null,
       "published_at": "2026-01-30",
       "level": "高中高職皆可",
+      "levels": [
+        "高中",
+        "高職"
+      ],
       "level_reason": "命中共通關鍵字（臺灣國際科學展覽、臺灣國際科展）；命中高中關鍵字（科展、科學展覽）",
       "category": "科學展覽",
       "admission": "可能用於個人申請、四技二專甄選備審或特殊選才之研究成果佐證；具指標性之競賽經歷，部分校系於特殊選才或書面審查時可能會納入參考（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "臺灣國際科展訊息 2026-01-30 2026年臺灣國際科學展覽會專屬網頁上線囉!!",
       "source": "國立臺灣科學教育館－科展資訊管理系統",
       "deadline_source": null,
       "electronics_related": "否",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -1283,15 +1706,22 @@
       "deadline": null,
       "published_at": "2026-01-14",
       "level": "高中高職皆可",
+      "levels": [
+        "高中",
+        "高職"
+      ],
       "level_reason": "命中高職關鍵字（技藝競賽、技能競賽、技能檢定、全國技能）；命中高中關鍵字（高中）",
       "category": "技藝/技能",
       "admission": "高職：可能關聯四技二專「技優甄審／技優保送」，實際資格需符合得獎名次、職類與當年度簡章規定（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "【競賽報名】教育部推薦114學年度高中技藝競賽前3名參加... 115-01-14 2985",
       "source": "勞動部技能檢定中心－競賽最新消息",
       "deadline_source": null,
       "electronics_related": "否",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -1302,15 +1732,21 @@
       "deadline": null,
       "published_at": "2025-12-22",
       "level": "高職",
+      "levels": [
+        "高職"
+      ],
       "level_reason": "命中高職關鍵字（技藝競賽、技能競賽、技能檢定、全國技能）",
       "category": "技藝/技能",
       "admission": "高職：可能關聯四技二專「技優甄審／技優保送」，實際資格需符合得獎名次、職類與當年度簡章規定（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "【公告】114學年度國民中學學生技藝競賽得參加全國技能競... 114-12-22 2302",
       "source": "勞動部技能檢定中心－競賽最新消息",
       "deadline_source": null,
       "electronics_related": "否",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -1321,15 +1757,22 @@
       "deadline": null,
       "published_at": "2025-12-16",
       "level": "高中高職皆可",
+      "levels": [
+        "高中",
+        "高職"
+      ],
       "level_reason": "命中共通關鍵字（全國學生美術比賽）",
       "category": "一般競賽",
       "admission": "可作為學習歷程「多元表現」或相關藝文／語文／語言能力佐證（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "2025/12/16 114學年度全國學生美術比賽頒獎典禮(特優得獎者)出席意願調查暨作品介紹語音事宜",
       "source": "全國學生美術比賽－最新消息",
       "deadline_source": null,
       "electronics_related": "否",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -1340,15 +1783,21 @@
       "deadline": null,
       "published_at": "2025-12-09",
       "level": "高職",
+      "levels": [
+        "高職"
+      ],
       "level_reason": "命中高職關鍵字（技藝競賽、商業類）",
       "category": "技藝/技能",
       "admission": "高職：可能關聯四技二專「技優甄審／技優保送」，實際資格需符合得獎名次、職類與當年度簡章規定；可作為學習歷程「多元表現」或「專題實作」之競賽紀錄參考（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "2025/12/09 臺南高商 大會公告 不分職種 114學年度全國高級中等學校學生商業類技藝競賽檢討會議資訊公告 1230",
       "source": "全國高級中等學校技藝競賽－商業類",
       "deadline_source": null,
       "electronics_related": "是",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -1359,15 +1808,21 @@
       "deadline": null,
       "published_at": "2025-12-09",
       "level": "高職",
+      "levels": [
+        "高職"
+      ],
       "level_reason": "命中高職關鍵字（技藝競賽、商業類）",
       "category": "技藝/技能",
       "admission": "高職：可能關聯四技二專「技優甄審／技優保送」，實際資格需符合得獎名次、職類與當年度簡章規定（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "2025/12/09 臺南高商 競賽事項 (B)網頁設計 114學年度商業類技藝競賽網頁設計術科試題 450",
       "source": "全國高級中等學校技藝競賽－商業類",
       "deadline_source": null,
       "electronics_related": "否",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -1378,15 +1833,21 @@
       "deadline": null,
       "published_at": "2025-11-11",
       "level": "高職",
+      "levels": [
+        "高職"
+      ],
       "level_reason": "命中高職關鍵字（技能競賽、技能檢定、全國技能、分區技能競賽）",
       "category": "技藝/技能",
       "admission": "高職：可能關聯四技二專「技優甄審／技優保送」，實際資格需符合得獎名次、職類與當年度簡章規定（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "【簡章公告】115年第56屆全國技能競賽分區技能競賽簡章 114-11-11 14388",
       "source": "勞動部技能檢定中心－競賽最新消息",
       "deadline_source": null,
       "electronics_related": "否",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -1397,15 +1858,21 @@
       "deadline": null,
       "published_at": "2025-11-05",
       "level": "高職",
+      "levels": [
+        "高職"
+      ],
       "level_reason": "命中高職關鍵字（技能競賽、技能檢定、全國技能）",
       "category": "技藝/技能",
       "admission": "高職：可能關聯四技二專「技優甄審／技優保送」，實際資格需符合得獎名次、職類與當年度簡章規定（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "【計畫公告】「115年度全國技能競賽計畫」 114-11-05 3830",
       "source": "勞動部技能檢定中心－競賽最新消息",
       "deadline_source": null,
       "electronics_related": "否",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -1416,15 +1883,22 @@
       "deadline": null,
       "published_at": "2025-10-28",
       "level": "高中高職皆可",
+      "levels": [
+        "高中",
+        "高職"
+      ],
       "level_reason": "命中共通關鍵字（APCS）",
       "category": "程式/資訊",
       "admission": "高中／高職：可能作為大學「APCS 組」或資訊相關校系甄選參採，亦可列入學習歷程參考（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "「2026年01月04日、03月08日檢測」即將開放報名 2025.10.28",
       "source": "APCS 大學程式設計先修檢測－檢測公告",
       "deadline_source": null,
       "electronics_related": "是",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -1435,15 +1909,22 @@
       "deadline": null,
       "published_at": "2025-10-21",
       "level": "高中高職皆可",
+      "levels": [
+        "高中",
+        "高職"
+      ],
       "level_reason": "命中共通關鍵字（APCS）",
       "category": "程式/資訊",
       "admission": "高中／高職：可能作為大學「APCS 組」或資訊相關校系甄選參採，亦可列入學習歷程參考；可作為學習歷程「多元表現」或「專題實作」之競賽紀錄參考（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "2026年1月至7月各場次檢測資訊 2025.10.21",
       "source": "APCS 大學程式設計先修檢測－檢測公告",
       "deadline_source": null,
       "electronics_related": "是",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -1454,15 +1935,21 @@
       "deadline": null,
       "published_at": "2025-08-19",
       "level": "高中",
+      "levels": [
+        "高中"
+      ],
       "level_reason": "命中高中關鍵字（科展）",
       "category": "科學展覽",
       "admission": "可能用於個人申請、四技二專甄選備審或特殊選才之研究成果佐證（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "全國中小學科展訊息 2025-08-19 【捍衛師生努力與研究誠信，本館鼓勵科展師生持續保持研究熱忱...",
       "source": "國立臺灣科學教育館－科展資訊管理系統",
       "deadline_source": null,
       "electronics_related": "否",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -1473,15 +1960,22 @@
       "deadline": null,
       "published_at": "2025-08-04",
       "level": "高中高職皆可",
+      "levels": [
+        "高中",
+        "高職"
+      ],
       "level_reason": "命中共通關鍵字（APCS）",
       "category": "程式/資訊",
       "admission": "高中／高職：可能作為大學「APCS 組」或資訊相關校系甄選參採，亦可列入學習歷程參考（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "「2025年10月19日、11月16日檢測」開放報名 2025.08.04",
       "source": "APCS 大學程式設計先修檢測－檢測公告",
       "deadline_source": null,
       "electronics_related": "是",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -1492,15 +1986,22 @@
       "deadline": null,
       "published_at": "2025-06-30",
       "level": "高中高職皆可",
+      "levels": [
+        "高中",
+        "高職"
+      ],
       "level_reason": "命中共通關鍵字（APCS）",
       "category": "程式/資訊",
       "admission": "高中／高職：可能作為大學「APCS 組」或資訊相關校系甄選參採，亦可列入學習歷程參考（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "「2025年06月15日檢測」成績提前於06月30日12:00開放查詢 2025.06.30",
       "source": "APCS 大學程式設計先修檢測－檢測公告",
       "deadline_source": null,
       "electronics_related": "是",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -1511,15 +2012,22 @@
       "deadline": null,
       "published_at": "2025-02-06",
       "level": "高中高職皆可",
+      "levels": [
+        "高中",
+        "高職"
+      ],
       "level_reason": "命中共通關鍵字（APCS）",
       "category": "程式/資訊",
       "admission": "高中／高職：可能作為大學「APCS 組」或資訊相關校系甄選參採，亦可列入學習歷程參考（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "「2025年06月15日檢測」報名措施 2025.02.06",
       "source": "APCS 大學程式設計先修檢測－檢測公告",
       "deadline_source": null,
       "electronics_related": "是",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -1530,15 +2038,21 @@
       "deadline": null,
       "published_at": "2024-11-05",
       "level": "高職",
+      "levels": [
+        "高職"
+      ],
       "level_reason": "命中高職關鍵字（技能競賽、技能檢定、全國技能、分區技能競賽）",
       "category": "技藝/技能",
       "admission": "高職：可能關聯四技二專「技優甄審／技優保送」，實際資格需符合得獎名次、職類與當年度簡章規定（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "【簡章公告】第55屆全國技能競賽分區技能競賽簡章 113-11-05 29690",
       "source": "勞動部技能檢定中心－競賽最新消息",
       "deadline_source": null,
       "electronics_related": "否",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -1549,15 +2063,22 @@
       "deadline": null,
       "published_at": "2024-11-04",
       "level": "高中高職皆可",
+      "levels": [
+        "高中",
+        "高職"
+      ],
       "level_reason": "命中共通關鍵字（APCS）",
       "category": "程式/資訊",
       "admission": "高中／高職：可能作為大學「APCS 組」或資訊相關校系甄選參採，亦可列入學習歷程參考（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "「2025年01月05日檢測」報名措施 2024.11.04",
       "source": "APCS 大學程式設計先修檢測－檢測公告",
       "deadline_source": null,
       "electronics_related": "是",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -1568,15 +2089,21 @@
       "deadline": null,
       "published_at": "2024-10-28",
       "level": "高職",
+      "levels": [
+        "高職"
+      ],
       "level_reason": "命中高職關鍵字（技能競賽、全國技能）",
       "category": "技藝/技能",
       "admission": "高職：可能關聯四技二專「技優甄審／技優保送」，實際資格需符合得獎名次、職類與當年度簡章規定（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "【公告計畫】「114年度全國技能競賽計畫」 113-10-28 6203",
       "source": "勞動部技能檢定中心－競賽最新消息",
       "deadline_source": null,
       "electronics_related": "否",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -1587,15 +2114,21 @@
       "deadline": null,
       "published_at": "2024-08-01",
       "level": "高職",
+      "levels": [
+        "高職"
+      ],
       "level_reason": "命中高職關鍵字（技能競賽、技能檢定）",
       "category": "技藝/技能",
       "admission": "高職：可能關聯四技二專「技優甄審／技優保送」，實際資格需符合得獎名次、職類與當年度簡章規定（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "【公告】「2025亞洲技能競賽有關工作」案委託甄選委員會... 113-08-01 862",
       "source": "勞動部技能檢定中心－競賽最新消息",
       "deadline_source": null,
       "electronics_related": "否",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -1606,15 +2139,21 @@
       "deadline": null,
       "published_at": "2023-10-20",
       "level": "高職",
+      "levels": [
+        "高職"
+      ],
       "level_reason": "命中高職關鍵字（技能競賽、技能檢定、全國技能）",
       "category": "技藝/技能",
       "admission": "高職：可能關聯四技二專「技優甄審／技優保送」，實際資格需符合得獎名次、職類與當年度簡章規定（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "【公告】113年第54屆全國技能競賽有關工作案委託甄選委... 112-10-20 1089",
       "source": "勞動部技能檢定中心－競賽最新消息",
       "deadline_source": null,
       "electronics_related": "否",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -1625,15 +2164,21 @@
       "deadline": null,
       "published_at": "2023-10-13",
       "level": "高職",
+      "levels": [
+        "高職"
+      ],
       "level_reason": "命中高職關鍵字（技能競賽、技能檢定、全國技能）",
       "category": "技藝/技能",
       "admission": "高職：可能關聯四技二專「技優甄審／技優保送」，實際資格需符合得獎名次、職類與當年度簡章規定（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "【甄選公告】113年第54屆全國技能競賽有關工作案(案號... 112-10-13 1689",
       "source": "勞動部技能檢定中心－競賽最新消息",
       "deadline_source": null,
       "electronics_related": "否",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -1644,15 +2189,22 @@
       "deadline": null,
       "published_at": "2023-07-11",
       "level": "高中高職皆可",
+      "levels": [
+        "高中",
+        "高職"
+      ],
       "level_reason": "命中共通關鍵字（全國學生音樂比賽）",
       "category": "一般競賽",
       "admission": "可作為學習歷程「多元表現」或相關藝文／語文／語言能力佐證（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "置頂 2023/07/11 檢送「全國學生音樂比賽決賽新增類組評估原則及行政程序」1份，請查照。",
       "source": "全國學生音樂比賽－最新消息",
       "deadline_source": null,
       "electronics_related": "否",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -1663,15 +2215,21 @@
       "deadline": null,
       "published_at": "2023-03-31",
       "level": "高職",
+      "levels": [
+        "高職"
+      ],
       "level_reason": "命中高職關鍵字（技能競賽、技能檢定、全國技能）",
       "category": "技藝/技能",
       "admission": "高職：可能關聯四技二專「技優甄審／技優保送」，實際資格需符合得獎名次、職類與當年度簡章規定；具指標性之競賽經歷，部分校系於特殊選才或書面審查時可能會納入參考（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "【簡章公告】第53屆全國技能競賽暨第2屆亞洲技能競賽及第... 112-03-31 3829",
       "source": "勞動部技能檢定中心－競賽最新消息",
       "deadline_source": null,
       "electronics_related": "否",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -1682,15 +2240,21 @@
       "deadline": null,
       "published_at": "2023-02-16",
       "level": "高職",
+      "levels": [
+        "高職"
+      ],
       "level_reason": "命中高職關鍵字（技能競賽、技能檢定）",
       "category": "技藝/技能",
       "admission": "高職：可能關聯四技二專「技優甄審／技優保送」，實際資格需符合得獎名次、職類與當年度簡章規定（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "技能競賽影音圖像授權使用原則 112-02-16 1130",
       "source": "勞動部技能檢定中心－競賽最新消息",
       "deadline_source": null,
       "electronics_related": "否",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -1701,15 +2265,21 @@
       "deadline": null,
       "published_at": "2022-04-20",
       "level": "高職",
+      "levels": [
+        "高職"
+      ],
       "level_reason": "命中高職關鍵字（技能競賽、技能檢定）",
       "category": "技藝/技能",
       "admission": "高職：可能關聯四技二專「技優甄審／技優保送」，實際資格需符合得獎名次、職類與當年度簡章規定（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "【參賽證明】技能競賽參賽證明書，開放網路下載囉！(111... 111-04-20 9889",
       "source": "勞動部技能檢定中心－競賽最新消息",
       "deadline_source": null,
       "electronics_related": "否",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -1720,15 +2290,21 @@
       "deadline": null,
       "published_at": "2022-01-05",
       "level": "高職",
+      "levels": [
+        "高職"
+      ],
       "level_reason": "命中高職關鍵字（技能競賽、技能檢定）",
       "category": "技藝/技能",
       "admission": "高職：可能關聯四技二專「技優甄審／技優保送」，實際資格需符合得獎名次、職類與當年度簡章規定；具指標性之競賽經歷，部分校系於特殊選才或書面審查時可能會納入參考（僅供參考，請以當年度簡章為準）",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "國際組織技能競賽國家代表隊服補充兵役申請書格式 111-01-05 2981",
       "source": "勞動部技能檢定中心－競賽最新消息",
       "deadline_source": null,
       "electronics_related": "否",
       "typical_month": "",
       "eligibility": "",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -1739,15 +2315,21 @@
       "deadline": null,
       "published_at": null,
       "level": "高職",
+      "levels": [
+        "高職"
+      ],
       "level_reason": "來自年度競賽目錄（catalog.csv）手動分類為「高職」",
       "category": "技藝/技能",
       "admission": "高職：可能關聯四技二專「技優甄審／技優保送」，實際名次與職類採計僅供參考，請以當年度簡章為準",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "全國高中職學生（青少年組／青年組，含工業電子、應用電子、工業控制、機器人等職類）｜通常時程：11-12月報名、3月分區賽｜分區賽與全國賽官方最新公告頁",
       "source": "catalog.csv",
       "deadline_source": "catalog",
       "electronics_related": "是",
       "typical_month": "11-12月報名、3月分區賽",
       "eligibility": "全國高中職學生（青少年組／青年組，含工業電子、應用電子、工業控制、機器人等職類）",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -1758,15 +2340,21 @@
       "deadline": null,
       "published_at": null,
       "level": "高職",
+      "levels": [
+        "高職"
+      ],
       "level_reason": "來自年度競賽目錄（catalog.csv）手動分類為「高職」",
       "category": "檢測/證照",
       "admission": "取得乙級以上技術士證可能於四技二專甄選入學或技優甄審採計，僅供參考，請以當年度簡章為準",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "在校學生與社會人士（含工業電子、數位電子、電腦硬體裝修等乙丙級）｜通常時程：全年三梯次及即測即評｜檢定簡章與梯次專區",
       "source": "catalog.csv",
       "deadline_source": "catalog",
       "electronics_related": "是",
       "typical_month": "全年三梯次及即測即評",
       "eligibility": "在校學生與社會人士（含工業電子、數位電子、電腦硬體裝修等乙丙級）",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -1777,15 +2365,21 @@
       "deadline": null,
       "published_at": null,
       "level": "高職",
+      "levels": [
+        "高職"
+      ],
       "level_reason": "來自年度競賽目錄（catalog.csv）手動分類為「高職」",
       "category": "技藝/技能",
       "admission": "高職：獲金手獎或優勝可能關聯四技二專「技優甄審／技優保送」，僅供參考，請以當年度簡章為準",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "技術型高中及綜合高中專門學程工業類科應屆生（含工業電子、數位電子、機器手臂技術、電腦軟體設計等職種）｜通常時程：8-9月報名、11月決賽｜工業類技藝競賽官方公告頁",
       "source": "catalog.csv",
       "deadline_source": "catalog",
       "electronics_related": "是",
       "typical_month": "8-9月報名、11月決賽",
       "eligibility": "技術型高中及綜合高中專門學程工業類科應屆生（含工業電子、數位電子、機器手臂技術、電腦軟體設計等職種）",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -1796,15 +2390,21 @@
       "deadline": null,
       "published_at": null,
       "level": "高職",
+      "levels": [
+        "高職"
+      ],
       "level_reason": "來自年度競賽目錄（catalog.csv）手動分類為「高職」",
       "category": "技藝/技能",
       "admission": "高職：獲金手獎或優勝可能關聯四技二專「技優甄審／技優保送」，僅供參考，請以當年度簡章為準",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "技術型高中商業類科應屆生（含程式設計、網頁設計、會計資訊、商業簡報等職種）｜通常時程：8-9月報名、12月決賽｜商業類技藝競賽官方公告頁",
       "source": "catalog.csv",
       "deadline_source": "catalog",
       "electronics_related": "否",
       "typical_month": "8-9月報名、12月決賽",
       "eligibility": "技術型高中商業類科應屆生（含程式設計、網頁設計、會計資訊、商業簡報等職種）",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -1815,15 +2415,21 @@
       "deadline": null,
       "published_at": null,
       "level": "高職",
+      "levels": [
+        "高職"
+      ],
       "level_reason": "來自年度競賽目錄（catalog.csv）手動分類為「高職」",
       "category": "技藝/技能",
       "admission": "高職：獲金手獎或優勝可能關聯四技二專「技優甄審／技優保送」，僅供參考，請以當年度簡章為準",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "技術型高中農業類科應屆生（含生物機電等職種）｜通常時程：11月｜農業類技藝競賽官方公告頁",
       "source": "catalog.csv",
       "deadline_source": "catalog",
       "electronics_related": "否",
       "typical_month": "11月",
       "eligibility": "技術型高中農業類科應屆生（含生物機電等職種）",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -1834,15 +2440,21 @@
       "deadline": null,
       "published_at": null,
       "level": "高職",
+      "levels": [
+        "高職"
+      ],
       "level_reason": "來自年度競賽目錄（catalog.csv）手動分類為「高職」",
       "category": "技藝/技能",
       "admission": "高職：獲金手獎或優勝可能關聯四技二專「技優甄審／技優保送」，僅供參考，請以當年度簡章為準",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "技術型高中家事類科應屆生｜通常時程：11月｜家事類技藝競賽官方公告頁",
       "source": "catalog.csv",
       "deadline_source": "catalog",
       "electronics_related": "否",
       "typical_month": "11月",
       "eligibility": "技術型高中家事類科應屆生",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -1853,15 +2465,21 @@
       "deadline": null,
       "published_at": null,
       "level": "高職",
+      "levels": [
+        "高職"
+      ],
       "level_reason": "來自年度競賽目錄（catalog.csv）手動分類為「高職」",
       "category": "技藝/技能",
       "admission": "高職：獲金手獎或優勝可能關聯四技二專「技優甄審／技優保送」，僅供參考，請以當年度簡章為準",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "技術型高中海事水產類科應屆生（含輪機、漁業等職種）｜通常時程：11月｜海事水產類技藝競賽官方公告頁",
       "source": "catalog.csv",
       "deadline_source": "catalog",
       "electronics_related": "否",
       "typical_month": "11月",
       "eligibility": "技術型高中海事水產類科應屆生（含輪機、漁業等職種）",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -1872,15 +2490,21 @@
       "deadline": null,
       "published_at": null,
       "level": "高職",
+      "levels": [
+        "高職"
+      ],
       "level_reason": "來自年度競賽目錄（catalog.csv）手動分類為「高職」",
       "category": "專題/創意",
       "admission": "可作為四技二專甄選入學專題實作及學習歷程「多元表現」重要成果佐證，僅供參考，請以當年度簡章為準",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "全國技術型高中及綜合高中專門學程學生（含電機與電子群專題組／創意組）｜通常時程：2-3月複賽、5月決賽｜網頁需 JavaScript 載入，由目錄與 manual.csv 追蹤",
       "source": "catalog.csv",
       "deadline_source": "catalog",
       "electronics_related": "是",
       "typical_month": "2-3月複賽、5月決賽",
       "eligibility": "全國技術型高中及綜合高中專門學程學生（含電機與電子群專題組／創意組）",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -1891,15 +2515,21 @@
       "deadline": null,
       "published_at": null,
       "level": "高職",
+      "levels": [
+        "高職"
+      ],
       "level_reason": "來自年度競賽目錄（catalog.csv）手動分類為「高職」",
       "category": "專題/創意",
       "admission": "依歷屆簡章說明可能關聯四技二專技優甄審或甄選入學參考，僅供參考，請以當年度簡章為準",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "全國技術型高中學生組隊參加｜通常時程：4月報名、7-8月決賽｜靜態公告首頁",
       "source": "catalog.csv",
       "deadline_source": "catalog",
       "electronics_related": "是",
       "typical_month": "4月報名、7-8月決賽",
       "eligibility": "全國技術型高中學生組隊參加",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -1910,15 +2540,22 @@
       "deadline": null,
       "published_at": null,
       "level": "高中高職皆可",
+      "levels": [
+        "高中",
+        "高職"
+      ],
       "level_reason": "來自年度競賽目錄（catalog.csv）手動分類為「高中高職皆可」",
       "category": "專題/創意",
       "admission": "可作為學習歷程「多元表現」及四技二專電資群科甄選備審佐證，僅供參考，請以當年度簡章為準",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "全國高中職及大專學生組隊（設高中職／高工組，涵蓋電子與嵌入式實作）｜高科大電子系主辦之全國賽事",
       "source": "catalog.csv",
       "deadline_source": "catalog",
       "electronics_related": "是",
       "typical_month": "",
       "eligibility": "全國高中職及大專學生組隊（設高中職／高工組，涵蓋電子與嵌入式實作）",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -1929,15 +2566,22 @@
       "deadline": null,
       "published_at": null,
       "level": "高中高職皆可",
+      "levels": [
+        "高中",
+        "高職"
+      ],
       "level_reason": "來自年度競賽目錄（catalog.csv）手動分類為「高中高職皆可」",
       "category": "科學展覽",
       "admission": "可能用於大學個人申請、四技二專甄選備審或特殊選才研究佐證，僅供參考，請以當年度簡章為準",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "全國公私立高中職學生（含工程學科與自然科學組別）｜通常時程：3-4月縣市賽、7月全國賽｜科教館科展資訊管理系統",
       "source": "catalog.csv",
       "deadline_source": "catalog",
       "electronics_related": "是",
       "typical_month": "3-4月縣市賽、7月全國賽",
       "eligibility": "全國公私立高中職學生（含工程學科與自然科學組別）",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -1948,15 +2592,22 @@
       "deadline": null,
       "published_at": null,
       "level": "高中高職皆可",
+      "levels": [
+        "高中",
+        "高職"
+      ],
       "level_reason": "來自年度競賽目錄（catalog.csv）手動分類為「高中高職皆可」",
       "category": "科學展覽",
       "admission": "可作為學習歷程「多元表現」或探究與實作成果佐證，僅供參考，請以當年度簡章為準",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "全國高中職在學學生組隊（設高中職組）｜通常時程：3-4月徵件｜官網首頁公告當屆徵件時程",
       "source": "catalog.csv",
       "deadline_source": "catalog",
       "electronics_related": "否",
       "typical_month": "3-4月徵件",
       "eligibility": "全國高中職在學學生組隊（設高中職組）",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -1967,15 +2618,22 @@
       "deadline": null,
       "published_at": null,
       "level": "高中高職皆可",
+      "levels": [
+        "高中",
+        "高職"
+      ],
       "level_reason": "來自年度競賽目錄（catalog.csv）手動分類為「高中高職皆可」",
       "category": "科學展覽",
       "admission": "具指標性高中職科學創作成果，可作為個人申請或特殊選才備審佐證，僅供參考，請以當年度簡章為準",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "全國高中職在學學生（涵蓋電機、資訊、物理、化學等領域）｜通常時程：5-6月報名｜民間基金會主辦之大型高中職科學競賽",
       "source": "catalog.csv",
       "deadline_source": "catalog",
       "electronics_related": "是",
       "typical_month": "5-6月報名",
       "eligibility": "全國高中職在學學生（涵蓋電機、資訊、物理、化學等領域）",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -1986,15 +2644,22 @@
       "deadline": null,
       "published_at": null,
       "level": "高中高職皆可",
+      "levels": [
+        "高中",
+        "高職"
+      ],
       "level_reason": "來自年度競賽目錄（catalog.csv）手動分類為「高中高職皆可」",
       "category": "科學展覽",
       "admission": "可作為學習歷程「多元表現」科學動手實作紀錄，僅供參考，請以當年度簡章為準",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "全國高中職學生組隊參加｜通常時程：10-12月｜遠哲科學教育基金會官網",
       "source": "catalog.csv",
       "deadline_source": "catalog",
       "electronics_related": "否",
       "typical_month": "10-12月",
       "eligibility": "全國高中職學生組隊參加",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -2005,15 +2670,22 @@
       "deadline": null,
       "published_at": null,
       "level": "高中高職皆可",
+      "levels": [
+        "高中",
+        "高職"
+      ],
       "level_reason": "來自年度競賽目錄（catalog.csv）手動分類為「高中高職皆可」",
       "category": "專題/創意",
       "admission": "可作為學習歷程「多元表現」STEM 專題與團隊合作紀錄，僅供參考，請以當年度簡章為準",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "全國高中職學生組隊參加（結合物理、化學與工程關卡實作）｜通常時程：3-5月報名、8月決賽｜官網發布每年最新賽事公告",
       "source": "catalog.csv",
       "deadline_source": "catalog",
       "electronics_related": "是",
       "typical_month": "3-5月報名、8月決賽",
       "eligibility": "全國高中職學生組隊參加（結合物理、化學與工程關卡實作）",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -2024,15 +2696,22 @@
       "deadline": null,
       "published_at": null,
       "level": "高中高職皆可",
+      "levels": [
+        "高中",
+        "高職"
+      ],
       "level_reason": "來自年度競賽目錄（catalog.csv）手動分類為「高中高職皆可」",
       "category": "檢測/證照",
       "admission": "高中／高職：可能作為大學「APCS 組」或資訊相關科系甄選採計參考，僅供參考，請以當年度簡章為準",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "全國高中職及對程式設計有興趣之學生（C / Python）｜通常時程：1、3、6、7、10、11月｜GitHub Actions 雲端 IP 可能逾時，可於本機補抓",
       "source": "catalog.csv",
       "deadline_source": "catalog",
       "electronics_related": "是",
       "typical_month": "1、3、6、7、10、11月",
       "eligibility": "全國高中職及對程式設計有興趣之學生（C / Python）",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -2043,15 +2722,22 @@
       "deadline": null,
       "published_at": null,
       "level": "高中高職皆可",
+      "levels": [
+        "高中",
+        "高職"
+      ],
       "level_reason": "來自年度競賽目錄（catalog.csv）手動分類為「高中高職皆可」",
       "category": "程式/資訊",
       "admission": "表現優異者可能關聯資訊相關校系特殊選才或保送管道，僅供參考，請以當年度簡章為準",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "全國高級中等學校在學學生｜通常時程：3月初選、4-5月選訓｜臺灣國際數理奧林匹亞整合入口網",
       "source": "catalog.csv",
       "deadline_source": "catalog",
       "electronics_related": "是",
       "typical_month": "3月初選、4-5月選訓",
       "eligibility": "全國高級中等學校在學學生",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -2062,15 +2748,22 @@
       "deadline": null,
       "published_at": null,
       "level": "高中高職皆可",
+      "levels": [
+        "高中",
+        "高職"
+      ],
       "level_reason": "來自年度競賽目錄（catalog.csv）手動分類為「高中高職皆可」",
       "category": "程式/資訊",
       "admission": "可作為學習歷程「多元表現」資訊與邏輯能力佐證，僅供參考，請以當年度簡章為準",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "全國高中職學生（透過學校教師報名參加）｜通常時程：11月｜每年 11 月全球同步舉辦",
       "source": "catalog.csv",
       "deadline_source": "catalog",
       "electronics_related": "是",
       "typical_month": "11月",
       "eligibility": "全國高中職學生（透過學校教師報名參加）",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -2081,15 +2774,22 @@
       "deadline": null,
       "published_at": null,
       "level": "高中高職皆可",
+      "levels": [
+        "高中",
+        "高職"
+      ],
       "level_reason": "來自年度競賽目錄（catalog.csv）手動分類為「高中高職皆可」",
       "category": "程式/資訊",
       "admission": "可作為資安、資工或電資相關科系特殊選才與學習歷程佐證，僅供參考，請以當年度簡章為準",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "全國高中職及大專校院學生組隊參加｜通常時程：9-10月報名、11月決賽｜資安系列競賽官網",
       "source": "catalog.csv",
       "deadline_source": "catalog",
       "electronics_related": "是",
       "typical_month": "9-10月報名、11月決賽",
       "eligibility": "全國高中職及大專校院學生組隊參加",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -2100,15 +2800,22 @@
       "deadline": null,
       "published_at": null,
       "level": "高中高職皆可",
+      "levels": [
+        "高中",
+        "高職"
+      ],
       "level_reason": "來自年度競賽目錄（catalog.csv）手動分類為「高中高職皆可」",
       "category": "程式/資訊",
       "admission": "可作為學習歷程「多元表現」及四技二專／大學資訊電子專題佐證，僅供參考，請以當年度簡章為準",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "全國高中職學生組隊（含物聯網 IoT、AI 與軟硬體系統實作）｜通常時程：7-9月報名、11月決賽｜國內大型資通訊專題競賽",
       "source": "catalog.csv",
       "deadline_source": "catalog",
       "electronics_related": "是",
       "typical_month": "7-9月報名、11月決賽",
       "eligibility": "全國高中職學生組隊（含物聯網 IoT、AI 與軟硬體系統實作）",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -2119,15 +2826,22 @@
       "deadline": null,
       "published_at": null,
       "level": "高中高職皆可",
+      "levels": [
+        "高中",
+        "高職"
+      ],
       "level_reason": "來自年度競賽目錄（catalog.csv）手動分類為「高中高職皆可」",
       "category": "專題/創意",
       "admission": "可作為學習歷程「多元表現」AI 與創意應用專題紀錄，僅供參考，請以當年度簡章為準",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "全國高中職與大專學生（依年度簡章設高中職 AI／創意應用組別）｜育秀盃官方網站",
       "source": "catalog.csv",
       "deadline_source": "catalog",
       "electronics_related": "是",
       "typical_month": "",
       "eligibility": "全國高中職與大專學生（依年度簡章設高中職 AI／創意應用組別）",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -2138,15 +2852,22 @@
       "deadline": null,
       "published_at": null,
       "level": "高中高職皆可",
+      "levels": [
+        "高中",
+        "高職"
+      ],
       "level_reason": "來自年度競賽目錄（catalog.csv）手動分類為「高中高職皆可」",
       "category": "程式/資訊",
       "admission": "可作為電資與機器人實作能力及學習歷程「多元表現」佐證，僅供參考，請以當年度簡章為準",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "全國高中職學生（含自走車、無人機、單晶片控制與相撲機器人）｜通常時程：10-11月｜大型全國機器人競賽官網",
       "source": "catalog.csv",
       "deadline_source": "catalog",
       "electronics_related": "是",
       "typical_month": "10-11月",
       "eligibility": "全國高中職學生（含自走車、無人機、單晶片控制與相撲機器人）",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -2157,15 +2878,22 @@
       "deadline": null,
       "published_at": null,
       "level": "高中高職皆可",
+      "levels": [
+        "高中",
+        "高職"
+      ],
       "level_reason": "來自年度競賽目錄（catalog.csv）手動分類為「高中高職皆可」",
       "category": "程式/資訊",
       "admission": "可作為機器人實作與學習歷程「多元表現」成果佐證，僅供參考，請以當年度簡章為準",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "全國高中職學生組隊參加｜通常時程：5-8月分區暨全國賽｜台灣玉山機器人協會官網",
       "source": "catalog.csv",
       "deadline_source": "catalog",
       "electronics_related": "是",
       "typical_month": "5-8月分區暨全國賽",
       "eligibility": "全國高中職學生組隊參加",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -2176,15 +2904,22 @@
       "deadline": null,
       "published_at": null,
       "level": "高中高職皆可",
+      "levels": [
+        "高中",
+        "高職"
+      ],
       "level_reason": "來自年度競賽目錄（catalog.csv）手動分類為「高中高職皆可」",
       "category": "程式/資訊",
       "admission": "具代表性之國際級機電整合競賽經歷，可能用於特殊選才與備審，僅供參考，請以當年度簡章為準",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "全國高中職學生組隊參加（大型機電整合、嵌入式控制與程式開發）｜通常時程：1-3月｜台灣 FRC 團隊整合資訊網",
       "source": "catalog.csv",
       "deadline_source": "catalog",
       "electronics_related": "是",
       "typical_month": "1-3月",
       "eligibility": "全國高中職學生組隊參加（大型機電整合、嵌入式控制與程式開發）",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -2195,15 +2930,22 @@
       "deadline": null,
       "published_at": null,
       "level": "高中高職皆可",
+      "levels": [
+        "高中",
+        "高職"
+      ],
       "level_reason": "來自年度競賽目錄（catalog.csv）手動分類為「高中高職皆可」",
       "category": "程式/資訊",
       "admission": "可作為學習歷程「多元表現」程式與無人機實作紀錄，僅供參考，請以當年度簡章為準",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "青少年與高中職學生（結合程式設計與無人機任務控制）｜科教館官方活動頁面",
       "source": "catalog.csv",
       "deadline_source": "catalog",
       "electronics_related": "是",
       "typical_month": "",
       "eligibility": "青少年與高中職學生（結合程式設計與無人機任務控制）",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -2214,15 +2956,22 @@
       "deadline": null,
       "published_at": null,
       "level": "高中高職皆可",
+      "levels": [
+        "高中",
+        "高職"
+      ],
       "level_reason": "來自年度競賽目錄（catalog.csv）手動分類為「高中高職皆可」",
       "category": "專題/創意",
       "admission": "可作為學習歷程「多元表現」跨域實作與團隊合作重要佐證，僅供參考，請以當年度簡章為準",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "全國高中職、五專前三年及實驗教育學生（分一般組與技職組）｜通常時程：12-2月報名、3-8月初複決賽｜全國高中職跨領域指標競賽",
       "source": "catalog.csv",
       "deadline_source": "catalog",
       "electronics_related": "是",
       "typical_month": "12-2月報名、3-8月初複決賽",
       "eligibility": "全國高中職、五專前三年及實驗教育學生（分一般組與技職組）",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -2233,15 +2982,22 @@
       "deadline": null,
       "published_at": null,
       "level": "高中高職皆可",
+      "levels": [
+        "高中",
+        "高職"
+      ],
       "level_reason": "來自年度競賽目錄（catalog.csv）手動分類為「高中高職皆可」",
       "category": "專題/創意",
       "admission": "可作為創新發明成果及學習歷程「多元表現」佐證，僅供參考，請以當年度簡章為準",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "全國高中職與國中小學生（包含災害應變、農糧技術、綠能科技等類別）｜通常時程：10-11月報名｜IEYI 臺灣選拔賽官網",
       "source": "catalog.csv",
       "deadline_source": "catalog",
       "electronics_related": "是",
       "typical_month": "10-11月報名",
       "eligibility": "全國高中職與國中小學生（包含災害應變、農糧技術、綠能科技等類別）",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -2252,15 +3008,22 @@
       "deadline": null,
       "published_at": null,
       "level": "高中高職皆可",
+      "levels": [
+        "高中",
+        "高職"
+      ],
       "level_reason": "來自年度競賽目錄（catalog.csv）手動分類為「高中高職皆可」",
       "category": "專題/創意",
       "admission": "可作為發明專利與專題實作之學習歷程與備審佐證，僅供參考，請以當年度簡章為準",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "國內外專利與創新技術參展（部分高中職師生以專利或實作作品參賽）｜通常時程：10月｜台灣創新技術博覽會官網",
       "source": "catalog.csv",
       "deadline_source": "catalog",
       "electronics_related": "是",
       "typical_month": "10月",
       "eligibility": "國內外專利與創新技術參展（部分高中職師生以專利或實作作品參賽）",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -2271,15 +3034,22 @@
       "deadline": null,
       "published_at": null,
       "level": "高中高職皆可",
+      "levels": [
+        "高中",
+        "高職"
+      ],
       "level_reason": "來自年度競賽目錄（catalog.csv）手動分類為「高中高職皆可」",
       "category": "專題/創意",
       "admission": "可作為學習歷程「多元表現」及專題實作社會關懷成果佐證，僅供參考，請以當年度簡章為準",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "全國高中職與大專學生（以輔具、醫療、照護科技與環保實作為主）｜FUN 大視野想向未來官網",
       "source": "catalog.csv",
       "deadline_source": "catalog",
       "electronics_related": "是",
       "typical_month": "",
       "eligibility": "全國高中職與大專學生（以輔具、醫療、照護科技與環保實作為主）",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -2290,15 +3060,21 @@
       "deadline": null,
       "published_at": null,
       "level": "高中",
+      "levels": [
+        "高中"
+      ],
       "level_reason": "來自年度競賽目錄（catalog.csv）手動分類為「高中」",
       "category": "科學展覽",
       "admission": "表現優異者可能關聯物理或理工科系保送／特殊選才，僅供參考，請以當年度簡章為準",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "全國高級中等學校在學學生｜通常時程：11月初選｜對接電子電磁學基礎，歸為電子科相關",
       "source": "catalog.csv",
       "deadline_source": "catalog",
       "electronics_related": "是",
       "typical_month": "11月初選",
       "eligibility": "全國高級中等學校在學學生",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -2309,15 +3085,21 @@
       "deadline": null,
       "published_at": null,
       "level": "高中",
+      "levels": [
+        "高中"
+      ],
       "level_reason": "來自年度競賽目錄（catalog.csv）手動分類為「高中」",
       "category": "科學展覽",
       "admission": "表現優異者可能關聯化學或理工科系保送／特殊選才，僅供參考，請以當年度簡章為準",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "全國高級中等學校在學學生｜通常時程：11月初選｜教育部委託臺師大化學系辦理",
       "source": "catalog.csv",
       "deadline_source": "catalog",
       "electronics_related": "否",
       "typical_month": "11月初選",
       "eligibility": "全國高級中等學校在學學生",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -2328,15 +3110,21 @@
       "deadline": null,
       "published_at": null,
       "level": "高中",
+      "levels": [
+        "高中"
+      ],
       "level_reason": "來自年度競賽目錄（catalog.csv）手動分類為「高中」",
       "category": "科學展覽",
       "admission": "表現優異者可能關聯數學或理工科系保送／特殊選才，僅供參考，請以當年度簡章為準",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "全國高級中等學校在學學生｜教育部委託臺師大數學系辦理",
       "source": "catalog.csv",
       "deadline_source": "catalog",
       "electronics_related": "否",
       "typical_month": "",
       "eligibility": "全國高級中等學校在學學生",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -2347,15 +3135,21 @@
       "deadline": null,
       "published_at": null,
       "level": "高中",
+      "levels": [
+        "高中"
+      ],
       "level_reason": "來自年度競賽目錄（catalog.csv）手動分類為「高中」",
       "category": "科學展覽",
       "admission": "表現優異者可能關聯生命科學或醫學相關科系選才參考，僅供參考，請以當年度簡章為準",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "全國高級中等學校在學學生｜通常時程：11月初選｜臺灣國際數理奧林匹亞整合入口網",
       "source": "catalog.csv",
       "deadline_source": "catalog",
       "electronics_related": "否",
       "typical_month": "11月初選",
       "eligibility": "全國高級中等學校在學學生",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -2366,15 +3160,21 @@
       "deadline": null,
       "published_at": null,
       "level": "高中",
+      "levels": [
+        "高中"
+      ],
       "level_reason": "來自年度競賽目錄（catalog.csv）手動分類為「高中」",
       "category": "科學展覽",
       "admission": "表現優異者可能關聯地科或相關校系特殊選才參考，僅供參考，請以當年度簡章為準",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "全國高級中等學校在學學生｜通常時程：1-2月初選｜臺灣國際數理奧林匹亞整合入口網",
       "source": "catalog.csv",
       "deadline_source": "catalog",
       "electronics_related": "否",
       "typical_month": "1-2月初選",
       "eligibility": "全國高級中等學校在學學生",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -2385,15 +3185,22 @@
       "deadline": null,
       "published_at": null,
       "level": "高中高職皆可",
+      "levels": [
+        "高中",
+        "高職"
+      ],
       "level_reason": "來自年度競賽目錄（catalog.csv）手動分類為「高中高職皆可」",
       "category": "科學展覽",
       "admission": "可作為數理能力與學習歷程「多元表現」佐證，僅供參考，請以當年度簡章為準",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "全國高中職在學學生組隊參加｜通常時程：8月｜九九文教基金會官網",
       "source": "catalog.csv",
       "deadline_source": "catalog",
       "electronics_related": "否",
       "typical_month": "8月",
       "eligibility": "全國高中職在學學生組隊參加",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -2404,15 +3211,22 @@
       "deadline": null,
       "published_at": null,
       "level": "高中高職皆可",
+      "levels": [
+        "高中",
+        "高職"
+      ],
       "level_reason": "來自年度競賽目錄（catalog.csv）手動分類為「高中高職皆可」",
       "category": "一般競賽",
       "admission": "可作為外語能力與學習歷程「多元表現」佐證，僅供參考，請以當年度簡章為準",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "全國高級中等學校在學學生（含高中組與高職組）｜通常時程：9-10月初賽｜國教署英文單字比賽官方系統",
       "source": "catalog.csv",
       "deadline_source": "catalog",
       "electronics_related": "否",
       "typical_month": "9-10月初賽",
       "eligibility": "全國高級中等學校在學學生（含高中組與高職組）",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -2423,15 +3237,22 @@
       "deadline": null,
       "published_at": null,
       "level": "高中高職皆可",
+      "levels": [
+        "高中",
+        "高職"
+      ],
       "level_reason": "來自年度競賽目錄（catalog.csv）手動分類為「高中高職皆可」",
       "category": "一般競賽",
       "admission": "可作為英語表達與國際視野之學習歷程佐證，僅供參考，請以當年度簡章為準",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "全國高中職及五專一至三年級學生｜通常時程：3-4月報名｜教育部國教署外交小尖兵報名系統",
       "source": "catalog.csv",
       "deadline_source": "catalog",
       "electronics_related": "否",
       "typical_month": "3-4月報名",
       "eligibility": "全國高中職及五專一至三年級學生",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -2442,15 +3263,22 @@
       "deadline": null,
       "published_at": null,
       "level": "高中高職皆可",
+      "levels": [
+        "高中",
+        "高職"
+      ],
       "level_reason": "來自年度競賽目錄（catalog.csv）手動分類為「高中高職皆可」",
       "category": "一般競賽",
       "admission": "可作為語文表達與特殊選才／多元表現佐證，僅供參考，請以當年度簡章為準",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "全國高中職學生（含國語、閩南語、客語、原住民族語各項組別）｜通常時程：9月縣市賽、11月全國賽｜教育部語文成果入口網",
       "source": "catalog.csv",
       "deadline_source": "catalog",
       "electronics_related": "否",
       "typical_month": "9月縣市賽、11月全國賽",
       "eligibility": "全國高中職學生（含國語、閩南語、客語、原住民族語各項組別）",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -2461,15 +3289,22 @@
       "deadline": null,
       "published_at": null,
       "level": "高中高職皆可",
+      "levels": [
+        "高中",
+        "高職"
+      ],
       "level_reason": "來自年度競賽目錄（catalog.csv）手動分類為「高中高職皆可」",
       "category": "一般競賽",
       "admission": "可能作為設計或藝術相關校系甄選備審與多元表現佐證，僅供參考，請以當年度簡章為準",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "全國高中職在學學生（含西畫、水墨、設計、漫畫、書法等）｜通常時程：9-10月收件、11月決賽｜國立臺灣藝術教育館主辦",
       "source": "catalog.csv",
       "deadline_source": "catalog",
       "electronics_related": "否",
       "typical_month": "9-10月收件、11月決賽",
       "eligibility": "全國高中職在學學生（含西畫、水墨、設計、漫畫、書法等）",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -2480,15 +3315,22 @@
       "deadline": null,
       "published_at": null,
       "level": "高中高職皆可",
+      "levels": [
+        "高中",
+        "高職"
+      ],
       "level_reason": "來自年度競賽目錄（catalog.csv）手動分類為「高中高職皆可」",
       "category": "一般競賽",
       "admission": "可作為音樂專長及學習歷程「多元表現」佐證，僅供參考，請以當年度簡章為準",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "全國高中職個人及團體項目｜通常時程：11-12月決賽報名、3月決賽｜決賽網站提供爬蟲追蹤報名時程",
       "source": "catalog.csv",
       "deadline_source": "catalog",
       "electronics_related": "否",
       "typical_month": "11-12月決賽報名、3月決賽",
       "eligibility": "全國高中職個人及團體項目",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -2499,15 +3341,22 @@
       "deadline": null,
       "published_at": null,
       "level": "高中高職皆可",
+      "levels": [
+        "高中",
+        "高職"
+      ],
       "level_reason": "來自年度競賽目錄（catalog.csv）手動分類為「高中高職皆可」",
       "category": "一般競賽",
       "admission": "可作為藝術才能與學習歷程「多元表現」佐證，僅供參考，請以當年度簡章為準",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "全國高中職個人及團體組｜通常時程：11-12月決賽報名、3月決賽｜全國學生舞蹈比賽資訊網",
       "source": "catalog.csv",
       "deadline_source": "catalog",
       "electronics_related": "否",
       "typical_month": "11-12月決賽報名、3月決賽",
       "eligibility": "全國高中職個人及團體組",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -2518,15 +3367,22 @@
       "deadline": null,
       "published_at": null,
       "level": "高中高職皆可",
+      "levels": [
+        "高中",
+        "高職"
+      ],
       "level_reason": "來自年度競賽目錄（catalog.csv）手動分類為「高中高職皆可」",
       "category": "一般競賽",
       "admission": "可作為表演藝術與團隊合作之學習歷程佐證，僅供參考，請以當年度簡章為準",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "全國高中職團體參賽｜通常時程：3-4月決賽｜國立臺灣藝術教育館主辦",
       "source": "catalog.csv",
       "deadline_source": "catalog",
       "electronics_related": "否",
       "typical_month": "3-4月決賽",
       "eligibility": "全國高中職團體參賽",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -2537,15 +3393,22 @@
       "deadline": null,
       "published_at": null,
       "level": "高中高職皆可",
+      "levels": [
+        "高中",
+        "高職"
+      ],
       "level_reason": "來自年度競賽目錄（catalog.csv）手動分類為「高中高職皆可」",
       "category": "一般競賽",
       "admission": "獲獎成績可能關聯運動績優升學管道，僅供參考，請以當年度簡章為準",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "全國高中職及國中運動代表隊｜通常時程：4月｜116年全中運主辦縣市官方網站",
       "source": "catalog.csv",
       "deadline_source": "catalog",
       "electronics_related": "否",
       "typical_month": "4月",
       "eligibility": "全國高中職及國中運動代表隊",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -2556,15 +3419,22 @@
       "deadline": null,
       "published_at": null,
       "level": "高中高職皆可",
+      "levels": [
+        "高中",
+        "高職"
+      ],
       "level_reason": "來自年度競賽目錄（catalog.csv）手動分類為「高中高職皆可」",
       "category": "一般競賽",
       "admission": "可作為體育專長升學或運動表現佐證，僅供參考，請以當年度簡章為準",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "全國高中職籃球校隊｜通常時程：10-3月｜高中體總 HBL 官方網站",
       "source": "catalog.csv",
       "deadline_source": "catalog",
       "electronics_related": "否",
       "typical_month": "10-3月",
       "eligibility": "全國高中職籃球校隊",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -2575,15 +3445,22 @@
       "deadline": null,
       "published_at": null,
       "level": "高中高職皆可",
+      "levels": [
+        "高中",
+        "高職"
+      ],
       "level_reason": "來自年度競賽目錄（catalog.csv）手動分類為「高中高職皆可」",
       "category": "檢測/證照",
       "admission": "英語能力證明可作為學習歷程檢定證照與備審參考，僅供參考，請以當年度簡章為準",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "各級英語能力檢定（初級／中級／中高級）｜通常時程：全年各級數分梯次｜LTTC 全民英檢官網",
       "source": "catalog.csv",
       "deadline_source": "catalog",
       "electronics_related": "否",
       "typical_month": "全年各級數分梯次",
       "eligibility": "各級英語能力檢定（初級／中級／中高級）",
+      "region_note": "",
       "status": "待公告"
     },
     {
@@ -2594,15 +3471,22 @@
       "deadline": null,
       "published_at": null,
       "level": "高中高職皆可",
+      "levels": [
+        "高中",
+        "高職"
+      ],
       "level_reason": "來自年度競賽目錄（catalog.csv）手動分類為「高中高職皆可」",
       "category": "檢測/證照",
       "admission": "英語能力分數可作為學習歷程檢定證照與四技二專／大學備審參考，僅供參考，請以當年度簡章為準",
+      "admission_junior": "",
+      "admission_senior": "",
       "summary": "一般及中學專場英語測驗｜通常時程：每月定期公開測驗｜TOEIC 臺灣區官方網站",
       "source": "catalog.csv",
       "deadline_source": "catalog",
       "electronics_related": "否",
       "typical_month": "每月定期公開測驗",
       "eligibility": "一般及中學專場英語測驗",
+      "region_note": "",
       "status": "待公告"
     }
   ]

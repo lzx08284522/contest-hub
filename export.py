@@ -61,6 +61,14 @@ def restore_from_json(json_path: Path = CONTESTS_JSON) -> int:
     if not isinstance(items, list):
         return 0
 
+    with db.conn() as conn:
+        fresh = not conn.execute("SELECT 1 FROM contests LIMIT 1").fetchone()
+    ids = [item.get("id") for item in items if isinstance(item, dict)]
+    retain_ids = (fresh and len(ids) == len(items)
+                  and all(type(i) is int and 0 < i < 2**63-1 for i in ids)
+                  and len(set(ids)) == len(ids))
+    if retain_ids:
+        items = sorted(items, key=lambda r: r["id"])
     count = 0
     for item in items:
         if not isinstance(item, dict) or not item.get("title") or not item.get("url"):
@@ -90,6 +98,11 @@ def restore_from_json(json_path: Path = CONTESTS_JSON) -> int:
             }
         )
         count += 1
+    if retain_ids:
+        # Descending order leaves each higher ID free before moving lower rows.
+        with db.conn() as conn:
+            conn.executemany("UPDATE contests SET id=? WHERE url=?",
+                             [(r["id"], r["url"]) for r in reversed(items) if r.get("url")])
     return count
 
 

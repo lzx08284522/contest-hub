@@ -170,22 +170,27 @@ def upsert(row: dict) -> str:
                 END,
                 published_at = COALESCE(excluded.published_at, contests.published_at),
                 level = CASE
-                    WHEN excluded.deadline_source = 'catalog' AND excluded.level != '未分類' THEN excluded.level
+                    WHEN excluded.deadline_source = 'manual' THEN excluded.level
                     WHEN contests.deadline_source = 'manual' THEN contests.level
+                    WHEN excluded.deadline_source = 'catalog' AND excluded.level != '未分類' THEN excluded.level
                     ELSE excluded.level
                 END,
                 levels = CASE
+                    WHEN excluded.deadline_source = 'manual' THEN excluded.levels
+                    WHEN contests.deadline_source = 'manual' THEN contests.levels
                     WHEN excluded.deadline_source = 'catalog' AND excluded.levels != '[]' THEN excluded.levels
-                    WHEN contests.deadline_source = 'manual' AND contests.levels != '[]' THEN contests.levels
                     WHEN excluded.levels != '[]' THEN excluded.levels
                     ELSE contests.levels
                 END,
                 level_reason = CASE
-                    WHEN excluded.deadline_source = 'catalog' AND excluded.level_reason != '' THEN excluded.level_reason
+                    WHEN excluded.deadline_source = 'manual' THEN excluded.level_reason
                     WHEN contests.deadline_source = 'manual' THEN contests.level_reason
+                    WHEN excluded.deadline_source = 'catalog' AND excluded.level_reason != '' THEN excluded.level_reason
                     ELSE excluded.level_reason
                 END,
                 category = CASE
+                    WHEN excluded.deadline_source = 'manual' THEN excluded.category
+                    WHEN contests.deadline_source = 'manual' THEN contests.category
                     WHEN excluded.deadline_source = 'catalog' AND excluded.category != '' THEN excluded.category
                     ELSE excluded.category
                 END,
