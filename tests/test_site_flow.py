@@ -1,4 +1,4 @@
-﻿from datetime import datetime, timezone
+from datetime import datetime, timezone
 from threading import Thread
 
 import pytest
@@ -66,7 +66,7 @@ def test_user_journey(static, width, monkeypatch, tmp_path):
                 visit("portfolio")
                 page.fill('[name="reflection"]', "測試心得：我練習了分工與紀錄。")
                 page.check("#aiConsent")
-                page.click('button[type="submit"]', timeout=30000)
+                page.click('button[value="original"]', timeout=30000)
                 link = page.locator('a[href*="/portfolio/download/"]')
                 with page.expect_download(timeout=30000) as event:
                     link.click(timeout=30000)

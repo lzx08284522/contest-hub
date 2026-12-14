@@ -1,13 +1,16 @@
 """全國高中職升學競賽整合網站（Flask 主程式）。"""
 
 import os
+import secrets
+from collections import deque
+from threading import Lock
 import time
 import uuid
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlparse
 
-from flask import Flask, abort, jsonify, redirect, render_template, request, send_file, url_for
+from flask import Flask, abort, jsonify, redirect, render_template, request, send_file, url_for, session
 
 import db
 from crawler import parse_date
@@ -21,12 +24,19 @@ from rules import (
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 20 * 1024 * 1024
 app.config["PUBLIC_MODE"] = os.getenv("CONTEST_PUBLIC") == "1"
+app.secret_key = secrets.token_bytes(32)
+app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax",
+                  SESSION_COOKIE_SECURE=app.config["PUBLIC_MODE"])
+_requests = deque()
+_request_lock = Lock()
 db.init()
 
 
 @app.before_request
 def public_access():
-    if app.config["PUBLIC_MODE"] and request.endpoint in {"add_contest", "admin_refresh"}:
+    if request.method == "POST" and request.headers.get("Sec-Fetch-Site") == "cross-site":
+        abort(403)
+    if app.config["PUBLIC_MODE"] and request.endpoint in {"add_contest", "admin_refresh", "search_center", "search_metrics"}:
         abort(403)
 
 
@@ -369,16 +379,28 @@ def portfolio_page():
             except ValueError:
                 max_size_mb = 4.0
 
-            uploaded = request.files.getlist("photos")
+            if app.config["PUBLIC_MODE"]:
+                now = time.monotonic()
+                with _request_lock:
+                    while _requests and now - _requests[0] > 60:
+                        _requests.popleft()
+                    if len(_requests) >= 6:
+                        return render_template("portfolio.html", themes=THEMES, result=None,
+                                               error="目前生成請求較多，請稍後再試。"), 429
+                    _requests.append(now)
+            uploaded = [f for f in request.files.getlist("photos") if f.filename]
+            if len(uploaded) > 5 or len(reflection) > 6000:
+                return render_template("portfolio.html", themes=THEMES, result=None,
+                                       error="照片最多五張，心得限六千字。"), 400
             photos = []
             for f in uploaded:
-                if f and f.filename:
-                    raw = f.read()
-                    opt_bytes, mime = optimize_image(raw)
-                    photos.append({"filename": f.filename, "bytes": opt_bytes, "mime_type": mime})
+                try:
+                    opt_bytes, mime = optimize_image(f.read(6 * 1024 * 1024 + 1))
+                except ValueError:
+                    return render_template("portfolio.html", themes=THEMES, result=None,
+                                           error="請使用 6 MB 以下、1600 萬像素以內的 JPEG、PNG 或 WebP 靜態照片。"), 400
+                photos.append({"filename": f"photo-{len(photos)+1}.jpg", "bytes": opt_bytes, "mime_type": mime})
 
-            from ai.provider import get_ai_provider
-            provider = get_ai_provider()
             metadata = {
                 "activity_name": request.form.get("activity_name", "").strip(),
                 "student_name": request.form.get("student_name", "").strip(),
@@ -386,12 +408,26 @@ def portfolio_page():
                 "department": request.form.get("department", "").strip(),
                 "style": style,
             }
-            try:
-                img_analysis = analyze_photos(photos, ai_provider=provider)
-                content = generate_portfolio_content(reflection, img_analysis, metadata, ai_provider=provider)
-            except (RuntimeError, ValueError, OSError):
-                from portfolio.content_generator import original_content
-                error = "AI 未成功生成，以下 PDF 僅排版你的原文與照片。"
+            from ai.config import AIConfig
+            from ai.provider import get_ai_provider
+            from dataclasses import replace
+            from portfolio.content_generator import original_content
+            config = AIConfig.from_env()
+            use_ai = (not app.config["PUBLIC_MODE"] and config.enabled and config.provider == "gemini"
+                      and config.gemini_api_key and request.form.get("mode") == "ai")
+            mode = "原文排版"
+            if use_ai:
+                try:
+                    provider = get_ai_provider(replace(config, cache_enabled=False))
+                    img_analysis = analyze_photos(photos, ai_provider=provider)
+                    content = generate_portfolio_content(reflection, img_analysis, metadata, ai_provider=provider)
+                    mode = "Gemini 生成"
+                except (RuntimeError, ValueError, OSError):
+                    error = "AI 未成功生成，以下 PDF 僅排版你的原文與照片。"
+                    content = original_content(reflection, len(photos), metadata)
+            else:
+                if request.form.get("mode") == "ai":
+                    error = "目前無法使用 AI，已保留原文與照片。"
                 content = original_content(reflection, len(photos), metadata)
             html = render_portfolio_html(content, photos=photos, style=style)
 
@@ -400,7 +436,9 @@ def portfolio_page():
             pdf_path = PORTFOLIO_TMP_DIR / f"{job_id}.pdf"
             render_info = render_html_to_pdf(html, pdf_path, title=content["title"])
             opt_info = optimize_pdf(pdf_path, max_size_mb=max_size_mb)
+            session["jobs"] = (session.get("jobs", []) + [job_id])[-10:]
             result = {
+                "mode": mode,
                 "job_id": job_id,
                 "content": content,
                 "renderer": render_info["renderer"],
@@ -412,7 +450,7 @@ def portfolio_page():
 
 @app.route("/portfolio/preview/<job_id>")
 def portfolio_preview(job_id: str):
-    if len(job_id) != 32 or not job_id.isalnum():
+    if len(job_id) != 32 or not job_id.isalnum() or job_id not in session.get("jobs", []):
         abort(404)
     pdf_path = PORTFOLIO_TMP_DIR / f"{job_id}.pdf"
     if not pdf_path.is_file() or time.time() - pdf_path.stat().st_mtime > 3600:
@@ -422,7 +460,7 @@ def portfolio_preview(job_id: str):
 
 @app.route("/portfolio/download/<job_id>")
 def portfolio_download(job_id: str):
-    if len(job_id) != 32 or not job_id.isalnum():
+    if len(job_id) != 32 or not job_id.isalnum() or job_id not in session.get("jobs", []):
         abort(404)
     pdf_path = PORTFOLIO_TMP_DIR / f"{job_id}.pdf"
     if not pdf_path.is_file() or time.time() - pdf_path.stat().st_mtime > 3600:
@@ -513,7 +551,7 @@ def settings_page():
     return send_file(DOCS_DIR / "settings.html")
 
 
-@app.route("/<any('design-system.css', 'shell.js', 'favorites.js', 'calendar.js', 'recommend.js', 'theme.js', 'style.css', 'manifest.json', 'sw.js'):filename>")
+@app.route("/<any('app.js', 'design-system.css', 'shell.js', 'favorites.js', 'calendar.js', 'recommend.js', 'theme.js', 'style.css', 'manifest.json', 'sw.js'):filename>")
 def docs_static_asset(filename: str):
     return send_file(DOCS_DIR / filename)
 

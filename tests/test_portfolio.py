@@ -48,6 +48,10 @@ def test_flask_portfolio_route_post_and_download(client, monkeypatch):
     resp_get = client.get("/portfolio")
     assert resp_get.status_code == 200
 
+    from PIL import Image
+    photo = io.BytesIO()
+    Image.new("RGB", (48, 36), "blue").save(photo, "JPEG")
+    photo.seek(0)
     resp_post = client.post(
         "/portfolio",
         data={
@@ -56,7 +60,7 @@ def test_flask_portfolio_route_post_and_download(client, monkeypatch):
             "style": "tech",
             "max_size_mb": "4.0",
             "ai_consent": "on",
-            "photos": (io.BytesIO(b"\xff\xd8\xff\xe0fake"), "work.jpg"),
+            "photos": (photo, "work.jpg"),
         },
         content_type="multipart/form-data",
     )

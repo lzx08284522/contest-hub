@@ -254,6 +254,8 @@
     setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
   }
 
+  window.downloadContestIcs = downloadSingleIcs;
+
   function statusOrderWeight(st) {
     if (st === "報名中") return 0;
     if (st === "待公告") return 1;

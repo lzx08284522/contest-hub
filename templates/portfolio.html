@@ -32,7 +32,7 @@
 
     <main class="container-fluid p-4">
       <div class="alert alert-warning small mb-4">
-        <strong>資料處理說明</strong>　若已啟用 Gemini，照片與心得會送至 Google 處理。離線模式使用範本，請自行核對內容。PDF 暫存於伺服器，請勿分享預覽網址。
+        <strong>資料處理說明</strong>　若已啟用 Gemini，照片與心得會送至 Google 處理。原文排版不傳送至外部 AI，請自行核對內容。PDF 暫存於伺服器，請勿分享預覽網址。
       </div>
       {% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
 
@@ -41,11 +41,12 @@
           <form method="post" enctype="multipart/form-data" class="ch-card p-3 vstack gap-3">
             <div>
               <label class="form-label fw-semibold">1. 上傳活動照片（可多選）</label>
-              <input type="file" name="photos" class="form-control" accept="image/*" multiple>
+              <input type="file" name="photos" class="form-control" accept="image/png,image/jpeg,image/webp" multiple>
+              <small>最多 5 張，單張 6 MB、1600 萬像素以內，整份請求上限 20 MB。</small>
             </div>
             <div>
               <label class="form-label fw-semibold">2. 活動心得與經歷（必填）</label>
-              <textarea name="reflection" rows="5" class="form-control" required placeholder="請輸入你真實參與的過程、遇到的問題與收穫反思..."></textarea>
+              <textarea name="reflection" maxlength="6000" rows="5" class="form-control" required placeholder="請輸入你真實參與的過程、遇到的問題與收穫反思..."></textarea>
             </div>
             <div class="row g-2">
               <div class="col-6"><input name="activity_name" class="form-control form-control-sm" placeholder="活動名稱（選填）"></div>
@@ -61,9 +62,12 @@
             </div>
             <div class="form-check">
               <input class="form-check-input" type="checkbox" name="ai_consent" id="aiConsent" required>
-              <label class="form-check-label small" for="aiConsent">我同意將上述照片與心得送交 AI 整理學習歷程。</label>
+              <label class="form-check-label small" for="aiConsent">我同意處理本次素材。選擇 AI 生成時，才會將內容送交 Gemini。</label>
             </div>
-            <button type="submit" class="btn btn-primary">AI 一鍵生成學習歷程 PDF</button>
+            {% if not config.PUBLIC_MODE %}
+            <button type="submit" name="mode" value="ai" class="btn btn-primary">AI 生成學習歷程 PDF</button>
+            {% endif %}
+            <button type="submit" name="mode" value="original" class="btn btn-outline-primary">原文排版並下載 PDF</button>
           </form>
         </div>
 
@@ -73,7 +77,7 @@
             <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
               <div>
                 <div class="fw-bold">{{ result.content.title }}</div>
-                <div class="small text-muted">{{ result.actual_mb }} MB / {{ result.max_size_mb }} MB ｜ {{ result.renderer }} ｜ {{ result.page_count }} 頁</div>
+                <div class="small text-muted">{{ result.actual_mb }} MB / {{ result.max_size_mb }} MB ｜ {{ result.mode }} ｜ {{ result.renderer }} ｜ {{ result.page_count }} 頁</div>
               </div>
               <div class="d-flex gap-2">
                 <a class="btn btn-sm btn-outline-primary" href="/portfolio/preview/{{ result.job_id }}" target="_blank">新分頁預覽</a>
