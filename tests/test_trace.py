@@ -111,3 +111,42 @@ def test_private_autosave(clients):
     assert a.get(d).json()["raw_text"]=="原文"
     assert a.delete(d).status_code==204
     assert a.get(d).json() is None
+
+
+def test_suggestion_requires_confirmation(clients):
+    a,b=clients
+    record=a.post(ROOT+"/records",json=dict(title="測試",raw_text="今天學習程式設計。",occurred_at="2026-12-01T01:00:00Z")).json()
+    path=ROOT+"/records/"+record["id"]
+    suggestion=a.post(path+"/organize").json()
+    assert suggestion["output"]["tags"]==["程式設計"]
+    assert a.get(path).json()["learning"]==""
+    job=ROOT+"/ai/jobs/"+suggestion["id"]
+    assert b.get(job).status_code==404
+    data={"learning":"我練習寫程式","tags":["程式"]}
+    assert b.post(job+"/confirm",json=data).status_code==404
+    applied=a.post(job+"/confirm",json=data).json()
+    assert applied["raw_text"]==record["raw_text"]
+    assert applied["learning"]==data["learning"]
+    assert a.post(job+"/confirm",json=data).status_code==409
+    assert a.get(job).json()["state"]=="accepted"
+    assert a.delete(path).status_code==204
+    assert a.get(job).status_code==404
+
+
+def test_real_local_speech_when_installed(clients):
+    from pathlib import Path
+    wav=Path(".ai_cache/speech-test.wav")
+    if not wav.exists() or not Path(".ai_cache/vosk-model-small-cn-0.22").is_dir():
+        pytest.skip("Local Vosk model and synthetic test audio required")
+    a,b=clients
+    record=a.post(ROOT+"/records",json=dict(title="語音",raw_text="保留原文",occurred_at="2026-12-14T00:00:00Z")).json()
+    route=ROOT+"/records/"+record["id"]
+    evidence=a.post(route+"/evidence",files={"file":("voice.wav",wav.read_bytes())}).json()
+    path=route+"/transcribe/"+evidence["id"]
+    assert b.post(path).status_code==404
+    job=a.post(path).json()
+    assert job["state"]=="pending" and job["output"]["learning"]
+    assert a.get(route).json()["learning"]==""
+    result=a.post(ROOT+"/ai/jobs/"+job["id"]+"/confirm",json={"learning":"今天我學習了程式設計"}).json()
+    assert result["raw_text"]=="保留原文" and result["learning"]=="今天我學習了程式設計"
+    assert a.get(ROOT+"/evidence/"+evidence["id"]).content==wav.read_bytes()

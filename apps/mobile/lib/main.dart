@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'api.dart';
+import 'capture.dart';
 
 void main() => runApp(const TraceApp());
 
@@ -474,6 +475,10 @@ class _WorkspaceState extends State<Workspace> {
           ? PopupMenuButton<String>(
               onSelected: (choice) => recordAction(row, choice),
               itemBuilder: (_) => const [
+                PopupMenuItem(value: 'camera', child: Text('拍照留證')),
+                PopupMenuItem(value: 'voice', child: Text('錄音並轉文字')),
+                PopupMenuItem(value: 'transcribe', child: Text('轉錄已存 WAV')),
+                PopupMenuItem(value: 'organize', child: Text('整理原文與能力標籤')),
                 PopupMenuItem(value: 'attach', child: Text('上傳照片、文件或 WAV')),
                 PopupMenuItem(value: 'files', child: Text('查看附件')),
                 PopupMenuItem(value: 'pdf', child: Text('匯出 PDF')),
@@ -562,6 +567,22 @@ class _WorkspaceState extends State<Workspace> {
 
   void recordAction(RowData row, String choice) => run(() async {
     final id = row['id'];
+    if (choice == 'camera' || choice == 'voice') {
+      final audio = await capture(context, api, id, choice);
+      if (audio != null && mounted) {
+        message('已儲存附件');
+        if (choice == 'voice' && await reviewJob(context, api, row, audio)) {
+          await reload();
+        }
+      }
+      return;
+    }
+    if (choice == 'organize') {
+      if (await reviewJob(context, api, row, null)) {
+        await reload();
+      }
+      return;
+    }
     if (choice == 'attach') {
       await api.attach(id);
       return;
@@ -569,6 +590,32 @@ class _WorkspaceState extends State<Workspace> {
     final assets = (await api.call('records/$id/evidence') as List)
         .cast<RowData>();
     if (!mounted) return;
+    if (choice == 'transcribe') {
+      final wav = assets.where((f) => f['mime'] == 'audio/wav').toList();
+      if (wav.isEmpty) {
+        message('請先儲存 WAV 錄音');
+        return;
+      }
+      final selected = await showDialog<String>(
+        context: context,
+        builder: (c) => SimpleDialog(
+          title: const Text('選擇錄音'),
+          children: [
+            for (final (i, f) in wav.indexed)
+              SimpleDialogOption(
+                onPressed: () => Navigator.pop(c, f['id']),
+                child: Text("錄音 ${i + 1} · ${f['size']} bytes"),
+              ),
+          ],
+        ),
+      );
+      if (selected != null &&
+          mounted &&
+          await reviewJob(context, api, row, selected)) {
+        await reload();
+      }
+      return;
+    }
     if (choice == 'files') {
       if (assets.isEmpty) {
         message('本紀錄尚無附件');

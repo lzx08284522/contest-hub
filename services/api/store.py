@@ -1,4 +1,4 @@
-﻿"""Private, local Trace store. Never open or mutate the legacy competition DB here."""
+"""Private, local Trace store. Never open or mutate the legacy competition DB here."""
 import hashlib
 import json
 import secrets
@@ -88,7 +88,8 @@ def listing(db,owner,kind):
 
 
 def save(db,owner,kind,key,data,update=False):
-    db.execute("BEGIN IMMEDIATE")
+    if not db.in_transaction:
+        db.execute("BEGIN IMMEDIATE")
     if update:
         old = find(db,owner,kind,key)
         if kind=="records":
@@ -106,6 +107,8 @@ def save(db,owner,kind,key,data,update=False):
 def remove(db,owner,kind,key):
     db.execute("BEGIN IMMEDIATE")
     find(db,owner,kind,key)
+    if kind=="records":
+        db.execute("DELETE FROM entries WHERE owner=? AND kind='ai_jobs' AND json_extract(doc,'$.record_id')=?",(owner,key))
     for table,field in [("projects","project_id"),("records","record_id")]:
         if kind==table and db.execute("SELECT 1 FROM entries WHERE owner=? AND json_extract(doc,?)=?",
                                       (owner,"$."+field,key)).fetchone():

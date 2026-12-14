@@ -217,6 +217,8 @@ def create_app(folder=None):
 
     from .files import routes
     routes(v1,identity,dbpath,backend)
+    from . import assistant
+    assistant.routes(v1,identity,dbpath)
     api.include_router(v1)
     web = store.ROOT / "apps/mobile/build/web"
     if (web / "index.html").is_file():

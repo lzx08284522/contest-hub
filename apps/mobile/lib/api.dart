@@ -61,17 +61,18 @@ class TraceApi {
     if (files.isEmpty) return;
     final file = files.first;
     if ((await file.length() ?? 0) > 10485760) throw Exception('附件超過 10 MB');
+    await upload(key, await file.readAsBytes(), file.name);
+  }
+
+  Future<String> upload(String key, Uint8List data, String filename) async {
     final request = http.MultipartRequest('POST', url('records/$key/evidence'))
       ..headers.addAll(headers)
       ..files.add(
-        http.MultipartFile.fromBytes(
-          'file',
-          await file.readAsBytes(),
-          filename: file.name,
-        ),
+        http.MultipartFile.fromBytes('file', data, filename: filename),
       );
     final res = await http.Response.fromStream(await request.send());
     if (res.statusCode != 201) throw Exception('無法上傳，請確認檔案格式與大小');
+    return jsonDecode(utf8.decode(res.bodyBytes))['id'];
   }
 
   Future<void> download(String path, String name, {RowData? body}) async {
