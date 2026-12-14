@@ -66,21 +66,8 @@ class ContestAnalyzer:
         data = dict(ai_resp.data or {})
 
         title = data.get("title") or title_hint or "未命名競賽"
-        summary = raw_text[:300]
-
-        # Rule-based 備援補齊學制與類別
-        combined_text = f"{title} {summary}"
-        rule_level = rules.classify_level(combined_text)
-        rule_levels = rules.normalize_levels(rule_level) if hasattr(rules, "normalize_levels") else [rule_level]
-        if not data.get("level") or data.get("level") == "未分類":
-            data["level"] = rule_level
-            data["levels"] = rule_levels
-            data["level_reason"] = "rules.py 規則備援分類"
-        else:
-            data.setdefault("levels", rule_levels)
-
-        if not data.get("category") or data.get("category") == "一般競賽":
-            data["category"] = rules.classify_category(combined_text)
+        data["title"] = title
+        data["category"] = rules.classify_category(raw_text)
 
         # 補齊規則解析到的明確階段日期（絕不以公告日覆蓋）
         data.update(stage_dates)
@@ -97,12 +84,18 @@ class ContestAnalyzer:
                 evidence[field] = [claim]
         data["evidence"] = evidence
 
-        tier = str(data.get("admission_tier") or "D").upper()
-        if tier not in {"A", "B", "C", "D"}:
-            tier = "D"
-        if tier == "A" and not data.get("admission_basis"):
+        # 搜尋摘要與未核驗文件不能證明正式採計。
+        data["levels"], data["level_reason"] = rules.classify_levels_with_reason(raw_text)
+        data["level"] = rules.derive_level_from_levels(data["levels"])
+        data["electronics_related"] = rules.is_electronics_related(raw_text)
+        if re.search("學習歷程|備審資料|多元表現", raw_text):
+            tier = "B"
+        elif re.search("能力培養|科系探索|實作訓練", raw_text):
+            tier = "C"
+        else:
             tier = "D"
         data["admission_tier"] = tier
+        data["admission_guidance"] = rules.admission_notes_by_level(raw_text, data["levels"])
 
         data["official_url"] = source_url or None
         data["last_verified_at"] = None

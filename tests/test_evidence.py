@@ -15,3 +15,11 @@ def test_unsubstantiated_claims():
     line = "報名截止：115年3月5日"
     assert analyze(line)["evidence"]["deadline"] == [line]
     assert analyze(line + "\n報名至 115年4月5日")["deadline"] is None
+
+def test_value_is_derived_from_source():
+    fake = SimpleNamespace(generate_json=lambda *a, **kw: SimpleNamespace(data={
+        "admission_tier": "A", "admission_basis": "招生簡章"}))
+    analyze = ContestAnalyzer(fake).analyze
+    assert analyze("招生簡章")["admission_tier"] == "D"
+    assert analyze("電子科實作訓練")["admission_tier"] == "C"
+    assert analyze("學習歷程多元表現")["admission_tier"] == "B"
