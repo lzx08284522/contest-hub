@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 
-{% block title %}競賽列表 - 全國高中職升學競賽整合網站{% endblock %}
+{% block title %}競賽列表 - 全國國高中職升學競賽整合網站{% endblock %}
 
 {% block content %}
 <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
   <div>
-    <h1 class="h4 mb-1">全國高中職升學競賽一覽</h1>
+    <h1 class="h4 mb-1">全國國高中職升學競賽一覽</h1>
     <p class="text-muted small mb-0">共找到 <strong>{{ rows|length }}</strong> 筆競賽公告</p>
   </div>
   <a href="{{ url_for('add_contest') }}" class="btn btn-outline-primary btn-sm align-self-start align-self-md-center">
@@ -19,6 +19,7 @@
       <label for="levelSelect" class="form-label small text-muted mb-1">學制對象</label>
       <select id="levelSelect" name="level" class="form-select form-select-sm" onchange="this.form.submit()">
         <option value="">全部學制</option>
+        <option value="國中" {{ 'selected' if level == '國中' }}>國中</option>
         <option value="高中" {{ 'selected' if level == '高中' }}>高中</option>
         <option value="高職" {{ 'selected' if level == '高職' }}>高職</option>
       </select>
@@ -101,6 +102,7 @@
 
     <div class="d-flex flex-wrap gap-2">
       <a href="{{ url_for('detail', contest_id=r.id) }}" class="btn btn-sm btn-outline-primary">查看詳細內容</a>
+      <button type="button" class="btn btn-sm btn-outline-primary" data-save="{{ r.url }}" data-title="{{ r.title }}" data-deadline="{{ r.deadline or '' }}">收藏</button>
       <a href="{{ r.url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary">前往官方連結 ↗</a>
     </div>
   </div>

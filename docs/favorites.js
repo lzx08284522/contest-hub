@@ -12,7 +12,7 @@
     load: loadFavs,
     set(id, status, meta) {
       const m = loadFavs();
-      m[String(id)] = { status: status || "已收藏", updated_at: new Date().toISOString().slice(0, 10), ...(meta || {}) };
+      m[String(id)] = { ...(meta || {}), status: status || "已收藏", updated_at: new Date().toISOString().slice(0, 10),  };
       saveFavs(m);
     },
     remove(id) {
@@ -43,7 +43,7 @@
           <select class="form-select form-select-sm" data-fav-status="${esc(id)}" style="width:auto">
             ${STATUSES.map((st) => `<option value="${st}" ${item.status === st ? "selected" : ""}>${st}</option>`).join("")}
           </select>
-          ${item.url ? `<a class="btn btn-sm btn-outline-primary" href="${esc(item.url)}" target="_blank" rel="noopener">官方連結</a>` : ""}
+          ${/^https?:[/][/]/i.test(item.url) ? `<a class="btn btn-sm btn-outline-primary" href="${esc(item.url)}" target="_blank" rel="noopener">官方連結</a>` : ""}
           <button class="btn btn-sm btn-outline-danger" data-fav-del="${esc(id)}">移除</button>
         </div>
       </div>`).join("");
@@ -63,5 +63,22 @@
     });
   }
 
-  document.addEventListener("DOMContentLoaded", renderFavoritesPage);
+  window.bindFavorite = (btn) => {
+    const {save:url,title,deadline} = btn.dataset;
+    const paint = () => {
+      const active = !!loadFavs()[url];
+      btn.textContent = active ? "取消收藏" : "收藏";
+      btn.setAttribute("aria-pressed", String(active));
+    };
+    paint();
+    btn.onclick = () => {
+      if (loadFavs()[url]) window.CH_FAVORITES.remove(url);
+      else window.CH_FAVORITES.set(url, "已收藏", {title, deadline, url});
+      paint();
+    };
+  };
+  document.addEventListener("DOMContentLoaded", () => {
+    renderFavoritesPage();
+    document.querySelectorAll("[data-save]").forEach(window.bindFavorite);
+  });
 })();

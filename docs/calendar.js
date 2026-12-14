@@ -28,7 +28,7 @@
   function filtered() {
     const lv = $("calLevel").value, cat = $("calCategory").value, kw = $("calKeyword").value.trim().toLowerCase();
     return allEvents.filter((e) => {
-      if (lv && !(e.levels.includes(lv) || e.level.includes(lv) || e.level.includes("皆可") || e.level.includes("跨學制"))) return false;
+      if (lv && !(e.levels.length ? e.levels.includes(lv) : e.level.includes(lv))) return false;
       if (cat && e.category !== cat) return false;
       if (kw && !`${e.title} ${e.organizer} ${e.summary}`.toLowerCase().includes(kw)) return false;
       return true;
@@ -39,7 +39,13 @@
     $("modalTitle").textContent = `[${ev.label}] ${ev.title}`;
     $("modalBody").innerHTML = `<p><strong>日期：</strong>${esc(ev.date)}</p><p><strong>學制/類別：</strong>${esc(ev.level)} / ${esc(ev.category)}</p><p><strong>主辦：</strong>${esc(ev.organizer || "未提供")}</p><p class="small text-muted">${esc(ev.summary || "請見官方簡章。")}</p>`;
     $("modalLink").href = ev.url;
-    new bootstrap.Modal($("eventModal")).show();
+    if (window.bootstrap) bootstrap.Modal.getOrCreateInstance($("eventModal")).show();
+    else {
+      const modal = $("eventModal");
+      modal.style.display = "block";
+      modal.querySelectorAll("[data-bs-dismiss]").forEach(b => b.onclick = () => modal.style.display = "none");
+      modal.scrollIntoView();
+    }
   }
 
   function render() {
@@ -57,7 +63,7 @@
 
     if (view === "week") {
       const start = new Date(anchor); start.setDate(start.getDate() - start.getDay());
-      const days = Array.from({ length: 7 }, (_, i) => { const d = new Date(start); d.setDate(start.getDate() + i); return d.toISOString().slice(0, 10); });
+      const days = Array.from({ length: 7 }, (_, i) => { const d = new Date(start); d.setDate(start.getDate() + i); return d.toLocaleDateString("sv-SE"); });
       titleEl.textContent = `週檢視：${days[0]} ～ ${days[6]}`;
       box.innerHTML = `<div class="row g-2">${days.map((ds) => {
         const items = evs.map((e, i) => [e, i]).filter(([e]) => e.date === ds);
@@ -85,8 +91,13 @@
     b.classList.add("active"); view = b.dataset.view; render();
   }));
   ["calLevel", "calCategory", "calKeyword"].forEach((id) => $(id).addEventListener("input", render));
-  $("prevBtn").addEventListener("click", () => { anchor.setMonth(anchor.getMonth() - 1); render(); });
-  $("nextBtn").addEventListener("click", () => { anchor.setMonth(anchor.getMonth() + 1); render(); });
+  function move(n) {
+    if (view === "week") anchor.setDate(anchor.getDate() + 7*n);
+    else anchor.setMonth(anchor.getMonth() + n, 1);
+    render();
+  }
+  $("prevBtn").addEventListener("click", () => move(-1));
+  $("nextBtn").addEventListener("click", () => move(1));
   $("todayBtn").addEventListener("click", () => { anchor = new Date(); render(); });
   fetch("data/contests.json").then((r) => r.json()).then((j) => { allEvents = toEvents(j.items || []); render(); });
 })();

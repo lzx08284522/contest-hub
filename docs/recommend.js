@@ -14,16 +14,18 @@
 
   function renderRecommendations(profile) {
     const box = document.getElementById("recommendList");
-    const today = new Date().toISOString().slice(0, 10);
+    const today = new Date().toLocaleDateString("sv-SE", {timeZone:"Asia/Taipei"});
     const interests = (profile.interests || "").split(/[,，]/).map((s) => s.trim()).filter(Boolean);
 
     const scored = [];
     for (const c of contests) {
+      if (c.deadline && c.deadline < today) continue;
       let score = 0;
       const reasons = [];
       const lv = profile.level || "";
       const levels = Array.isArray(c.levels) ? c.levels : [];
-      if (lv && (levels.includes(lv) || (c.level || "").includes(lv) || (c.level || "").includes("皆可") || (c.level || "").includes("跨學制"))) {
+      if (lv && levels.length && !levels.includes(lv)) continue;
+      if (lv && (levels.includes(lv) || (c.level || "").includes(lv))) {
         score += 40;
         reasons.push(`符合你的學制（${lv}）`);
       }
@@ -45,7 +47,7 @@
       }
       if (c.deadline && c.deadline >= today) {
         score += 20;
-        reasons.push(`目前開放報名中（截止日 ${c.deadline}）`);
+        reasons.push(`尚未截止，開放時間請查官網（截止日 ${c.deadline}）`);
       }
       if (score > 0 && reasons.length) scored.push({ score, c, reasons });
     }

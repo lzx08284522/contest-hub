@@ -21,7 +21,7 @@ app = Flask(__name__)
 db.init()
 
 CATEGORIES = ["技藝/技能", "科學展覽", "程式/資訊", "專題/創意", "一般競賽"]
-LEVELS = ["高中", "高職", "高中高職皆可", "未分類"]
+LEVELS = ["國中", "高中", "高職", "高中高職皆可", "未分類"]
 
 CATEGORY_BADGE = {
     "技藝/技能": "text-bg-primary",
@@ -42,7 +42,7 @@ LEVEL_BADGE = {
 def enrich_row(row, today: date | None = None) -> dict:
     """將資料庫 Row 轉成字典，並計算截止日倒數天數與標籤樣式。"""
     item = dict(row)
-    today = today or date.today()
+    today = today or datetime.now(timezone(timedelta(hours=8))).date()
 
     days_left = None
     deadline_text = "截止日未公布"
@@ -86,15 +86,16 @@ def index():
     q = request.args.get("q", "").strip()
     upcoming_only = request.args.get("upcoming", "") in ("1", "on", "true")
     sort = request.args.get("sort", "deadline_asc")
-    today_str = date.today().isoformat()
+    today_str = datetime.now(timezone(timedelta(hours=8))).date().isoformat()
 
     sql = "SELECT * FROM contests WHERE 1=1"
     args: list = []
 
     if level:
         # 選高中或高職時，也一併顯示「高中高職皆可」的競賽
-        sql += " AND (level = ? OR level = '高中高職皆可')"
-        args.append(level)
+        sql += """ AND (level = ? OR levels LIKE ?
+                      OR (level = '高中高職皆可' AND ? IN ('高中','高職')))"""
+        args.extend([level, f'%"{level}"%', level])
 
     if category:
         sql += " AND category = ?"
@@ -265,8 +266,9 @@ def upcoming():
     """
     args: list = [today_str]
     if level:
-        sql += " AND (level = ? OR level = '高中高職皆可')"
-        args.append(level)
+        sql += """ AND (level = ? OR levels LIKE ?
+                      OR (level = '高中高職皆可' AND ? IN ('高中','高職')))"""
+        args.extend([level, f'%"{level}"%', level])
     sql += " ORDER BY deadline ASC, id ASC LIMIT ?"
     args.append(limit)
 
@@ -485,7 +487,7 @@ def docs_static_asset(filename: str):
 @app.route("/data/<path:filename>")
 def docs_data_file(filename: str):
     target = (DOCS_DIR / "data" / filename).resolve()
-    if not str(target).startswith(str((DOCS_DIR / "data").resolve())) or not target.exists():
+    if not target.is_relative_to((DOCS_DIR / "data").resolve()) or not target.is_file():
         abort(404)
     return send_file(target)
 
@@ -497,4 +499,4 @@ def not_found(_err):
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=False)

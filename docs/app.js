@@ -95,10 +95,10 @@
       return { text: "待公告", cls: STATUS_BADGES["待公告"], days: null };
     }
     if (days > 7) {
-      return { text: `報名中｜剩餘 ${days} 天`, cls: "text-bg-success", days };
+      return { text: `尚未截止｜剩餘 ${days} 天`, cls: "text-bg-success", days };
     }
     if (days > 0) {
-      return { text: `報名中｜倒數 ${days} 天`, cls: "text-bg-warning", days };
+      return { text: `尚未截止｜倒數 ${days} 天`, cls: "text-bg-warning", days };
     }
     if (days === 0) {
       return { text: "今天截止", cls: "text-bg-danger", days };
@@ -478,6 +478,10 @@
           extBtn.target = "_blank";
           extBtn.rel = "noopener noreferrer";
           actions.appendChild(extBtn);
+          const save = el("button", "btn btn-sm btn-outline-primary", "收藏");
+          Object.assign(save.dataset, {save:item.url, title:item.title, deadline:item.deadline || ""});
+          window.bindFavorite(save);
+          actions.appendChild(save);
         }
 
         body.appendChild(actions);
