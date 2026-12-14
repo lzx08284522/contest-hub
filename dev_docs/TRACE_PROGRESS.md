@@ -1,4 +1,4 @@
-﻿# Trace. 交接與驗收
+# Trace. 交接與驗收
 
 2026-12-14 T0 完成。最高優先指令完整保存在 TRACE_PRD.md，與原始附件比對 SHA-256 相符。架構、ERD 與契約見 TRACE_ARCHITECTURE.md，差異與重用清單見 TRACE_ROADMAP.md。
 
@@ -9,4 +9,7 @@
 - 後續須逐項區分本機可用、真實雲端通過、待授權及待實機。
 
 ## T1 本機基礎
-Flutter 3.50.3 SHA-256 驗證與 Web 建置完成，五頁連接 FastAPI，雙帳號 CRUD、跨帳號拒絕、版本歷史已驗。PostgreSQL 遷移在 PGlite 搭配測試用 Auth 與 Storage schema 通過。雲端 Supabase、Android、iOS 待驗。中文路徑造成 shader compiler 崩潰，build_trace.ps1 採用暫存 ASCII 路徑。
+Flutter 3.50.3 SHA-256 驗證與 Web 建置完成，五頁連接 FastAPI，雙帳號 CRUD、跨帳號拒絕、版本歷史已驗。PostgreSQL 遷移在 PGlite 搭配測試用 Auth 與 Storage schema 通過。雲端 Supabase、Android、iOS 待驗。中文路徑造成 shader compiler 崩潰，build_trace.py 採用暫存 ASCII 路徑。
+
+## T2 本機 MVP
+獨立的專案、紀錄、修改歷史、草稿、私人證據、日曆、目標與收藏。Flutter Web 已建置。已驗證真實檔案與繁中 PDF、DOCX、備份及本機帳號刪除，未驗證真機。

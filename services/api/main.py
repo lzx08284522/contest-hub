@@ -190,6 +190,23 @@ def create_app(folder=None):
                        ("goals",m.Goal),("enrollments",m.Enrollment)):
         resource(name,model)
 
+    @v1.get("/draft")
+    def get_draft(user=Depends(identity)):
+        with store.connection(dbpath) as db:
+            rows=store.listing(db,user,"draft")
+            return rows[0] if rows else None
+
+    @v1.put("/draft")
+    def draft(data:m.Record,user=Depends(identity)):
+        with store.connection(dbpath) as db:
+            return store.save(db,user,"draft",user,dict(data.model_dump(mode="json"),draft=True))
+
+    @v1.delete("/draft",status_code=204)
+    def clear_draft(user=Depends(identity)):
+        with store.connection(dbpath) as db:
+            db.execute("DELETE FROM entries WHERE owner=? AND kind='draft'",(user,))
+        return Response(status_code=204)
+
     @v1.get("/records/{key}/revisions")
     def history(key:UUID,user=Depends(identity)):
         with store.connection(dbpath) as db:
@@ -198,6 +215,8 @@ def create_app(folder=None):
                 "SELECT doc,changed FROM revisions WHERE owner=? AND record_id=? ORDER BY changed DESC",
                 (user,str(key)))]
 
+    from .files import routes
+    routes(v1,identity,dbpath,backend)
     api.include_router(v1)
     web = store.ROOT / "apps/mobile/build/web"
     if (web / "index.html").is_file():

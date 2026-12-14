@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+import 'package:file_picker/file_picker.dart';
 
 typedef RowData = Map<String, dynamic>;
 
@@ -41,5 +42,52 @@ class TraceApi {
       throw Exception(obj['error']?['message'] ?? '請求失敗');
     }
     return obj;
+  }
+
+  Future<void> attach(String key) async {
+    final files = await FilePicker.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: [
+        'jpg',
+        'jpeg',
+        'png',
+        'webp',
+        'pdf',
+        'docx',
+        'txt',
+        'wav',
+      ],
+    );
+    if (files.isEmpty) return;
+    final file = files.first;
+    if ((await file.length() ?? 0) > 10485760) throw Exception('附件超過 10 MB');
+    final request = http.MultipartRequest('POST', url('records/$key/evidence'))
+      ..headers.addAll(headers)
+      ..files.add(
+        http.MultipartFile.fromBytes(
+          'file',
+          await file.readAsBytes(),
+          filename: file.name,
+        ),
+      );
+    final res = await http.Response.fromStream(await request.send());
+    if (res.statusCode != 201) throw Exception('無法上傳，請確認檔案格式與大小');
+  }
+
+  Future<void> download(String path, String name, {RowData? body}) async {
+    final uri = url(path);
+    final response = body == null
+        ? await http.get(uri, headers: headers)
+        : await http.post(
+            uri,
+            headers: {...headers, 'Content-Type': 'application/json'},
+            body: utf8.encode(jsonEncode(body)),
+          );
+    if (response.statusCode != 200) throw Exception('下載失敗，請確認服務及附件權限');
+    await FilePicker.saveFile(
+      fileName: name,
+      bytes: response.bodyBytes,
+      mimeType: response.headers['content-type'] ?? 'application/octet-stream',
+    );
   }
 }

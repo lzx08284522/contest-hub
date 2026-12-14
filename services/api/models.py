@@ -1,4 +1,4 @@
-﻿from datetime import date
+from datetime import date
 from typing import Annotated, Literal
 from uuid import UUID
 
@@ -73,6 +73,7 @@ class Selection(Input):
     records: list[UUID] = Field(min_length=1,max_length=50)
     title: Title = "我的學習歷程"
     style: Literal["academic","tech","creative"] = "academic"
+    photos: list[UUID] = Field(default_factory=list,max_length=10)
     format: Literal["pdf","docx"]
 
 

@@ -61,3 +61,53 @@ def test_profile_calendar_goals(clients):
         assert a.post(route,json=data).status_code==201
         assert b.get(route).json()==[]
     assert a.get("/openapi.json").status_code==200
+
+
+def test_private_evidence_export_account(clients):
+    import io
+    import zipfile
+    from PIL import Image
+    import pymupdf
+    from docx import Document
+    a,b=clients
+    rec=a.post(ROOT+"/records",json=dict(title="學習測試",raw_text="原文資料",occurred_at="2026-12-01T01:00:00Z")).json()
+    path=ROOT+"/records/"+rec["id"]+"/evidence"
+    image=io.BytesIO()
+    Image.new("RGB",(80,60),"green").save(image,"PNG")
+    data={"file":("sample.png",image.getvalue(),"image/png")}
+    assert b.post(path,files=data).status_code==404
+    assert a.post(path,files={"file":("invalid.jpg",b"invalid")}).status_code==422
+    uploaded=a.post(path,files=data)
+    assert uploaded.status_code==201
+    photo=uploaded.json()["id"]
+    assert a.get(path).json()[0]["mime"]=="image/jpeg"
+    obj=ROOT+"/evidence/"+photo
+    assert a.get(obj).content.startswith(b"\xff\xd8")
+    assert b.get(obj).status_code==b.delete(obj).status_code==404
+    export=dict(records=[rec["id"]],photos=[photo],format="docx")
+    assert b.post(ROOT+"/exports",json=export).status_code==404
+    doc=Document(io.BytesIO(a.post(ROOT+"/exports",json=export).content))
+    assert "原文資料" in "".join(p.text for p in doc.paragraphs) and len(doc.inline_shapes)==1
+    pdf=a.post(ROOT+"/exports",json=dict(export,format="pdf"))
+    assert pdf.status_code==200
+    with pymupdf.open(stream=pdf.content,filetype="pdf") as d:
+        assert "原文資料" in "".join(p.get_text() for p in d).replace(" ","")
+        assert any(p.get_images() for p in d)
+    with zipfile.ZipFile(io.BytesIO(a.get(ROOT+"/backup").content)) as backup:
+        assert len(backup.namelist())==2 and rec["id"] in backup.read("trace.json").decode()
+    with zipfile.ZipFile(io.BytesIO(b.get(ROOT+"/backup").content)) as backup:
+        assert len(backup.namelist())==1 and rec["id"] not in backup.read("trace.json").decode()
+    assert a.delete(ROOT+"/account?confirm=DELETE").status_code==204
+    assert a.get(obj).status_code==401
+    assert b.get(ROOT+"/profile").status_code==200
+
+
+def test_private_autosave(clients):
+    a,b=clients
+    d=ROOT+"/draft"
+    payload={"title":"草稿","raw_text":"原文","occurred_at":"2026-12-14T10:00:00+08:00"}
+    assert a.put(d,json=payload).status_code==200
+    assert b.get(d).json() is None
+    assert a.get(d).json()["raw_text"]=="原文"
+    assert a.delete(d).status_code==204
+    assert a.get(d).json() is None

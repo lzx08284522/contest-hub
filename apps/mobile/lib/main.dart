@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -57,6 +59,7 @@ class _WorkspaceState extends State<Workspace> {
   bool busy = false, signup = false;
   Map<String, List<RowData>> rows = {};
   RowData profile = {};
+  RowData? draft;
   List<RowData> list(String k) => rows[k] ?? [];
   DateTime day = DateTime.now();
   void message(String text) {
@@ -83,6 +86,7 @@ class _WorkspaceState extends State<Workspace> {
           if (api.token == null) {
             rows.clear();
             profile = {};
+            draft = null;
             tab = 0;
             password = '';
             query = '';
@@ -106,6 +110,7 @@ class _WorkspaceState extends State<Workspace> {
       data[k] = (await api.call(k) as List).cast<RowData>();
     }
     profile = await api.call('profile');
+    draft = await api.call('draft');
     rows = data;
   }
 
@@ -221,13 +226,35 @@ class _WorkspaceState extends State<Workspace> {
         'tags': '能力標籤，以逗號分隔',
       },
     };
-    final doc = RowData.from(old ?? {})..remove('id');
+    final fresh = kind == 'records' && old == null;
+    final doc = RowData.from(old ?? (fresh ? draft : null) ?? {})..remove('id');
     final at = kind == 'records' ? 'occurred_at' : 'starts_at';
     var when = doc[at] != null
         ? DateTime.parse(doc[at]).toLocal()
         : kind == 'calendar'
         ? day
         : DateTime.now();
+    Timer? saveTimer;
+    Future<void> pending = Future.value();
+    void storeDraft() {
+      if (!fresh) return;
+      saveTimer?.cancel();
+      saveTimer = Timer(const Duration(milliseconds: 650), () {
+        final snapshot = RowData.from(doc)
+          ..['occurred_at'] = when.toUtc().toIso8601String();
+        if ((snapshot['title'] ?? '').toString().trim().isEmpty) {
+          snapshot['title'] = '未命名草稿';
+        }
+        pending = pending.then((_) async {
+          try {
+            draft = await api.call('draft', method: 'PUT', body: snapshot);
+          } catch (_) {
+            message('草稿尚未保存，請檢查連線');
+          }
+        });
+      });
+    }
+
     final action = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
@@ -245,6 +272,12 @@ class _WorkspaceState extends State<Workspace> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(names[kind]!, style: Theme.of(c).textTheme.headlineSmall),
+              if (fresh) const Text('新增紀錄時會自動暫存一份草稿。儲存後可從 ⋮ 加入附件。'),
+              if (fresh && draft != null)
+                TextButton(
+                  onPressed: () => Navigator.pop(c, 'discard'),
+                  child: const Text('捨棄暫存草稿'),
+                ),
               if (['records', 'calendar'].contains(kind))
                 ListTile(
                   leading: const Icon(Icons.event),
@@ -301,14 +334,17 @@ class _WorkspaceState extends State<Workspace> {
                     decoration: InputDecoration(labelText: f.value),
                     minLines: f.key == 'raw_text' ? 3 : 1,
                     maxLines: 6,
-                    onChanged: (v) => doc[f.key] = f.key == 'tags'
-                        ? v
-                              .split(RegExp('[，,]'))
-                              .map((s) => s.trim())
-                              .where((s) => s.isNotEmpty)
-                              .toSet()
-                              .toList()
-                        : v,
+                    onChanged: (v) {
+                      doc[f.key] = f.key == 'tags'
+                          ? v
+                                .split(RegExp('[，,]'))
+                                .map((s) => s.trim())
+                                .where((s) => s.isNotEmpty)
+                                .toSet()
+                                .toList()
+                          : v;
+                      storeDraft();
+                    },
                   ),
                 ),
               if (kind == 'records')
@@ -363,6 +399,18 @@ class _WorkspaceState extends State<Workspace> {
         ),
       ),
     );
+    if (action == null && saveTimer?.isActive == true) {
+      await Future<void>.delayed(const Duration(milliseconds: 700));
+    }
+    saveTimer?.cancel();
+    await pending;
+    if (action == 'discard') {
+      await run(() async {
+        await api.call('draft', method: 'DELETE');
+        draft = null;
+      });
+      return;
+    }
     if (action == null) return;
     if (kind == 'records' || kind == 'calendar') {
       doc[at] = when.toUtc().toIso8601String();
@@ -380,6 +428,10 @@ class _WorkspaceState extends State<Workspace> {
             : 'PUT',
         body: action == 'delete' ? null : doc,
       );
+      if (fresh) {
+        await api.call('draft', method: 'DELETE');
+        draft = null;
+      }
       await reload();
     });
   }
@@ -418,7 +470,17 @@ class _WorkspaceState extends State<Workspace> {
         maxLines: 3,
         overflow: TextOverflow.ellipsis,
       ),
-      trailing: const Icon(Icons.chevron_right),
+      trailing: kind == 'records'
+          ? PopupMenuButton<String>(
+              onSelected: (choice) => recordAction(row, choice),
+              itemBuilder: (_) => const [
+                PopupMenuItem(value: 'attach', child: Text('上傳照片、文件或 WAV')),
+                PopupMenuItem(value: 'files', child: Text('查看附件')),
+                PopupMenuItem(value: 'pdf', child: Text('匯出 PDF')),
+                PopupMenuItem(value: 'docx', child: Text('匯出 Word')),
+              ],
+            )
+          : const Icon(Icons.chevron_right),
       onTap: () => edit(kind, old: row),
     ),
   );
@@ -498,6 +560,99 @@ class _WorkspaceState extends State<Workspace> {
     );
   }
 
+  void recordAction(RowData row, String choice) => run(() async {
+    final id = row['id'];
+    if (choice == 'attach') {
+      await api.attach(id);
+      return;
+    }
+    final assets = (await api.call('records/$id/evidence') as List)
+        .cast<RowData>();
+    if (!mounted) return;
+    if (choice == 'files') {
+      if (assets.isEmpty) {
+        message('本紀錄尚無附件');
+        return;
+      }
+      final file = await showDialog<RowData>(
+        context: context,
+        builder: (c) => SimpleDialog(
+          title: const Text('下載附件'),
+          children: [
+            for (final f in assets)
+              SimpleDialogOption(
+                onPressed: () => Navigator.pop(c, f),
+                child: Text("${f['mime']} · ${f['size']} bytes"),
+              ),
+          ],
+        ),
+      );
+      if (file != null) {
+        final ext =
+            {
+              'image/jpeg': 'jpg',
+              'audio/wav': 'wav',
+              'application/pdf': 'pdf',
+              'text/plain': 'txt',
+            }[file['mime']] ??
+            'docx';
+        await api.download("evidence/${file['id']}", 'trace.$ext');
+      }
+      return;
+    }
+    final selected = <String>{};
+    final photos = assets.where((x) => x['mime'] == 'image/jpeg').toList();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => StatefulBuilder(
+        builder: (c, refresh) => AlertDialog(
+          title: Text('匯出 ${choice.toUpperCase()}'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(row['title']),
+                for (final (i, file) in photos.indexed)
+                  CheckboxListTile(
+                    title: Text('照片 ${i + 1}'),
+                    value: selected.contains(file['id']),
+                    onChanged: (value) => refresh(() {
+                      if (value == true) {
+                        selected.add(file['id']);
+                      } else {
+                        selected.remove(file['id']);
+                      }
+                    }),
+                  ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(c, false),
+              child: const Text('取消'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(c, true),
+              child: const Text('確認匯出'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (ok == true) {
+      await api.download(
+        'exports',
+        'trace.$choice',
+        body: {
+          'format': choice,
+          'records': [id],
+          'title': row['title'],
+          'photos': selected.toList(),
+        },
+      );
+    }
+  });
   List<Widget> content() {
     final rec = list('records'),
         projects = list('projects'),
@@ -618,6 +773,11 @@ class _WorkspaceState extends State<Workspace> {
             title: const Text('深色模式'),
             value: Theme.of(context).brightness == Brightness.dark,
             onChanged: widget.onTheme,
+          ),
+          ListTile(
+            leading: const Icon(Icons.archive_outlined),
+            title: const Text('備份個人資料'),
+            onTap: () => run(() => api.download('backup', 'trace.zip')),
           ),
           section('升學目標', add: () => edit('goals')),
           for (final x in list('goals')) entry('goals', x),

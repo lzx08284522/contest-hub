@@ -72,3 +72,6 @@
 
 ## Trace T1
 pytest -v 84 passed，TestClient 對 httpx 有棄用提示。Flutter widget 1 passed，dart analyze 無問題，Web release 編譯成功。node tests/trace_rls.mjs 驗證跨帳號與 FK。
+
+## Trace T2
+pytest -v 86 passed in 31.69s，httpx 棄用提示 1。Dart 靜態分析、元件測試及 Web 編譯通過。Playwright 在 390px 完成測試註冊並查看舊站公開競賽。

@@ -8,7 +8,7 @@ $env:Path = "$PWD\.ai_cache\sdk\flutter\bin;$env:Path"
 $env:PUB_CACHE = "$PWD\.ai_cache\pub"
 $env:FLUTTER_SUPPRESS_ANALYTICS = 'true'
 # Windows 路徑含中文時，使用暫存英數路徑編譯資源
-.\build_trace.ps1
+.\.venv312\Scripts\python.exe build_trace.py
 .\.venv312\Scripts\python.exe -m uvicorn services.api.main:app --host 127.0.0.1 --port 8000 --no-access-log
 ```
 
@@ -23,3 +23,7 @@ $env:FLUTTER_SUPPRESS_ANALYTICS = 'true'
 ## 裝置驗證
 
 Android Studio 安裝 Android SDK、Platform Tools 與模擬器後，執行 flutter doctor -v 並由使用者確認授權條款。於 apps/mobile 執行 flutter devices，再執行 flutter run -d 裝置代號。iOS 需 macOS、Xcode、簽署團隊及裝置權限。本機不自動接受授權或建立外部帳號。
+
+已完成 Web 建置時直接雙擊 start_trace.bat，首次使用請註冊測試帳號。首頁「快速紀錄」會暫存新草稿。儲存後在歷程頁開啟紀錄右側選單，上傳照片、WAV、PDF、DOCX 或純文字，下載附件或選照片產生繁中 PDF、Word。個人頁可下載 ZIP。ZIP 包含敏感原始資料，請妥善保管。
+
+執行 node tests/trace_rls.mjs 前，請先執行 npm install --prefix .ai_cache/pg @electric-sql/pglite。此測試只在本機暫存 PostgreSQL 內執行。
