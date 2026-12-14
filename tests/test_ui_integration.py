@@ -28,3 +28,14 @@ def test_admin_refresh_auth_and_rate_limit(client, monkeypatch):
 
     r_limit = client.post("/api/admin/refresh", headers={"X-Admin-Token": "secret-token-123"})
     assert r_limit.status_code == 429
+
+def test_search_admin(client, monkeypatch, tmp_path):
+    monkeypatch.setenv("ADMIN_UPDATE_TOKEN", "test-only-123")
+    monkeypatch.setenv("AI_CACHE_DIR", str(tmp_path))
+    assert client.get("/admin/search").status_code == 200
+    assert client.get("/api/admin/search").status_code == 403
+    r = client.get("/api/admin/search", headers={"X-Admin-Token":"test-only-123"})
+    assert r.status_code == 200
+    assert b"test-only-123" not in r.data
+    assert r.headers["Cache-Control"] == "no-store"
+    assert "limits" in r.json["budget"]

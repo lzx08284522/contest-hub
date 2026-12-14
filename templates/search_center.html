@@ -1,0 +1,31 @@
+﻿<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>搜尋管理中心｜Contest Hub</title>
+<style>body{max-width:60rem;margin:3rem auto;padding:1rem;font:1rem/1.65 system-ui;color:#153354}
+input,button{padding:.65rem;border:1px solid #7a98ba;border-radius:.5rem}button{background:#1454aa;color:white}
+section{background:#eff6ff;border-radius:1rem;padding:1rem;margin:1rem 0}li{overflow-wrap:anywhere}</style>
+<a href="/dashboard">返回儀表板</a><h1>搜尋管理中心</h1>
+<form><label>管理金鑰 <input type="password" autocomplete="off" required></label> <button>讀取本機統計</button></form>
+<main aria-live="polite"></main>
+<script>
+const main=document.querySelector('main'), input=document.querySelector('input')
+function list(title,rows){
+ const section=document.createElement('section'),h=document.createElement('h2'),ul=document.createElement('ul')
+ h.textContent=title
+ for(const text of rows){const li=document.createElement('li');li.textContent=text;ul.append(li)}
+ section.append(h,ul);main.append(section)
+}
+document.querySelector('form').onsubmit=async e=>{
+ e.preventDefault()
+ const token=input.value;input.value='';main.textContent='讀取中…'
+ try{
+ const r=await fetch('/api/admin/search',{headers:{'X-Admin-Token':token},cache:'no-store'})
+ if(!r.ok){main.textContent=r.status===403?'金鑰無效或尚未設定':'資料尚未就緒';return}
+ const {budget:b,audit:a,sources}=await r.json()
+ main.replaceChildren()
+ list('本機額度紀錄',[`Tavily 今日 ${b.tavily_daily_searches} / ${b.limits.tavily_daily}，本月 ${b.tavily_monthly_credits} / ${b.limits.tavily_monthly}`,`Gemini 今日 ${b.gemini_daily_calls} / ${b.limits.gemini_daily}`,`快取命中 ${b.cache_hits}，錯誤 ${b.api_errors}`])
+ list('來源與最近成功時間',sources.map(s=>[s.name,s.last_result,s.last_success_at||'未知'].join(' · ')))
+ list(`待複核 ${a.flagged} / ${a.total}`,a.issues.map(i=>'#'+i.id+' '+i.flags.join(', ')))
+ }catch{main.textContent='無法取得管理資料'}
+}
+</script></html>

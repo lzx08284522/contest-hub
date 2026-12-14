@@ -398,6 +398,38 @@ _LAST_MANUAL_REFRESH_TS = 0.0
 MANUAL_REFRESH_COOLDOWN_SECONDS = 300
 
 
+@app.get("/admin/search")
+def search_center():
+    return render_template("search_center.html")
+
+
+@app.get("/api/admin/search")
+def search_metrics():
+    import hmac
+    import json
+    import os
+    from ai.budget import APIBudgetManager
+    from discovery.audit import audit
+
+    expected = os.getenv("ADMIN_UPDATE_TOKEN", "").strip()
+    supplied = request.headers.get("X-Admin-Token", "").strip()
+    if not expected or not hmac.compare_digest(expected.encode(), supplied.encode()):
+        abort(403)
+    budget = APIBudgetManager().summary()
+    data = DOCS_DIR / "data"
+    try:
+        rows = json.loads((data / "contests.json").read_text("utf8"))["items"]
+        sources = json.loads((data / "status.json").read_text("utf8"))["sources"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return jsonify(error="資料尚未就緒"), 503
+    response = jsonify(budget={k: budget.get(k) for k in (
+        "limits", "tavily_daily_searches", "tavily_monthly_credits", "gemini_daily_calls",
+        "api_errors", "cache_hits")}, audit=audit(rows),
+        sources=[{k: r.get(k) for k in ("name", "last_result", "last_success_at")} for r in sources])
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
 @app.route("/api/admin/refresh", methods=["POST"])
 def admin_refresh():
     """受權限與頻率限制保護的手動更新觸發端點。"""
