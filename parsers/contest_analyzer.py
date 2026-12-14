@@ -24,7 +24,8 @@ def compute_contest_fingerprint(item: dict[str, Any]) -> str:
     title = _normalize_text(item.get("title"))
     organizer = _normalize_text(item.get("organizer"))
     year = str(item.get("year") or "")
-    return f"{year}|{organizer[:12]}|{title[:36]}"
+    link = "" if year and organizer and title else item.get("url") or item.get("official_url") or ""
+    return f"{year}|{organizer}|{title}|{link}"
 
 
 def deduplicate_contests(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -33,24 +34,26 @@ def deduplicate_contests(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
     for raw in items:
         item = dict(raw)
         fp = compute_contest_fingerprint(item)
+        if not item.get("title") or not (item.get("year") or item.get("url") or item.get("official_url")):
+            fp += f"|unknown:{len(merged)}"
         if fp not in merged:
             merged[fp] = item
             continue
-        existing = merged[fp]
-        # manual 永遠優先
-        if existing.get("deadline_source") == "manual":
-            for k, v in item.items():
-                if not existing.get(k) and v:
-                    existing[k] = v
-        elif item.get("deadline_source") == "manual":
-            for k, v in existing.items():
-                if not item.get(k) and v:
-                    item[k] = v
-            merged[fp] = item
-        else:
-            for k, v in item.items():
-                if not existing.get(k) and v:
-                    existing[k] = v
+        winner, other = merged[fp], item
+        if other.get("deadline_source") == "manual" and winner.get("deadline_source") != "manual":
+            winner, other = other, winner
+        protected = {"deadline", "deadline_source", "registration_status", "evidence"}
+        for key, value in other.items():
+            if key not in protected and winner.get(key) in (None, "") and value:
+                winner[key] = value
+        if winner.get("deadline_source") != "manual":
+            if winner.get("deadline") and other.get("deadline") and winner["deadline"] != other["deadline"]:
+                winner.update(deadline=None, deadline_source=None, deadline_conflict=True)
+            elif not winner.get("deadline") and not winner.get("deadline_conflict") and other.get("deadline"):
+                winner.update(deadline=other["deadline"], deadline_source=other.get("deadline_source"))
+        if "registration_status" in winner:
+            winner["registration_status"] = lifecycle(winner)["registration_status"]
+        merged[fp] = winner
     return list(merged.values())
 
 

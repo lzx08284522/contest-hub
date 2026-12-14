@@ -387,12 +387,22 @@ def _fetch_detail_deadline(url: str, src: dict, delay_sec: float) -> str | None:
 
 def merge_similar_rows(rows: list[dict]) -> tuple[list[dict], int]:
     """將同一競賽的多則公告合併，保留較新且資訊較完整的一筆，回傳 (合併後清單, 合併筆數)。"""
+    from discovery.lifecycle import lifecycle
     merged_list: list[dict] = []
     merged_count = 0
 
     for row in rows:
         matched_idx = None
         for idx, existing in enumerate(merged_list):
+            if (existing.get("organizer") and row.get("organizer")
+                    and existing["organizer"] != row["organizer"]):
+                continue
+            years = lifecycle(existing)["year"], lifecycle(row)["year"]
+            editions = [re.search(r"第\s*(\d+)\s*屆", r["title"]) for r in (existing, row)]
+            if all(editions) and editions[0][1] != editions[1][1]:
+                continue
+            if years[0] != years[1] and (all(years) or not all(editions)):
+                continue
             if are_similar_contests(existing["title"], row["title"]):
                 matched_idx = idx
                 break
@@ -404,14 +414,14 @@ def merge_similar_rows(rows: list[dict]) -> tuple[list[dict], int]:
         merged_count += 1
         existing = merged_list[matched_idx]
         # 比較何者資訊較新／較完整（有 deadline 優先，其次比對 published_at）
-        row_score = (1 if row.get("deadline") else 0, row.get("published_at") or "")
-        ext_score = (1 if existing.get("deadline") else 0, existing.get("published_at") or "")
+        row_score = (row.get("deadline_source") == "manual", 1 if row.get("deadline") else 0, row.get("published_at") or "")
+        ext_score = (existing.get("deadline_source") == "manual", 1 if existing.get("deadline") else 0, existing.get("published_at") or "")
         if row_score > ext_score:
             winner, loser = dict(row), existing
         else:
             winner, loser = dict(existing), row
 
-        if not winner.get("deadline") and loser.get("deadline"):
+        if winner.get("deadline_source") != "manual" and not winner.get("deadline") and loser.get("deadline"):
             winner["deadline"] = loser["deadline"]
             winner["deadline_source"] = loser.get("deadline_source")
             winner["status"] = compute_status(winner["deadline"])
