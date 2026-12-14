@@ -1,0 +1,98 @@
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import threading
+import time
+import urllib.request
+import webbrowser
+
+ROOT = Path(__file__).resolve().parent
+PRIVATE = ROOT / '.trace-private'
+STOP = PRIVATE / 'stop.request'
+OWNER = PRIVATE / 'web.pid'
+URL = 'http://127.0.0.1:8000/'
+os.chdir(ROOT)
+
+
+def check():
+    try:
+        with urllib.request.urlopen(URL+'api/v1/health', timeout=2) as r:
+            data = json.load(r)
+        with urllib.request.urlopen(URL, timeout=2) as r:
+            return data.get('service')=='Trace.' and b'flutter_bootstrap' in r.read()
+    except (OSError, ValueError):
+        return False
+
+
+def serve():
+    import uvicorn
+    from services.api.main import app
+    server = uvicorn.Server(uvicorn.Config(app, host='127.0.0.1', port=8000, access_log=False))
+    pid = str(os.getpid())
+
+    def watch():
+        while not server.started:
+            time.sleep(.1)
+        OWNER.write_text(pid)
+        while not server.should_exit:
+            if STOP.exists() and STOP.read_text()==pid:
+                server.should_exit = True
+            time.sleep(.25)
+
+    threading.Thread(target=watch, daemon=True).start()
+    try:
+        server.run()
+    finally:
+        if OWNER.exists() and OWNER.read_text()==pid:
+            OWNER.unlink()
+
+
+def control(action):
+    if action=='serve':
+        serve()
+        return
+    if action=='check':
+        if not check():
+            raise SystemExit('Trace. offline or unhealthy')
+        print('Trace. OK', URL, URL+'docs')
+        return
+    if action in ('stop','restart'):
+        if OWNER.exists():
+            STOP.write_text(OWNER.read_text())
+            for _ in range(80):
+                if not OWNER.exists():
+                    break
+                time.sleep(.2)
+        if check():
+            raise SystemExit('Service still running. No process terminated.')
+        if action=='stop':
+            print('Trace. offline')
+            return
+    if action not in ('start','restart'):
+        raise SystemExit('Expected start, stop, restart or check')
+    if not check():
+        for name in ('index.html','main.dart.js','flutter_bootstrap.js'):
+            if not (ROOT/'apps/mobile/build/web'/name).is_file():
+                raise SystemExit('Build first: .venv312/Scripts/python.exe build_trace.py')
+        PRIVATE.mkdir(exist_ok=True)
+        STOP.unlink(missing_ok=True)
+        with (PRIVATE/'web.log').open('ab') as log:
+            child = subprocess.Popen([sys.executable,__file__,'serve'], stdin=subprocess.DEVNULL,
+                stdout=log,stderr=log,creationflags=subprocess.CREATE_NO_WINDOW)
+        for _ in range(60):
+            if child.poll() is not None:
+                raise SystemExit('Check port 8000 and .trace-private/web.log')
+            if check():
+                break
+            time.sleep(.2)
+        else:
+            raise SystemExit('Health check failed')
+    print('Trace. OK', URL)
+    if '--no-browser' not in sys.argv:
+        webbrowser.open(URL)
+
+
+if __name__=='__main__':
+    control(sys.argv[1])

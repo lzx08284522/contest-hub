@@ -77,3 +77,4 @@ pytest -v 84 passed，TestClient 對 httpx 有棄用提示。Flutter widget 1 pa
 pytest -v 86 passed in 31.69s，httpx 棄用提示 1。Dart 靜態分析、元件測試及 Web 編譯通過。Playwright 在 390px 完成測試註冊並查看舊站公開競賽。
 T3 2026-12-14 pytest -v 88 passed，Flutter analyze、widget、Web release 成功。Vosk 合成音實測有同音字錯誤。
 T4 pytest -v 89 passed，原始 SQLite 唯讀快照逐筆相同。
+Web-1 START 與 CHECK 回傳健康，143 筆活動。
