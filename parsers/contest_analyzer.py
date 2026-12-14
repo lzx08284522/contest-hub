@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import re
-from datetime import datetime, timezone
 from typing import Any
 
 import rules
@@ -84,11 +83,20 @@ class ContestAnalyzer:
             data["category"] = rules.classify_category(combined_text)
 
         # 補齊規則解析到的明確階段日期（絕不以公告日覆蓋）
-        for k, v in stage_dates.items():
-            if not data.get(k) and v:
-                data[k] = v
+        data.update(stage_dates)
+        evidence = {}
+        for line in raw_text.splitlines():
+            for key, value in extract_stage_dates(line).items():
+                if value and stage_dates[key] == value:
+                    evidence.setdefault(key, []).append(line)
+        for field in ("eligibility", "awards", "award", "admission_basis", "admission"):
+            claim = data.get(field)
+            if not isinstance(claim, str) or not claim.strip() or claim not in raw_text:
+                data[field] = None
+            else:
+                evidence[field] = [claim]
+        data["evidence"] = evidence
 
-        # 嚴格驗證升學價值等級 A/B/C/D：A 類必須提供依據，否則降級為 D
         tier = str(data.get("admission_tier") or "D").upper()
         if tier not in {"A", "B", "C", "D"}:
             tier = "D"
@@ -96,10 +104,7 @@ class ContestAnalyzer:
             tier = "D"
         data["admission_tier"] = tier
 
-        if not data.get("admission"):
-            data["admission"] = rules.admission_notes(data["level"], data["category"], title)
-
-        data["official_url"] = data.get("official_url") or source_url or None
-        data["last_verified_at"] = datetime.now(timezone.utc).isoformat()
-        data.setdefault("verification_status", "unverified")
+        data["official_url"] = source_url or None
+        data["last_verified_at"] = None
+        data["verification_status"] = "unverified"
         return data

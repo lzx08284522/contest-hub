@@ -6,7 +6,7 @@ from dataclasses import asdict, dataclass, field
 from typing import Any
 from urllib.parse import urlparse
 
-from ai.prompts import CONTEST_ANALYSIS_SYSTEM_PROMPT, build_contest_analysis_prompt
+from parsers.contest_analyzer import ContestAnalyzer
 from ai.provider import AIProvider, get_ai_provider
 from discovery.query_builder import build_queries
 from discovery.search_provider import SearchProvider, SearchResult, get_search_provider
@@ -98,13 +98,9 @@ class DiscoveryPipeline:
                 )
 
                 try:
-                    prompt = build_contest_analysis_prompt(
-                        f"{item.title}\n{item.snippet}", source_url=url
+                    candidate = ContestAnalyzer(self.ai_provider).analyze(
+                        f"{item.title}\n{item.snippet}", url, item.title
                     )
-                    ai_res = self.ai_provider.generate_json(
-                        prompt, system_prompt=CONTEST_ANALYSIS_SYSTEM_PROMPT
-                    )
-                    candidate = dict(ai_res.data or {})
                     candidate["url"] = url
                     candidate["authority"] = authority
                     candidate["is_official_source"] = authority == "official"

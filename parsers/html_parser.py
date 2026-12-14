@@ -50,15 +50,16 @@ def extract_stage_dates(text: str) -> dict[str, str | None]:
     }
     patterns = {
         "registration_start": r"報名(?:開始|起日|時間)[^\n]{0,20}?((?:(?:19|20)\d{2}|\d{2,3})\s*[-/年.]\s*\d{1,2}\s*[-/月.]\s*\d{1,2})",
-        "deadline": r"(?:報名截止|截止日期|報名至)[^\n]{0,20}?((?:(?:19|20)\d{2}|\d{2,3})\s*[-/年.]\s*\d{1,2}\s*[-/月.]\s*\d{1,2})",
+        "deadline": r"\u5831\u540d(?:\u622a\u6b62(?:\u65e5\u671f|\u6642\u9593|\u65e5)?|\u81f3)[ \t\uff1a:\u70ba\u81f3\u6c11\u570b]*((?:(?:19|20)\d{2}|\d{2,3})\s*[-/年.]\s*\d{1,2}\s*[-/月.]\s*\d{1,2})",
         "submission_deadline": r"(?:作品繳交|交件截止|收件截止)[^\n]{0,20}?((?:(?:19|20)\d{2}|\d{2,3})\s*[-/年.]\s*\d{1,2}\s*[-/月.]\s*\d{1,2})",
         "preliminary_date": r"初賽(?:日期|時間)?[^\n]{0,20}?((?:(?:19|20)\d{2}|\d{2,3})\s*[-/年.]\s*\d{1,2}\s*[-/月.]\s*\d{1,2})",
         "semifinal_date": r"複賽(?:日期|時間)?[^\n]{0,20}?((?:(?:19|20)\d{2}|\d{2,3})\s*[-/年.]\s*\d{1,2}\s*[-/月.]\s*\d{1,2})",
         "final_date": r"決賽(?:日期|時間)?[^\n]{0,20}?((?:(?:19|20)\d{2}|\d{2,3})\s*[-/年.]\s*\d{1,2}\s*[-/月.]\s*\d{1,2})",
     }
     for key, pat in patterns.items():
-        if m := re.search(pat, text):
-            stages[key] = parse_taiwan_date(m.group(1))
+        values = {parse_taiwan_date(m.group(1)) for m in re.finditer(pat, text)}
+        if len(values) == 1:
+            stages[key] = values.pop()
     return stages
 
 
