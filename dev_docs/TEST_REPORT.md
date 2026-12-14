@@ -56,3 +56,6 @@
 - **真實外部 API 測試**：
   - Google Calendar API 真實同步：**BLOCKED**（缺少 `GOOGLE_SERVICE_ACCOUNT_JSON` 與 `GCAL_ID_*`）
   - Gemini API 真實呼叫：**BLOCKED**（尚未提供 `GEMINI_API_KEY`）
+
+## O11 2026-12-14
+.venv312 pytest -v，67 passed in 15.26s。外部 API 與日曆採模擬，未驗證實際寫入。
