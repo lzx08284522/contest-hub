@@ -52,6 +52,9 @@ jobs:
       - name: 執行爬蟲（單一來源失敗不中斷；若遭封鎖會記錄於日誌）
         run: python crawler.py --rotate 5
 
+      - name: 比對官方公告和已校對日期（不使用付費 API）
+        run: python -m discovery.review
+
       - name: 匯出靜態 JSON 與 iCalendar (.ics)
         run: python export.py --skip-catalog
 
@@ -74,12 +77,3 @@ jobs:
           else
             echo "docs/data 無變動，略過 commit。"
           fi
-
-      - name: 僅於另行授權後同步指定 Google 行事曆
-        if: vars.CONTEST_PUBLISH == 'true' && vars.CONTEST_GCAL == 'true' && github.ref == 'refs/heads/main'
-        env:
-          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
-          GCAL_ID_JUNIOR: ${{ secrets.GCAL_ID_JUNIOR }}
-          GCAL_ID_SENIOR: ${{ secrets.GCAL_ID_SENIOR }}
-          GCAL_ID_VOCATIONAL: ${{ secrets.GCAL_ID_VOCATIONAL }}
-        run: python gcal_sync.py
