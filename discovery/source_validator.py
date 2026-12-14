@@ -13,7 +13,6 @@ USER_AGENT = "ContestHubBot/1.0 (+https://github.com/lzx08284522/contest-hub)"
 OFFICIAL_SUFFIXES = (
     ".gov.tw",
     ".edu.tw",
-    ".org.tw",
     ".nat.gov.tw",
 )
 
@@ -54,10 +53,12 @@ class SourceValidator:
                 if resp.status_code == 200:
                     rp.parse(resp.text.splitlines())
                     self._robots_cache[origin] = rp
-                else:
+                elif resp.status_code == 404:
                     self._robots_cache[origin] = None
-            except Exception:
-                self._robots_cache[origin] = None
+                else:
+                    return False, "robots.txt 無法確認"
+            except requests.RequestException:
+                return False, "robots.txt 讀取失敗"
 
         rp = self._robots_cache[origin]
         if rp is not None and not rp.can_fetch(USER_AGENT, url):

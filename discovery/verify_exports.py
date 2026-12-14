@@ -33,5 +33,22 @@ def verify(folder, today=None):
     return len(rows), len(events), len(upcoming["items"])
 
 
+def check_retention(previous, latest):
+    current = {r["url"]: r for r in latest}
+    for row in previous:
+        new = current.get(row["url"])
+        if not new or new["id"] != row["id"]:
+            raise ValueError("Missing or reassigned contest")
+        if row.get("deadline") and not new.get("deadline") and new.get("deadline_source") != "manual":
+            raise ValueError("Lost deadline without manual correction")
+
+
 if __name__ == "__main__":
-    print(verify(Path(__file__).resolve().parents[1] / "docs/data"))
+    import subprocess
+    import sys
+    folder = Path(__file__).resolve().parents[1] / "docs/data"
+    print(verify(folder))
+    if "--against-head" in sys.argv:
+        original = subprocess.check_output(["git", "show", "HEAD:docs/data/contests.json"])
+        check_retention(json.loads(original)["items"],
+                        json.loads((folder / "contests.json").read_text("utf8"))["items"])

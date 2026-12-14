@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 
-{% block title %}競賽列表 - 全國國高中職升學競賽整合網站{% endblock %}
+{% block title %}競賽列表 - 全國國中、高中及高職升學競賽整合網站{% endblock %}
 
 {% block content %}
 <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
   <div>
-    <h1 class="h4 mb-1">全國國高中職升學競賽一覽</h1>
+    <h1 class="h4 mb-1">全國國中、高中及高職升學競賽一覽</h1>
     <p class="text-muted small mb-0">共找到 <strong>{{ rows|length }}</strong> 筆競賽公告</p>
   </div>
   {% if not config.PUBLIC_MODE %}<a href="{{ url_for('add_contest') }}" class="btn btn-outline-primary btn-sm align-self-start align-self-md-center">

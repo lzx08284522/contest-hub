@@ -59,3 +59,10 @@
 
 ## O11 2026-12-14
 .venv312 pytest -v，67 passed in 15.26s。外部 API 與日曆採模擬，未驗證實際寫入。
+
+## Stage P 本機驗收 2026-12-14
+
+- .venv312 pytest -v 完整回歸 76 passed in 25.89s。最後調整 Flask 本機資料來源後，新增私密性檢查與兩組受影響操作測試共 3 passed。未將重疊測試累加。
+- 本機 Waitress 5050 的十個路由均回應 200。JSON 142 筆且 private, no-store，ICS 與 upcoming 各五筆。5000 為先前啟動的舊程序，請使用 5050。
+- 公開快照 138 筆，未知截止 127 筆，尚未截止 5 筆。正修官網直接 HTTP 讀取報名期限成功。三個人工資料項目因 robots 無法確認而略過。音樂比賽來源一頁 8 則公告、1 筆截止日，經 Mock 探索流程處理八筆，未寫入正式資料。
+- 模擬 Google Calendar 與 AI。無真實外部寫入。Docker CLI 不可用，僅完成設定與本機 WSGI 驗收。未跑雲端 Actions。PyMuPDF 的 fitz 相容匯入有棄用警告。

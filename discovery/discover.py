@@ -101,9 +101,11 @@ class DiscoveryPipeline:
                     candidate = ContestAnalyzer(self.ai_provider).analyze(
                         f"{item.title}\n{item.snippet}", url, item.title
                     )
+                    candidate["title"] = item.title
                     candidate["url"] = url
                     candidate["authority"] = authority
                     candidate["is_official_source"] = authority == "official"
+                    candidate["verification_status"] = "unverified"
                     if authority != "official" and candidate.get("admission_tier") == "A":
                         # 第三方網站不得作為正式升學採計的唯一依據
                         candidate["admission_tier"] = "D"

@@ -1,11 +1,12 @@
 (() => {
   const isFlask = ["/dashboard", "/calendar", "/settings", "/favorites", "/portfolio", "/"].includes(location.pathname) || location.pathname.startsWith("/portfolio/");
+  const backend = document.querySelector('meta[name="contest-backend"]')?.content;
   const links = {
     dashboard: isFlask ? "/dashboard" : "dashboard.html",
     explore: isFlask ? "/" : "index.html",
     calendar: isFlask ? "/calendar" : "calendar.html",
     recommend: isFlask ? "/settings" : "settings.html",
-    portfolio: isFlask ? "/portfolio" : "http://127.0.0.1:5000/portfolio",
+    portfolio: isFlask ? "/portfolio" : (backend?.startsWith("https://") ? new URL("/portfolio", backend).href : null),
     favorites: isFlask ? "/favorites" : "favorites.html",
   };
 
@@ -19,6 +20,7 @@
     }
     document.querySelectorAll("[data-ch-link]").forEach((el) => {
       const key = el.getAttribute("data-ch-link");
+      if (key === "portfolio" && !links[key]) { el.hidden = true; el.removeAttribute("href"); return; }
       if (links[key]) el.setAttribute("href", links[key]);
     });
   });

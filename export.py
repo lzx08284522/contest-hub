@@ -559,6 +559,7 @@ def main():
         action="store_true",
         help="僅合併 data/manual.csv 進 contests.db",
     )
+    parser.add_argument("--skip-catalog", action="store_true", help="略過無當期截止日的年度目錄匯入")
     args = parser.parse_args()
 
     if args.restore:
@@ -576,7 +577,7 @@ def main():
         print(f"manual.csv 合併完成 → 新增 {stats['inserted']} 筆、更新 {stats['updated']} 筆")
         return
 
-    res = export_all()
+    res = export_all(catalog_csv=None if args.skip_catalog else CATALOG_CSV)
     if not res["skipped"]:
         print(
             f"匯出完成 → 共 {res['total']} 筆（狀態分布：{res['status_counts']}；"

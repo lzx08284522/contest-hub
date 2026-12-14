@@ -519,6 +519,20 @@ def docs_static_asset(filename: str):
 
 @app.route("/data/<path:filename>")
 def docs_data_file(filename: str):
+    # Keep local additions out of the public Pages snapshot.
+    if (not app.config["PUBLIC_MODE"] and request.remote_addr in {"127.0.0.1", "::1"}
+            and filename in {"contests.json", "contests.ics"}):
+        from export import _fetch_all_rows, build_contests_payload, build_ics
+        rows = _fetch_all_rows()
+        if filename == "contests.json":
+            with db.conn() as conn:
+                modified = conn.execute("SELECT MAX(updated_at) FROM contests").fetchone()[0]
+            response = jsonify(build_contests_payload(rows, generated_at=modified or "未知"))
+        else:
+            response = app.response_class(build_ics(rows), mimetype="text/calendar")
+            response.headers["Content-Disposition"] = "attachment; filename=contests.ics"
+        response.headers["Cache-Control"] = "private, no-store"
+        return response
     target = (DOCS_DIR / "data" / filename).resolve()
     if not target.is_relative_to((DOCS_DIR / "data").resolve()) or not target.is_file():
         abort(404)
