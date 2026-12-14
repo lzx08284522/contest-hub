@@ -1,3 +1,7 @@
+## 2026-12-14 O0 — 修復行事曆溢出與雙環境導覽，離線 Chromium 雙尺寸六頁及 UI 測試 4 passed
+
+下一步 O1 整合官方來源。使用 .venv312，未授權外部寫入、部署及推送。
+
 # Contest Hub — 開發任務清單 (TASKS.md)
 
 ## Stage A～D：基礎擴充、ICS、Google Calendar 與監控

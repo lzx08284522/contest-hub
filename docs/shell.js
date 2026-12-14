@@ -1,5 +1,5 @@
 (() => {
-  const isFlask = location.port === "5000" || location.pathname.startsWith("/dashboard") || location.pathname.startsWith("/calendar") || location.pathname.startsWith("/settings") || location.pathname.startsWith("/favorites") || location.pathname.startsWith("/portfolio");
+  const isFlask = ["/dashboard", "/calendar", "/settings", "/favorites", "/portfolio", "/"].includes(location.pathname) || location.pathname.startsWith("/portfolio/");
   const links = {
     dashboard: isFlask ? "/dashboard" : "dashboard.html",
     explore: isFlask ? "/" : "index.html",

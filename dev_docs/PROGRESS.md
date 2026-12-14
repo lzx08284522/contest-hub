@@ -1,3 +1,7 @@
+## 2026-12-14 O0 — 修復行事曆溢出與雙環境導覽，離線 Chromium 雙尺寸六頁及 UI 測試 4 passed
+
+下一步 O1 整合官方來源。使用 .venv312，未授權外部寫入、部署及推送。
+
 # Contest Hub — 開發進度 (PROGRESS.md)
 
 - **目前 Stage**：**Stage A～K 全部可執行任務已完成**（所有本機驗證通過，未自行 Push）
