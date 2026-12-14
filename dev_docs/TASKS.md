@@ -1,3 +1,7 @@
+## 2026-12-14 T1 — Trace. Flutter 五頁、FastAPI 與本機隔離、Supabase 遷移，84 passed
+
+下一步 T2 私人證據與匯出，雲端驗收待設定，見 TRACE_RUN.md。使用 .venv312，未授權外部寫入、部署及推送。
+
 ## 2026-12-14 T0 — Trace. PRD 原文、架構、ERD、API、重用盤點及路線圖，舊站 82 passed
 
 下一步 T1 平行新增 FastAPI、Flutter、遷移，不改舊站。Gemini 402 禁用。使用 .venv312，未授權外部寫入、部署及推送。

@@ -7,3 +7,6 @@
 - Gemini 兩種生成操作皆回傳 402，停止實際呼叫。Tavily 真實查詢已驗證。
 - 初始環境未發現 Flutter、Dart、ADB、Supabase CLI、Docker、PostgreSQL 或 Supabase 設定。僅在專案內準備 SDK，不變更系統 PATH。
 - 後續須逐項區分本機可用、真實雲端通過、待授權及待實機。
+
+## T1 本機基礎
+Flutter 3.50.3 SHA-256 驗證與 Web 建置完成，五頁連接 FastAPI，雙帳號 CRUD、跨帳號拒絕、版本歷史已驗。PostgreSQL 遷移在 PGlite 搭配測試用 Auth 與 Storage schema 通過。雲端 Supabase、Android、iOS 待驗。中文路徑造成 shader compiler 崩潰，build_trace.ps1 採用暫存 ASCII 路徑。

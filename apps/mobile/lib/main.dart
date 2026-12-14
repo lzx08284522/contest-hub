@@ -1,0 +1,697 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import 'api.dart';
+
+void main() => runApp(const TraceApp());
+
+class TraceApp extends StatefulWidget {
+  const TraceApp({super.key});
+  @override
+  State<TraceApp> createState() => _TraceAppState();
+}
+
+class _TraceAppState extends State<TraceApp> {
+  ThemeMode theme = ThemeMode.system;
+  @override
+  Widget build(BuildContext context) {
+    ThemeData style(Brightness b) => ThemeData(
+      useMaterial3: true,
+      splashFactory: InkRipple.splashFactory,
+      brightness: b,
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: const Color(0xff006b58),
+        brightness: b,
+      ),
+      inputDecorationTheme: const InputDecorationTheme(
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.all(Radius.circular(16)),
+        ),
+      ),
+    );
+    return MaterialApp(
+      title: 'Trace.',
+      debugShowCheckedModeBanner: false,
+      theme: style(Brightness.light),
+      darkTheme: style(Brightness.dark),
+      themeMode: theme,
+      home: Workspace(
+        onTheme: (dark) =>
+            setState(() => theme = dark ? ThemeMode.dark : ThemeMode.light),
+      ),
+    );
+  }
+}
+
+class Workspace extends StatefulWidget {
+  const Workspace({super.key, required this.onTheme});
+  final ValueChanged<bool> onTheme;
+  @override
+  State<Workspace> createState() => _WorkspaceState();
+}
+
+class _WorkspaceState extends State<Workspace> {
+  final api = TraceApi();
+  int tab = 0;
+  String email = '', password = '', query = '', filter = '';
+  bool busy = false, signup = false;
+  Map<String, List<RowData>> rows = {};
+  RowData profile = {};
+  List<RowData> list(String k) => rows[k] ?? [];
+  DateTime day = DateTime.now();
+  void message(String text) {
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+    }
+  }
+
+  Future<void> run(Future<void> Function() work) async {
+    if (busy) return;
+    setState(() => busy = true);
+    try {
+      await work();
+    } catch (e) {
+      message(
+        e.toString().startsWith('Exception: ')
+            ? e.toString().substring(11)
+            : '無法連線，請確認服務已啟動',
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          busy = false;
+          if (api.token == null) {
+            rows.clear();
+            profile = {};
+            tab = 0;
+            password = '';
+            query = '';
+            filter = '';
+          }
+        });
+      }
+    }
+  }
+
+  Future<void> reload() async {
+    final data = <String, List<RowData>>{};
+    for (final k in [
+      'projects',
+      'records',
+      'calendar',
+      'enrollments',
+      'goals',
+      'opportunities',
+    ]) {
+      data[k] = (await api.call(k) as List).cast<RowData>();
+    }
+    profile = await api.call('profile');
+    rows = data;
+  }
+
+  void login() => run(() async {
+    final data = await api.call(
+      'auth/${signup ? 'register' : 'login'}',
+      method: 'POST',
+      body: {'email': email.trim(), 'password': password},
+    );
+    if (data['confirmation_required'] == true) {
+      message('請先到信箱確認，再登入');
+      return;
+    }
+    api.token = data['access_token'];
+    password = '';
+    await reload();
+  });
+  Widget loginPage() => Scaffold(
+    body: SafeArea(
+      child: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(26),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 400),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Icon(Icons.route_rounded, size: 55),
+                const SizedBox(height: 12),
+                Text(
+                  'Trace.',
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.displayMedium?.copyWith(
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: -2,
+                  ),
+                ),
+                const Text('高中生 AI 學習歷程整合平台', textAlign: TextAlign.center),
+                const SizedBox(height: 36),
+                TextField(
+                  key: const Key('email'),
+                  keyboardType: TextInputType.emailAddress,
+                  onChanged: (v) => email = v,
+                  decoration: const InputDecoration(labelText: '電子郵件'),
+                ),
+                const SizedBox(height: 14),
+                TextField(
+                  key: const Key('password'),
+                  obscureText: true,
+                  onChanged: (v) => password = v,
+                  onSubmitted: (_) => login(),
+                  decoration: const InputDecoration(labelText: '密碼（至少 10 字元）'),
+                ),
+                const SizedBox(height: 24),
+                FilledButton(
+                  onPressed: busy ? null : login,
+                  child: Text(signup ? '建立帳號' : '登入'),
+                ),
+                TextButton(
+                  onPressed: busy
+                      ? null
+                      : () => setState(() => signup = !signup),
+                  child: Text(signup ? '已有帳號，返回登入' : '第一次使用？註冊帳號'),
+                ),
+                if (busy) const LinearProgressIndicator(),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+  String date(DateTime d) => d.toIso8601String().substring(0, 10);
+  String local(String value) => date(DateTime.parse(value).toLocal());
+  List<RowData> get upcoming =>
+      list('opportunities')
+          .where(
+            (x) =>
+                (x['deadline'] ?? '').toString().compareTo(
+                  date(DateTime.now()),
+                ) >=
+                0,
+          )
+          .toList()
+        ..sort((a, b) => a['deadline'].compareTo(b['deadline']));
+  Future<void> edit(String kind, {RowData? old}) async {
+    final names = {
+      'records': '學習紀錄',
+      'projects': '專案',
+      'calendar': '日曆事件',
+      'goals': '升學目標',
+      'profile': '個人資料',
+    };
+    final fields = <String, String>{
+      if (kind == 'goals') ...{
+        'university': '目標大學',
+        'department': '科系',
+        'channel': '管道',
+      } else if (kind == 'profile') ...{
+        'display_name': '暱稱',
+        'school': '學校',
+        'grade': '年級',
+      } else
+        'title': '標題',
+      if (kind == 'projects') 'description': '說明',
+      if (kind == 'records') ...{
+        'raw_text': '原始紀錄',
+        'learning': '學到什麼',
+        'problem': '困難',
+        'solution': '解決方法',
+        'outcome': '成果',
+        'reflection': '反思',
+        'tags': '能力標籤，以逗號分隔',
+      },
+    };
+    final doc = RowData.from(old ?? {})..remove('id');
+    final at = kind == 'records' ? 'occurred_at' : 'starts_at';
+    var when = doc[at] != null
+        ? DateTime.parse(doc[at]).toLocal()
+        : kind == 'calendar'
+        ? day
+        : DateTime.now();
+    final action = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (c) => StatefulBuilder(
+        builder: (c, refresh) => SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(
+            20,
+            0,
+            20,
+            MediaQuery.viewInsetsOf(c).bottom + 30,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(names[kind]!, style: Theme.of(c).textTheme.headlineSmall),
+              if (['records', 'calendar'].contains(kind))
+                ListTile(
+                  leading: const Icon(Icons.event),
+                  title: Text(
+                    '${date(when)}  ${TimeOfDay.fromDateTime(when).format(c)}',
+                  ),
+                  onTap: () async {
+                    final d = await showDatePicker(
+                      context: c,
+                      firstDate: DateTime(2000),
+                      lastDate: DateTime(2100),
+                      initialDate: when,
+                    );
+                    if (d == null || !c.mounted) return;
+                    final t = await showTimePicker(
+                      context: c,
+                      initialTime: TimeOfDay.fromDateTime(when),
+                    );
+                    if (t != null && c.mounted) {
+                      refresh(
+                        () => when = DateTime(
+                          d.year,
+                          d.month,
+                          d.day,
+                          t.hour,
+                          t.minute,
+                        ),
+                      );
+                    }
+                  },
+                ),
+              if (kind == 'records' || kind == 'calendar')
+                DropdownButtonFormField<String>(
+                  initialValue: doc['project_id'],
+                  decoration: const InputDecoration(labelText: '所屬專案'),
+                  isExpanded: true,
+                  items: [
+                    const DropdownMenuItem(value: null, child: Text('未指定')),
+                    for (final p in list('projects'))
+                      DropdownMenuItem<String>(
+                        value: p['id'],
+                        child: Text(p['title']),
+                      ),
+                  ],
+                  onChanged: (v) => doc['project_id'] = v,
+                ),
+              for (final f in fields.entries)
+                Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: TextFormField(
+                    initialValue: f.key == 'tags'
+                        ? (doc[f.key] ?? []).join('，')
+                        : doc[f.key] ?? '',
+                    decoration: InputDecoration(labelText: f.value),
+                    minLines: f.key == 'raw_text' ? 3 : 1,
+                    maxLines: 6,
+                    onChanged: (v) => doc[f.key] = f.key == 'tags'
+                        ? v
+                              .split(RegExp('[，,]'))
+                              .map((s) => s.trim())
+                              .where((s) => s.isNotEmpty)
+                              .toSet()
+                              .toList()
+                        : v,
+                  ),
+                ),
+              if (kind == 'records')
+                SwitchListTile(
+                  title: const Text('保留為草稿'),
+                  value: doc['draft'] ?? true,
+                  onChanged: (v) => refresh(() => doc['draft'] = v),
+                ),
+              if (kind == 'calendar' || kind == 'projects')
+                DropdownButtonFormField<String>(
+                  initialValue:
+                      doc['status'] ??
+                      (kind == 'calendar' ? 'planned' : 'active'),
+                  items: const [
+                    DropdownMenuItem(value: 'planned', child: Text('待參加')),
+                    DropdownMenuItem(value: 'active', child: Text('進行中')),
+                    DropdownMenuItem(value: 'done', child: Text('已完成')),
+                  ],
+                  onChanged: (v) => doc['status'] = v,
+                ),
+              const SizedBox(height: 18),
+              FilledButton(
+                onPressed: () => Navigator.pop(c, 'save'),
+                child: const Text('儲存'),
+              ),
+              if (old != null && kind != 'profile')
+                TextButton(
+                  onPressed: () async {
+                    final ok = await showDialog<bool>(
+                      context: c,
+                      builder: (d) => AlertDialog(
+                        title: const Text('確定刪除？'),
+                        content: const Text('相關證據也會移除。'),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.pop(d, false),
+                            child: const Text('取消'),
+                          ),
+                          TextButton(
+                            onPressed: () => Navigator.pop(d, true),
+                            child: const Text('刪除'),
+                          ),
+                        ],
+                      ),
+                    );
+                    if (ok == true && c.mounted) Navigator.pop(c, 'delete');
+                  },
+                  child: const Text('刪除'),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (action == null) return;
+    if (kind == 'records' || kind == 'calendar') {
+      doc[at] = when.toUtc().toIso8601String();
+    }
+    await run(() async {
+      final path = kind == 'profile' || old == null
+          ? kind
+          : '$kind/${old['id']}';
+      await api.call(
+        path,
+        method: action == 'delete'
+            ? 'DELETE'
+            : old == null
+            ? 'POST'
+            : 'PUT',
+        body: action == 'delete' ? null : doc,
+      );
+      await reload();
+    });
+  }
+
+  Widget section(String title, {VoidCallback? add}) => Padding(
+    padding: const EdgeInsets.only(top: 18, bottom: 8),
+    child: Row(
+      children: [
+        Expanded(
+          child: Text(
+            title,
+            style: Theme.of(context).textTheme.titleLarge
+                ?.copyWith(fontWeight: FontWeight.bold),
+          ),
+        ),
+        if (add != null)
+          IconButton(
+            onPressed: add,
+            icon: const Icon(Icons.add_circle_outline),
+          ),
+      ],
+    ),
+  );
+  Widget entry(String kind, RowData row) => Card(
+    elevation: 0,
+    child: ListTile(
+      title: Text(row['title'] ?? row['university']),
+      subtitle: Text(
+        switch (kind) {
+          'records' =>
+            '${local(row['occurred_at'])} · ${row['draft'] ? '草稿' : '已整理'}\n${row['raw_text']}',
+          'calendar' => '${local(row['starts_at'])} · ${status(row['status'])}',
+          'projects' => status(row['status']),
+          _ => row['department'] ?? '',
+        },
+        maxLines: 3,
+        overflow: TextOverflow.ellipsis,
+      ),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: () => edit(kind, old: row),
+    ),
+  );
+  String status(String? s) =>
+      {'planned': '待參加', 'active': '進行中', 'done': '已完成'}[s] ?? '';
+  Widget opportunity(RowData o) {
+    final saved = list('enrollments')
+        .where((r) => r['opportunity_id'] == o['id'])
+        .firstOrNull;
+    return Card(
+      elevation: 0,
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(o['title'], style: Theme.of(context).textTheme.titleMedium),
+            Text('${o['level'] ?? '學制待確認'} · ${o['deadline'] ?? '截止日未知'}'),
+            if ((o['summary'] ?? '').isNotEmpty)
+              Text(o['summary'], maxLines: 3, overflow: TextOverflow.ellipsis),
+            Wrap(
+              children: [
+                TextButton(
+                  onPressed: () async {
+                    final u = Uri.tryParse(o['url'] ?? '');
+                    if (u != null && ['https', 'http'].contains(u.scheme)) {
+                      await launchUrl(u);
+                    }
+                  },
+                  child: const Text('官方公告'),
+                ),
+                IconButton(
+                  tooltip: '收藏',
+                  icon: Icon(
+                    saved == null ? Icons.bookmark_border : Icons.bookmark,
+                  ),
+                  onPressed: () => run(() async {
+                    if (saved != null) {
+                      await api.call(
+                        'enrollments/${saved['id']}',
+                        method: 'DELETE',
+                      );
+                    } else {
+                      await api.call(
+                        'enrollments',
+                        method: 'POST',
+                        body: {'opportunity_id': o['id']},
+                      );
+                    }
+                    await reload();
+                  }),
+                ),
+                if (o['deadline'] != null)
+                  IconButton(
+                    tooltip: '加入個人日曆',
+                    icon: const Icon(Icons.event_available),
+                    onPressed: () => run(() async {
+                      await api.call(
+                        'calendar',
+                        method: 'POST',
+                        body: {
+                          'title': '截止｜${o['title']}',
+                          'starts_at': "${o['deadline']}T00:00:00+08:00",
+                          'kind': 'deadline',
+                          'opportunity_id': o['id'],
+                        },
+                      );
+                      await reload();
+                      message('已加入個人日曆，實際截止時間請看公告');
+                    }),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  List<Widget> content() {
+    final rec = list('records'),
+        projects = list('projects'),
+        events = list('calendar');
+    final today = events.where(
+      (r) => local(r['starts_at']) == date(DateTime.now()),
+    );
+    switch (tab) {
+      case 0:
+        return [
+          Container(
+            padding: const EdgeInsets.all(22),
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.primaryContainer,
+              borderRadius: BorderRadius.circular(26),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(date(DateTime.now())),
+                const SizedBox(height: 10),
+                Text(
+                  '今天，留下什麼收穫？',
+                  style: Theme.of(context).textTheme.headlineSmall
+                      ?.copyWith(fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  '${rec.length} 筆紀錄   ·   ${projects.length} 個專案   ·   ${today.length} 項日程',
+                ),
+                const SizedBox(height: 14),
+                FilledButton.icon(
+                  onPressed: () => edit('records'),
+                  icon: const Icon(Icons.edit_note),
+                  label: const Text('快速紀錄'),
+                ),
+              ],
+            ),
+          ),
+          section('今日任務', add: () => edit('calendar')),
+          if (today.isEmpty) const Text('今天還沒有安排'),
+          for (final x in today) entry('calendar', x),
+          section('進行中的專案', add: () => edit('projects')),
+          for (final x in projects.where((r) => r['status'] == 'active'))
+            entry('projects', x),
+          section('最近紀錄'),
+          for (final x in rec.take(3)) entry('records', x),
+          section('近期截止'),
+          for (final o in upcoming.take(3)) opportunity(o),
+        ];
+      case 1:
+        return [
+          CalendarDatePicker(
+            initialDate: day,
+            firstDate: DateTime(2000),
+            lastDate: DateTime(2100),
+            onDateChanged: (d) => setState(() => day = d),
+          ),
+          section(date(day), add: () => edit('calendar')),
+          for (final x in events.where(
+            (x) => local(x['starts_at']) == date(day),
+          ))
+            entry('calendar', x),
+          for (final x in rec.where(
+            (x) => local(x['occurred_at']) == date(day),
+          ))
+            entry('records', x),
+          section('所有日程'),
+          for (final x in events) entry('calendar', x),
+        ];
+      case 2:
+        return [
+          section('個人專案', add: () => edit('projects')),
+          for (final x in projects) entry('projects', x),
+          section('學習時間軸', add: () => edit('records')),
+          TextField(
+            decoration: const InputDecoration(labelText: '標題、內容或能力標籤'),
+            onChanged: (v) => setState(() => filter = v),
+          ),
+          for (final x in rec.where((e) => e.toString().contains(filter)))
+            entry('records', x),
+        ];
+      case 3:
+        return [
+          TextField(
+            decoration: const InputDecoration(
+              prefixIcon: Icon(Icons.search),
+              labelText: '搜尋活動、科別或主辦單位',
+            ),
+            onChanged: (v) => setState(() => query = v),
+          ),
+          section('我的收藏'),
+          for (final o in list('opportunities').where(
+            (o) =>
+                list('enrollments').any((r) => r['opportunity_id'] == o['id']),
+          ))
+            opportunity(o),
+          section(query.isEmpty ? '近期截止' : '搜尋結果'),
+          for (final o
+              in query.isEmpty
+                  ? upcoming
+                  : list('opportunities')
+                        .where((x) => x.toString().contains(query)))
+            opportunity(o),
+        ];
+      default:
+        return [
+          ListTile(
+            leading: const Icon(Icons.person_outline),
+            title: Text(profile['display_name'] ?? '個人資料'),
+            subtitle: Text(
+              '${profile['school'] ?? ''} ${profile['grade'] ?? ''}',
+            ),
+            trailing: const Icon(Icons.edit_outlined),
+            onTap: () => edit('profile', old: profile),
+          ),
+          SwitchListTile(
+            title: const Text('深色模式'),
+            value: Theme.of(context).brightness == Brightness.dark,
+            onChanged: widget.onTheme,
+          ),
+          section('升學目標', add: () => edit('goals')),
+          for (final x in list('goals')) entry('goals', x),
+          TextButton(
+            onPressed: () => run(() async {
+              try {
+                await api.call('auth/logout', method: 'POST');
+              } finally {
+                api.token = null;
+              }
+            }),
+            child: const Text('登出'),
+          ),
+        ];
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (api.token == null) return loginPage();
+    const names = ['首頁', '日曆', '歷程', '探索', '個人'];
+    const icons = [
+      Icons.home_outlined,
+      Icons.calendar_month_outlined,
+      Icons.timeline,
+      Icons.explore_outlined,
+      Icons.person_outline,
+    ];
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          tab == 0 ? 'Trace.' : names[tab],
+          style: const TextStyle(fontWeight: FontWeight.w900),
+        ),
+        actions: [
+          IconButton(
+            onPressed: busy ? null : () => run(reload),
+            icon: const Icon(Icons.refresh),
+          ),
+        ],
+      ),
+      body: Column(
+        children: [
+          if (busy) const LinearProgressIndicator(),
+          Expanded(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 740),
+                child: ListView(
+                  key: ValueKey(tab),
+                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 90),
+                  children: content(),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: busy ? null : () => edit('records'),
+        child: const Icon(Icons.add),
+      ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: tab,
+        onDestinationSelected: (i) => setState(() {
+          tab = i;
+          filter = '';
+          query = '';
+        }),
+        destinations: [
+          for (int i = 0; i < 5; i++)
+            NavigationDestination(icon: Icon(icons[i]), label: names[i]),
+        ],
+      ),
+    );
+  }
+}

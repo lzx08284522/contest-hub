@@ -69,3 +69,6 @@
 
 ## Trace T0 2026-12-14
 舊站基線 .venv312 pytest -v，82 passed in 24.17s。無外部生成或行事曆寫入。
+
+## Trace T1
+pytest -v 84 passed，TestClient 對 httpx 有棄用提示。Flutter widget 1 passed，dart analyze 無問題，Web release 編譯成功。node tests/trace_rls.mjs 驗證跨帳號與 FK。
