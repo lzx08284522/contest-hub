@@ -212,7 +212,7 @@ def merge_manual_csv(csv_path: Path = MANUAL_CSV) -> dict:
             electronics_related = (r.get("electronics_related") or "").strip()
             if electronics_related not in ("是", "否"):
                 electronics_related = is_electronics_related(text)
-            adm_by_level = admission_notes_by_level(text, levels)
+            unknown = "升學採計未核實，請以當年度招生簡章為準。"
 
             row = {
                 "title": title,
@@ -224,9 +224,10 @@ def merge_manual_csv(csv_path: Path = MANUAL_CSV) -> dict:
                 "levels": levels,
                 "level_reason": level_reason,
                 "category": category,
-                "admission": admission_notes(text),
-                "admission_junior": adm_by_level["junior"],
-                "admission_senior": adm_by_level["senior"],
+                "admission": unknown,
+                "eligibility": (r.get("eligibility") or "").strip(),
+                "admission_junior": unknown,
+                "admission_senior": unknown,
                 "summary": summary[:300],
                 "source": "manual.csv",
                 "deadline_source": "manual",

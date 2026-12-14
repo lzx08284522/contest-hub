@@ -7,7 +7,7 @@ X-WR-CALNAME:全國升學競賽截止日（全部）
 X-WR-TIMEZONE:Asia/Taipei
 BEGIN:VEVENT
 UID:contest-55c4cb96242e990e@contest-hub
-DTSTAMP:20261214T064624Z
+DTSTAMP:20261214T071321Z
 DTSTART;VALUE=DATE:20261225
 DTEND;VALUE=DATE:20261226
 SUMMARY:[截止] 決賽報名系統開放時間：【115 年11 月20 日 
@@ -34,17 +34,48 @@ TRIGGER:-P1D
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
+UID:contest-7ac204f17b0a765c@contest-hub
+DTSTAMP:20261214T071321Z
+DTSTART;VALUE=DATE:20270105
+DTEND;VALUE=DATE:20270106
+SUMMARY:[截止] 景文科技大學2027全國高中職專題競賽
+DESCRIPTION:主辦單位：景文科技大學智慧創新學院\n適用學
+ 制：高中高職皆可（專題/創意）\n升學關聯：升學採計
+ 未核實，請以當年度招生簡章為準。\n原始連結：https://w
+ ww.fg.tp.edu.tw/view-doc/13/%E6%99%AF%E6%96%87%E7%A7%91%E6%8A%80%E5%A4%A7%
+ E5%AD%B8%E6%99%BA%E6%85%A7%E5%89%B5%E6%96%B0%E5%AD%B8%E9%99%A2%E3%80%8C%E6
+ %99%AF%E6%96%87%E7%A7%91%E6%8A%80%E5%A4%A7%E5%AD%B82027%E5%85%A8%E5%9C%8B%
+ E9%AB%98%E4%B8%AD%E8%81%B7%E5%B0%88%E9%A1%8C%E7%AB%B6%E8%B3%BD%E3%80%8D%E6
+ %B4%BB%E5%8B%95%E8%A8%88%E7%95%AB%E6%9B%B8.pdf
+URL:https://www.fg.tp.edu.tw/view-doc/13/%E6%99%AF%E6%96%87%E7%A7%91%E6%8A%
+ 80%E5%A4%A7%E5%AD%B8%E6%99%BA%E6%85%A7%E5%89%B5%E6%96%B0%E5%AD%B8%E9%99%A2
+ %E3%80%8C%E6%99%AF%E6%96%87%E7%A7%91%E6%8A%80%E5%A4%A7%E5%AD%B82027%E5%85%
+ A8%E5%9C%8B%E9%AB%98%E4%B8%AD%E8%81%B7%E5%B0%88%E9%A1%8C%E7%AB%B6%E8%B3%BD
+ %E3%80%8D%E6%B4%BB%E5%8B%95%E8%A8%88%E7%95%AB%E6%9B%B8.pdf
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:景文科技大學2027全國高中職專題競賽 將於 7 天
+ 後截止
+TRIGGER:-P7D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:景文科技大學2027全國高中職專題競賽 將於明天
+ 截止
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
 UID:contest-fe39753e7e2db022@contest-hub
-DTSTAMP:20261214T064624Z
+DTSTAMP:20261214T071321Z
 DTSTART;VALUE=DATE:20270114
 DTEND;VALUE=DATE:20270115
 SUMMARY:[截止] 115學年度全國科技教育創意實作競賽（科技
  任務組）
 DESCRIPTION:主辦單位：教育部國民及學前教育署\n適用學制
- ：國中（專題/創意）\n升學關聯：可作為學習歷程「多
- 元表現」或「專題實作」之競賽紀錄參考（僅供參考，
- 請以當年度簡章為準）\n原始連結：https://cirn.k12ea.gov.tw/W
- eb1240/index.aspx
+ ：國中（專題/創意）\n升學關聯：升學採計未核實，請
+ 以當年度招生簡章為準。\n原始連結：https://cirn.k12ea.gov.t
+ w/Web1240/index.aspx
 URL:https://cirn.k12ea.gov.tw/Web1240/index.aspx
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -60,16 +91,37 @@ TRIGGER:-P1D
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
+UID:contest-eca1e5614aba9766@contest-hub
+DTSTAMP:20261214T071321Z
+DTSTART;VALUE=DATE:20270215
+DTEND;VALUE=DATE:20270216
+SUMMARY:[截止] 2027諾貝爾大師國際發明展
+DESCRIPTION:主辦單位：諾貝爾國際發明協會\n適用學制：跨
+ 學制（專題/創意）\n升學關聯：升學採計未核實，請以
+ 當年度招生簡章為準。\n原始連結：https://www.nobelinvention.
+ com/awards.html
+URL:https://www.nobelinvention.com/awards.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:2027諾貝爾大師國際發明展 將於 7 天後截止
+TRIGGER:-P7D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:2027諾貝爾大師國際發明展 將於明天截止
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
 UID:contest-543b928941264fb3@contest-hub
-DTSTAMP:20261214T064624Z
+DTSTAMP:20261214T071321Z
 DTSTART;VALUE=DATE:20270219
 DTEND;VALUE=DATE:20270220
 SUMMARY:[截止] 2027全國高中職學校專題製作競賽
 DESCRIPTION:主辦單位：正修科技大學\n適用學制：高中高職
- 皆可（專題/創意）\n升學關聯：可作為學習歷程「多元
- 表現」或「專題實作」之競賽紀錄參考（僅供參考，請
- 以當年度簡章為準）\n原始連結：https://academic.csu.edu.tw/p/
- 406-1007-30503%2Cr556.php?Lang=zh-tw
+ 皆可（專題/創意）\n升學關聯：升學採計未核實，請以
+ 當年度招生簡章為準。\n原始連結：https://academic.csu.edu.tw
+ /p/406-1007-30503%2Cr556.php?Lang=zh-tw
 URL:https://academic.csu.edu.tw/p/406-1007-30503%2Cr556.php?Lang=zh-tw
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -85,15 +137,14 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:contest-f7cfc0fe6888c1e7@contest-hub
-DTSTAMP:20261214T064624Z
+DTSTAMP:20261214T071321Z
 DTSTART;VALUE=DATE:20270310
 DTEND;VALUE=DATE:20270311
 SUMMARY:[截止] 115學年度第2學期全國高級中等學校閱讀心得
  寫作比賽
 DESCRIPTION:主辦單位：全國高級中等學校圖書館輔導團\n適
- 用學制：高中高職皆可（一般競賽）\n升學關聯：可作為
- 學習歷程「多元表現」或相關藝文／語文／語言能力佐
- 證（僅供參考，請以當年度簡章為準）\n原始連結：https:
+ 用學制：高中高職皆可（一般競賽）\n升學關聯：升學採
+ 計未核實，請以當年度招生簡章為準。\n原始連結：https:
  //www.shs.edu.tw/Customer/Information/OverIndex
 URL:https://www.shs.edu.tw/Customer/Information/OverIndex
 BEGIN:VALARM
@@ -110,16 +161,39 @@ TRIGGER:-P1D
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
+UID:contest-f798939f7c1ac96a@contest-hub
+DTSTAMP:20261214T071321Z
+DTSTART;VALUE=DATE:20270311
+DTEND;VALUE=DATE:20270312
+SUMMARY:[截止] 2027全國創意與智慧科技競賽暨AI協作挑戰賽
+DESCRIPTION:主辦單位：國立臺北教育大學資訊科學系\n適用
+ 學制：跨學制（程式/資訊）\n升學關聯：升學採計未核
+ 實，請以當年度招生簡章為準。\n原始連結：https://www.cac
+ et.org/web/2027creation/
+URL:https://www.cacet.org/web/2027creation/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:2027全國創意與智慧科技競賽暨AI協作挑戰賽 將
+ 於 7 天後截止
+TRIGGER:-P7D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:2027全國創意與智慧科技競賽暨AI協作挑戰賽 將
+ 於明天截止
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
 UID:contest-aceac92ea9444d10@contest-hub
-DTSTAMP:20261214T064624Z
+DTSTAMP:20261214T071321Z
 DTSTART;VALUE=DATE:20270315
 DTEND;VALUE=DATE:20270316
 SUMMARY:[截止] 115學年度第2學期全國高級中等學校小論文寫
  作比賽
 DESCRIPTION:主辦單位：全國高級中等學校圖書館輔導團\n適
- 用學制：高中高職皆可（一般競賽）\n升學關聯：可作為
- 學習歷程「多元表現」或相關藝文／語文／語言能力佐
- 證（僅供參考，請以當年度簡章為準）\n原始連結：https:
+ 用學制：高中高職皆可（一般競賽）\n升學關聯：升學採
+ 計未核實，請以當年度招生簡章為準。\n原始連結：https:
  //www.shs.edu.tw/Customer/Information/EssayIndex
 URL:https://www.shs.edu.tw/Customer/Information/EssayIndex
 BEGIN:VALARM

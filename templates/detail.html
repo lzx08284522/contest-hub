@@ -40,6 +40,7 @@
 
     <div class="mb-4">
       <h2 class="h6 fw-bold">競賽摘要</h2>
+      {% if item.eligibility %}<p>參賽資格　{{ item.eligibility }}</p>{% endif %}
       <p class="mb-0 text-body">{{ item.summary or '（尚無摘要，請點選下方原始連結查看官方完整簡章）' }}</p>
     </div>
 

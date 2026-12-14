@@ -10,6 +10,7 @@ import requests
 from crawler import HEADERS, TAIPEI_TZ, check_robots
 from discovery.directory import ROOT
 from parsers.bundle import parse_bundle
+from parsers.pdf_parser import extract_pdf_text
 from parsers.html_parser import parse_taiwan_date
 
 REGISTRATION = re.compile(
@@ -29,9 +30,25 @@ def verify_text(text, deadline):
     return evidence
 
 
+def reviewed_evidence(row, text):
+    quote = "".join((row.get("deadline_evidence") or "").split())
+    if not quote:
+        return verify_text(text, row["deadline"])
+    if quote not in "".join(text.split()):
+        return []
+    dates = re.findall(r"(?:20\d{2}|1\d{2})[年/.\-]\d{1,2}[月/.\-]\d{1,2}", quote)
+    if match := re.match(r"(\d{2})[.](\d{2})(20\d{2})/[A-Z]{3}報名截止", quote):
+        month, day, year = match.groups()
+        dates = [f"{year}-{month}-{day}"]
+    if dates and parse_taiwan_date(dates[-1]) == row["deadline"]:
+        return [quote]
+    return []
+
+
 def check(row):
     url = row["url"]
-    if not (urlsplit(url).hostname or "").endswith((".gov.tw", ".edu.tw")):
+    host = urlsplit(url).hostname or ""
+    if not (host.endswith((".gov.tw", ".edu.tw")) or host in {"www.nobelinvention.com", "www.cacet.org"}):
         return "review"
     ok, _, delay = check_robots(url)
     if not ok:
@@ -43,8 +60,8 @@ def check(row):
         raw = response.raw.read(2_000_001, decode_content=True)
         if len(raw) > 2_000_000:
             return "too_large"
-        page = parse_bundle(raw, url, {})
-        return verify_text(page["text"], row["deadline"]) or "review"
+        text = extract_pdf_text(raw) if raw.startswith(b"%PDF-") else parse_bundle(raw, url, {})["text"]
+        return reviewed_evidence(row, text) or "review"
 
 
 if __name__ == "__main__":
