@@ -6,6 +6,7 @@ import re
 from typing import Any
 
 import rules
+from discovery.lifecycle import lifecycle
 from ai.prompts import CONTEST_ANALYSIS_SYSTEM_PROMPT, build_contest_analysis_prompt
 from ai.provider import AIProvider, get_ai_provider
 from parsers.html_parser import extract_stage_dates
@@ -100,4 +101,5 @@ class ContestAnalyzer:
         data["official_url"] = source_url or None
         data["last_verified_at"] = None
         data["verification_status"] = "unverified"
+        data.update(lifecycle(data))
         return data

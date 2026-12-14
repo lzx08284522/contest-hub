@@ -252,7 +252,7 @@ def build_contests_payload(
     today: date | None = None,
 ) -> dict:
     """組合完整版 contests.json 結構（維持 version=1 相容性，並計算每筆 status）。"""
-    today = today or date.today()
+    today = today or datetime.now(TAIPEI_TZ).date()
     fields = [
         "id",
         "title",
@@ -294,7 +294,7 @@ def build_contests_payload(
 
 def _upcoming_rows(rows: list[dict], today: date | None = None) -> list[dict]:
     """篩選出有合法 deadline 且尚未截止（>= today）的資料並依截止日排序。"""
-    today = today or date.today()
+    today = today or datetime.now(TAIPEI_TZ).date()
     today_str = today.isoformat()
     valid = []
     for row in rows:
@@ -471,7 +471,7 @@ def export_all(
         return {"skipped": True, "total": 0, "upcoming": 0, "status_counts": {}}
 
     output_dir.mkdir(parents=True, exist_ok=True)
-    today = today or date.today()
+    today = today or datetime.now(TAIPEI_TZ).date()
 
     contests_payload = build_contests_payload(rows, today=today)
     upcoming_payload = build_upcoming_payload(rows, today=today, limit=5)
