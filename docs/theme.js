@@ -18,7 +18,7 @@
         applyTheme(next);
       });
     }
-    if ("serviceWorker" in navigator) {
+    if ("serviceWorker" in navigator && (location.pathname.endsWith(".html") || location.pathname.endsWith("/"))) {
       navigator.serviceWorker.register("sw.js").catch(() => {});
     }
   });

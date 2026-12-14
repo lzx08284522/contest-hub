@@ -317,22 +317,22 @@
     const tabCountVocational = document.getElementById("tabCountVocational");
     if (tabCountAll) {
       const openAll = allItems.filter((it) => it._status === "報名中").length;
-      tabCountAll.textContent = `${allItems.length}（報名中 ${openAll}）`;
+      tabCountAll.textContent = `${allItems.length}（尚未截止 ${openAll}）`;
     }
     if (tabCountJunior) {
       const jrItems = allItems.filter((it) => getItemLevels(it).includes("國中"));
       const openJr = jrItems.filter((it) => it._status === "報名中").length;
-      tabCountJunior.textContent = `${jrItems.length}（報名中 ${openJr}）`;
+      tabCountJunior.textContent = `${jrItems.length}（尚未截止 ${openJr}）`;
     }
     if (tabCountSenior) {
       const srItems = allItems.filter((it) => getItemLevels(it).includes("高中"));
       const openSr = srItems.filter((it) => it._status === "報名中").length;
-      tabCountSenior.textContent = `${srItems.length}（報名中 ${openSr}）`;
+      tabCountSenior.textContent = `${srItems.length}（尚未截止 ${openSr}）`;
     }
     if (tabCountVocational) {
       const vocItems = allItems.filter((it) => getItemLevels(it).includes("高職"));
       const openVoc = vocItems.filter((it) => it._status === "報名中").length;
-      tabCountVocational.textContent = `${vocItems.length}（報名中 ${openVoc}）`;
+      tabCountVocational.textContent = `${vocItems.length}（尚未截止 ${openVoc}）`;
     }
 
     function syncLevelTabs() {

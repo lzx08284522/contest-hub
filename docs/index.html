@@ -48,7 +48,7 @@
         <h1 class="h4 mb-1">全國國中／高中職升學競賽一覽</h1>
         <p class="text-muted small mb-0">
           全站收錄共 <strong id="totalCount">0</strong> 筆
-          （<span class="text-success fw-semibold">報名中 <span id="openCount">0</span> 筆</span>、
+          （<span class="text-success fw-semibold">尚未截止 <span id="openCount">0</span> 筆</span>、
           <span class="text-secondary fw-semibold">待公告 <span id="pendingCount">0</span> 筆</span>）
           <span class="mx-1">｜</span>
           目前顯示 <strong id="resultCount">0</strong> 筆
@@ -109,7 +109,7 @@
           <label for="statusFilter" class="form-label small text-muted mb-1">報名狀態</label>
           <select id="statusFilter" class="form-select form-select-sm">
             <option value="">全部狀態</option>
-            <option value="報名中">報名中</option>
+            <option value="報名中">尚未截止</option>
             <option value="待公告">待公告</option>
             <option value="已截止">已截止</option>
           </select>
@@ -118,7 +118,7 @@
         <div class="col-6 col-md-2">
           <label for="sortSelect" class="form-label small text-muted mb-1">排序方式</label>
           <select id="sortSelect" class="form-select form-select-sm">
-            <option value="deadline_asc">報名中優先（由近到遠）</option>
+            <option value="deadline_asc">尚未截止優先（由近到遠）</option>
             <option value="deadline_desc">截止日（由遠到近）</option>
             <option value="newest">最新公告優先</option>
           </select>
@@ -139,7 +139,7 @@
           <div class="form-check form-switch mb-0">
             <input class="form-check-input" type="checkbox" role="switch" id="upcomingOnly">
             <label class="form-check-label small" for="upcomingOnly">
-              只顯示「報名中」
+              只顯示「尚未截止」
             </label>
           </div>
           <div class="form-check form-switch mb-0">
