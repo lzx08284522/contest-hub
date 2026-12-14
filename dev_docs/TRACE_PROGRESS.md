@@ -1,0 +1,9 @@
+﻿# Trace. 交接與驗收
+
+2026-12-14 T0 完成。最高優先指令完整保存在 TRACE_PRD.md，與原始附件比對 SHA-256 相符。架構、ERD 與契約見 TRACE_ARCHITECTURE.md，差異與重用清單見 TRACE_ROADMAP.md。
+
+- 舊站最近提交 ee7c700。P+4 共 7 項通過，包含真實官方頁面與本機原文 PDF，不含成功 AI 生成。
+- 公開 141 筆，其中 8 筆尚未截止。本機 SQLite 另含未公開資料。五個專用日曆已同步，不再觸動。
+- Gemini 兩種生成操作皆回傳 402，停止實際呼叫。Tavily 真實查詢已驗證。
+- 初始環境未發現 Flutter、Dart、ADB、Supabase CLI、Docker、PostgreSQL 或 Supabase 設定。僅在專案內準備 SDK，不變更系統 PATH。
+- 後續須逐項區分本機可用、真實雲端通過、待授權及待實機。
