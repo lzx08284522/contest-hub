@@ -1,5 +1,6 @@
 """全國高中職升學競賽整合網站（Flask 主程式）。"""
 
+import os
 import time
 import uuid
 from datetime import date, datetime, timedelta, timezone
@@ -19,7 +20,32 @@ from rules import (
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 20 * 1024 * 1024
+app.config["PUBLIC_MODE"] = os.getenv("CONTEST_PUBLIC") == "1"
 db.init()
+
+
+@app.before_request
+def public_access():
+    if app.config["PUBLIC_MODE"] and request.endpoint in {"add_contest", "admin_refresh"}:
+        abort(403)
+
+
+@app.after_request
+def private_responses(response):
+    if request.path.startswith(("/portfolio", "/api/admin", "/admin")):
+        response.headers["Cache-Control"] = "no-store"
+        response.headers["Referrer-Policy"] = "no-referrer"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    return response
+
+
+def seed_empty_database():
+    from export import restore_from_json
+    with db.conn() as conn:
+        if conn.execute("SELECT 1 FROM contests LIMIT 1").fetchone():
+            return
+    restore_from_json()
+
 
 CATEGORIES = ["技藝/技能", "科學展覽", "程式/資訊", "專題/創意", "一般競賽"]
 LEVELS = ["國中", "高中", "高職", "高中高職皆可", "未分類"]
@@ -385,20 +411,20 @@ def portfolio_page():
 
 @app.route("/portfolio/preview/<job_id>")
 def portfolio_preview(job_id: str):
-    if not job_id.isalnum():
+    if len(job_id) != 32 or not job_id.isalnum():
         abort(404)
     pdf_path = PORTFOLIO_TMP_DIR / f"{job_id}.pdf"
-    if not pdf_path.exists():
+    if not pdf_path.is_file() or time.time() - pdf_path.stat().st_mtime > 3600:
         abort(404)
     return send_file(pdf_path, mimetype="application/pdf")
 
 
 @app.route("/portfolio/download/<job_id>")
 def portfolio_download(job_id: str):
-    if not job_id.isalnum():
+    if len(job_id) != 32 or not job_id.isalnum():
         abort(404)
     pdf_path = PORTFOLIO_TMP_DIR / f"{job_id}.pdf"
-    if not pdf_path.exists():
+    if not pdf_path.is_file() or time.time() - pdf_path.stat().st_mtime > 3600:
         abort(404)
     return send_file(pdf_path, mimetype="application/pdf", as_attachment=True, download_name=f"portfolio-{job_id}.pdf")
 
@@ -506,4 +532,5 @@ def not_found(_err):
 
 
 if __name__ == "__main__":
+    seed_empty_database()
     app.run(debug=False)

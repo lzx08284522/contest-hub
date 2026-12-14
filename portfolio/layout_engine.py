@@ -5,7 +5,7 @@ from __future__ import annotations
 import base64
 from typing import Any
 
-from jinja2 import Template
+from jinja2 import Environment
 
 THEMES: dict[str, dict[str, str]] = {
     "tech": {
@@ -34,14 +34,14 @@ THEMES: dict[str, dict[str, str]] = {
     },
 }
 
-HTML_TEMPLATE = Template("""<!doctype html>
+HTML_TEMPLATE = Environment(autoescape=True).from_string("""<!doctype html>
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
 <title>{{ content.title }}</title>
 <style>
   @page { size: A4; margin: 18mm 16mm; @bottom-right { content: "第 " counter(page) " / " counter(pages) " 頁"; font-size: 10pt; color: #64748b; } }
-  body { font-family: {{ theme.font }}; background: {{ theme.bg }}; color: #1e293b; line-height: 1.7; margin: 0; }
+  body { font-family: {{ theme.font | safe }}; background: {{ theme.bg }}; color: #1e293b; line-height: 1.7; margin: 0; }
   .cover { background: {{ theme.header_bg }}; color: {{ theme.header_fg }}; padding: 28px 24px; border-radius: 8px; margin-bottom: 20px; }
   .cover h1 { margin: 0 0 8px 0; font-size: 22pt; }
   .cover p { margin: 4px 0; opacity: 0.9; }

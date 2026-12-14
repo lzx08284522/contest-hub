@@ -22,7 +22,7 @@
             <a class="nav-link {{ 'active fw-semibold' if request.endpoint == 'index' }}" href="{{ url_for('index') }}">競賽列表</a>
           </li>
           <li class="nav-item">
-            <a class="nav-link {{ 'active fw-semibold' if request.endpoint == 'add_contest' }}" href="{{ url_for('add_contest') }}">＋ 手動新增競賽</a>
+            {% if not config.PUBLIC_MODE %}<a class="nav-link {{ 'active fw-semibold' if request.endpoint == 'add_contest' }}" href="{{ url_for('add_contest') }}">＋ 手動新增競賽</a>{% endif %}
           </li>
           <li class="nav-item">
             <a class="nav-link" href="{{ url_for('upcoming') }}" target="_blank" rel="noopener">API (JSON)</a>

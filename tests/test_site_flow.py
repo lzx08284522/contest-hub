@@ -70,7 +70,9 @@ def test_user_journey(static, width, monkeypatch, tmp_path):
                 link = page.locator('a[href*="/portfolio/download/"]')
                 with page.expect_download(timeout=30000) as event:
                     link.click(timeout=30000)
-                assert event.value.path().read_bytes().startswith(b"%PDF-")
+                import pymupdf
+                with pymupdf.open(event.value.path()) as pdf:
+                    assert "分工與紀錄" in "".join(p.get_text() for p in pdf).replace(" ", "")
             assert not errors
             browser.close()
     finally:

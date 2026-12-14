@@ -8,9 +8,9 @@
     <h1 class="h4 mb-1">全國國高中職升學競賽一覽</h1>
     <p class="text-muted small mb-0">共找到 <strong>{{ rows|length }}</strong> 筆競賽公告</p>
   </div>
-  <a href="{{ url_for('add_contest') }}" class="btn btn-outline-primary btn-sm align-self-start align-self-md-center">
+  {% if not config.PUBLIC_MODE %}<a href="{{ url_for('add_contest') }}" class="btn btn-outline-primary btn-sm align-self-start align-self-md-center">
     ＋ 手動補登競賽
-  </a>
+  </a>{% endif %}
 </div>
 
 <form class="card card-body shadow-sm border-0 mb-4" method="get" action="{{ url_for('index') }}">
@@ -112,7 +112,7 @@
   <p class="text-muted mb-2">目前沒有符合條件的競賽資料。</p>
   <div class="d-flex flex-wrap justify-content-center gap-2">
     <a href="{{ url_for('index') }}" class="btn btn-sm btn-outline-secondary">顯示全部競賽</a>
-    <a href="{{ url_for('add_contest') }}" class="btn btn-sm btn-primary">手動新增一筆</a>
+    {% if not config.PUBLIC_MODE %}<a href="{{ url_for('add_contest') }}" class="btn btn-sm btn-primary">手動新增一筆</a>{% endif %}
   </div>
   <p class="small text-muted mt-3 mb-0">
     或於終端機執行 <code>python crawler.py</code>／<code>python crawler.py sample.csv</code> 匯入資料。

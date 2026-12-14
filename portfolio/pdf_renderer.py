@@ -40,7 +40,8 @@ def render_html_to_pdf(html: str, output_path: Path, title: str = "Portfolio") -
 
         with sync_playwright() as p:
             browser = p.chromium.launch()
-            page = browser.new_page()
+            page = browser.new_page(java_script_enabled=False)
+            page.route("**/*", lambda route: route.abort())
             page.set_content(html, wait_until="load")
             page.pdf(path=str(output_path), format="A4", print_background=True)
             browser.close()
