@@ -63,10 +63,10 @@ def local_auth(db, email, password, register):
             db.execute("INSERT INTO users VALUES(?,?,?,?)",
                        (str(uuid4()), email, salt, password_hash(password,salt)))
         except sqlite3.IntegrityError:
-            raise HTTPException(409, "無法建立此帳號") from None
+            raise HTTPException(409, "此信箱已註冊，請切換至登入") from None
     row = db.execute("SELECT * FROM users WHERE email=?", (email,)).fetchone()
     if not row or not secrets.compare_digest(password_hash(password,row['salt']),row['digest']):
-        raise HTTPException(401, "登入資料無效")
+        raise HTTPException(401, "電子郵件或密碼不正確，首次使用請先註冊")
     token = secrets.token_urlsafe(40)
     db.execute("DELETE FROM sessions WHERE expires<=?", (time.time(),))
     db.execute("INSERT INTO sessions VALUES(?,?,?)", (fingerprint(token),row["id"],time.time()+86400))

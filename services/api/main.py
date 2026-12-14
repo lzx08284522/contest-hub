@@ -1,4 +1,5 @@
 """Trace API. Loopback development server, separate from the legacy Flask site."""
+import hashlib
 import json
 import os
 import time
@@ -28,6 +29,10 @@ def create_app(folder=None):
         raise RuntimeError("Invalid TRACE_AUTH")
     dbpath = root / (backend + ".sqlite")
     store.initialize(dbpath)
+    digest=hashlib.sha256()
+    for file in sorted(Path(__file__).parent.glob("*.py")):
+        digest.update(file.read_bytes())
+    backend_build=digest.hexdigest()[:16]
     api = FastAPI(title="Trace. 學習歷程", version="1.0.0")
     v1 = APIRouter(prefix="/api/v1")
     counters, lock = defaultdict(deque), Lock()
@@ -51,8 +56,14 @@ def create_app(folder=None):
     @api.middleware("http")
     async def limit(request:Request,call_next):
         route = request.url.path
-        restricted = route.startswith("/api/v1/auth/") or route.endswith("/exports")
-        key = (request.client.host if request.client else "",restricted)
+        if not route.startswith("/api/v1/"):
+            result = await call_next(request)
+            result.headers["Cache-Control"]="private, no-store"
+            result.headers["X-Content-Type-Options"]="nosniff"
+            return result
+        restricted = route in {"/api/v1/auth/login","/api/v1/auth/register","/api/v1/exports"}
+        bucket = "export" if route == "/api/v1/exports" else ("auth" if restricted else "api")
+        key = (request.client.host if request.client else "",bucket)
         now = time.monotonic()
         with lock:
             q = counters[key]
@@ -93,13 +104,41 @@ def create_app(folder=None):
         with store.connection(dbpath) as db:
             return store.local_auth(db,email,password,register)
 
+    cookie_path = "/api/v1/auth/restore"
+
+    def web_cookie(request):
+        return f"trace_session_{request.url.port or 80}"
+
+    def web_auth(data, register, request, response):
+        result = authenticate(data, register)
+        if backend == "local" and request.headers.get("x-trace-web") == "1":
+            response.set_cookie(web_cookie(request), result["access_token"],
+                                max_age=result["expires_in"], httponly=True,
+                                secure=request.url.scheme=="https", samesite="strict", path=cookie_path)
+        return result
+
     @v1.post("/auth/register",status_code=201)
-    def register(data:m.Credentials):
-        return authenticate(data,True)
+    def register(data:m.Credentials, request:Request, response:Response):
+        return web_auth(data, True, request, response)
 
     @v1.post("/auth/login")
-    def login(data:m.Credentials):
-        return authenticate(data,False)
+    def login(data:m.Credentials, request:Request, response:Response):
+        return web_auth(data, False, request, response)
+
+    @v1.post("/auth/restore")
+    def restore(request:Request, response:Response):
+        if backend != "local" or request.headers.get("x-trace-web") != "1":
+            return {}
+        token = request.cookies.get(web_cookie(request))
+        if not token:
+            return {}
+        with store.connection(dbpath) as db:
+            valid = db.execute("SELECT 1 FROM sessions WHERE hash=? AND expires>?",
+                               (store.fingerprint(token),time.time())).fetchone()
+        if not valid:
+            response.delete_cookie(web_cookie(request), path=cookie_path)
+            return {"expired":True}
+        return {"access_token":token}
 
     def identity(auth:HTTPAuthorizationCredentials=Depends(bearer)):
         if not auth:
@@ -116,19 +155,21 @@ def create_app(folder=None):
             return row[0]
 
     @v1.post("/auth/logout",status_code=204)
-    def logout(user=Depends(identity),auth=Depends(bearer)):
+    def logout(request:Request,user=Depends(identity),auth=Depends(bearer)):
         if backend=="supabase":
             remote("POST","logout?scope=local",auth.credentials)
         else:
             with store.connection(dbpath) as db:
                 db.execute("DELETE FROM sessions WHERE hash=?",(store.fingerprint(auth.credentials),))
-        return Response(status_code=204)
+        response = Response(status_code=204)
+        response.delete_cookie(web_cookie(request), path=cookie_path)
+        return response
 
     @v1.get("/health")
     def health():
         with store.connection(dbpath) as db:
             db.execute("SELECT 1 FROM users LIMIT 1")
-        return {"service":"Trace.","auth":backend,"storage":"local","opportunities":len(m.catalog())}
+        return {"service":"Trace.","backend_build":backend_build,"auth":backend,"storage":"local","opportunities":len(m.catalog())}
 
     @v1.get("/profile")
     def profile(user=Depends(identity)):

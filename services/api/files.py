@@ -4,6 +4,8 @@ import json
 import tempfile
 import wave
 from pathlib import Path
+from datetime import datetime
+from export import TAIPEI_TZ
 from uuid import UUID, uuid4
 from zipfile import ZipFile, ZIP_DEFLATED
 
@@ -61,7 +63,8 @@ def report(selection,rows,photos):
             ("solution","解決方法"),("outcome","成果"),("reflection","反思")]
     sections=[]
     for row in rows:
-        sections.append(row["title"]+" · "+row["occurred_at"])
+        when=datetime.fromisoformat(row["occurred_at"]).astimezone(TAIPEI_TZ)
+        sections.append(row["title"]+" · "+when.strftime("%Y-%m-%d %H:%M"))
         sections.extend(label+"　"+row[key] for key,label in fields if row.get(key))
         if row.get("tags"):
             sections.append("能力標籤　"+"、".join(row["tags"]))
@@ -80,7 +83,18 @@ def report(selection,rows,photos):
         return download(out.getvalue(),DOCX,"trace.docx")
     html=render_portfolio_html(dict(title=selection.title,subtitle="學習時間軸",process="\n".join(sections)),
                                photos=photos,style=selection.style)
-    html=html.replace("</head>","<style>p{white-space:pre-wrap;overflow-wrap:anywhere}</style></head>")
+    html=html.replace("<h2>二、活動過程與實作","<h2>一、活動過程與實作").replace(
+        "<h2>五、活動照片紀錄","<h2>二、活動照片紀錄")
+    css = """
+      section {break-inside:auto}
+      h2 {break-after:avoid}
+      body {overflow-wrap:anywhere}
+      p {white-space:pre-wrap;orphans:3;widows:3}
+      .photo-card img {object-fit:contain}
+    """
+    if selection.style == "creative":
+        css += ".cover{background:#075649} h2{color:#964109;border-color:#ecad51} body{background:white}"
+    html=html.replace("</head>","<style>"+css+"</style></head>")
     with tempfile.TemporaryDirectory() as folder:
         path=Path(folder)/"trace.pdf"
         info=render_html_to_pdf(html,path,title=selection.title)

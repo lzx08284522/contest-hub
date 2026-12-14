@@ -19,6 +19,7 @@ class TraceApi {
   }
 
   Map<String, String> get headers => {
+    if (kIsWeb && endpoint.isEmpty) 'X-Trace-Web': '1',
     if (token != null) 'Authorization': 'Bearer $token',
   };
   Future<dynamic> call(

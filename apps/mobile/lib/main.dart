@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -57,7 +59,45 @@ class _WorkspaceState extends State<Workspace> {
   final api = TraceApi();
   int tab = 0;
   String activityKind = '';
-  String email = '', password = '', query = '', filter = '';
+  final email = TextEditingController();
+  final password = TextEditingController();
+  String query = '', filter = '';
+  String? loginError;
+  bool restoring = kIsWeb;
+  @override
+  void initState() {
+    super.initState();
+    if (kIsWeb) {
+      restore();
+    }
+  }
+
+  Future<void> restore() async {
+    try {
+      final data = await api.call('auth/restore', method: 'POST');
+      if (data['access_token'] != null) {
+        api.token = data['access_token'];
+        await reload();
+      } else if (data['expired'] == true) {
+        loginError = '登入已到期，請重新登入';
+      }
+    } catch (e) {
+      api.token = null;
+      loginError = '無法還原登入，請確認服務或重新登入';
+    } finally {
+      if (mounted) {
+        setState(() => restoring = false);
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    email.dispose();
+    password.dispose();
+    super.dispose();
+  }
+
   bool busy = false, signup = false;
   Map<String, List<RowData>> rows = {};
   RowData profile = {};
@@ -90,7 +130,7 @@ class _WorkspaceState extends State<Workspace> {
             profile = {};
             draft = null;
             tab = 0;
-            password = '';
+
             query = '';
             activityKind = '';
             filter = '';
@@ -118,18 +158,37 @@ class _WorkspaceState extends State<Workspace> {
   }
 
   void login() => run(() async {
-    final data = await api.call(
-      'auth/${signup ? 'register' : 'login'}',
-      method: 'POST',
-      body: {'email': email.trim(), 'password': password},
-    );
-    if (data['confirmation_required'] == true) {
-      message('請先到信箱確認，再登入');
+    loginError = null;
+    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email.text.trim())) {
+      loginError = '請輸入完整電子郵件地址';
       return;
     }
-    api.token = data['access_token'];
-    password = '';
-    await reload();
+    if (password.text.runes.length < 10 || password.text.runes.length > 128) {
+      loginError = '密碼長度須為 10 到 128 字元';
+      return;
+    }
+    try {
+      final data = await api.call(
+        'auth/${signup ? 'register' : 'login'}',
+        method: 'POST',
+        body: {'email': email.text.trim(), 'password': password.text},
+      );
+      if (data['confirmation_required'] == true) {
+        message('請先到信箱確認，再登入');
+        return;
+      }
+      api.token = data['access_token'];
+      password.clear();
+      signup = false;
+      await reload();
+    } catch (e) {
+      if (api.token != null) {
+        rethrow;
+      }
+      loginError = e.toString().startsWith('Exception: ')
+          ? e.toString().substring(11)
+          : '無法連線，請檢查服務';
+    }
   });
   Widget loginPage() => Scaffold(
     body: SafeArea(
@@ -156,17 +215,36 @@ class _WorkspaceState extends State<Workspace> {
                 TextField(
                   key: const Key('email'),
                   keyboardType: TextInputType.emailAddress,
-                  onChanged: (v) => email = v,
+                  controller: email,
+                  enabled: !busy,
+                  autofillHints: const [AutofillHints.username],
                   decoration: const InputDecoration(labelText: '電子郵件'),
                 ),
                 const SizedBox(height: 14),
                 TextField(
                   key: const Key('password'),
                   obscureText: true,
-                  onChanged: (v) => password = v,
+                  controller: password,
+                  enabled: !busy,
+                  autofillHints: [
+                    signup ? AutofillHints.newPassword : AutofillHints.password,
+                  ],
                   onSubmitted: (_) => login(),
                   decoration: const InputDecoration(labelText: '密碼（至少 10 字元）'),
                 ),
+                if (loginError != null)
+                  Semantics(
+                    liveRegion: true,
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 12),
+                      child: Text(
+                        loginError!,
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.error,
+                        ),
+                      ),
+                    ),
+                  ),
                 const SizedBox(height: 24),
                 FilledButton(
                   onPressed: busy ? null : login,
@@ -175,7 +253,10 @@ class _WorkspaceState extends State<Workspace> {
                 TextButton(
                   onPressed: busy
                       ? null
-                      : () => setState(() => signup = !signup),
+                      : () => setState(() {
+                          signup = !signup;
+                          loginError = null;
+                        }),
                   child: Text(signup ? '已有帳號，返回登入' : '第一次使用？註冊帳號'),
                 ),
                 if (busy) const LinearProgressIndicator(),
@@ -1130,11 +1211,10 @@ class _WorkspaceState extends State<Workspace> {
           for (final x in list('goals')) entry('goals', x),
           TextButton(
             onPressed: () => run(() async {
-              try {
-                await api.call('auth/logout', method: 'POST');
-              } finally {
-                api.token = null;
-              }
+              await api.call('auth/logout', method: 'POST');
+              api.token = null;
+              email.clear();
+              loginError = null;
             }),
             child: const Text('登出'),
           ),
@@ -1172,6 +1252,9 @@ class _WorkspaceState extends State<Workspace> {
 
   @override
   Widget build(BuildContext context) {
+    if (restoring) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
     if (api.token == null) return loginPage();
     const names = ['首頁', '日曆', '歷程', '探索', '個人'];
     const icons = [

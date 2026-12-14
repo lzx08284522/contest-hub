@@ -176,3 +176,23 @@ def test_migration_and_catalog(clients,tmp_path):
     assert a.put(path+"/"+key,json=data).json()["status"]=="registered"
     assert b.put(path+"/"+key,json=data).status_code==404
     assert b.get(path).json()==[]
+
+
+def test_login_separate_from_export_budget(tmp_path,monkeypatch):
+    monkeypatch.setenv("TRACE_AUTH","local")
+    c=TestClient(create_app(tmp_path))
+    c.headers["X-Trace-Web"]="1"
+    data=dict(email="qa@example.invalid",password="acceptance-user-1")
+    for _ in range(20):
+        assert c.post(ROOT+"/exports",json={}).status_code==401
+    assert c.post(ROOT+"/exports",json={}).status_code==429
+    response=c.post(ROOT+"/auth/register",json=data)
+    assert response.status_code==201 and "HttpOnly" in response.headers["set-cookie"]
+    token=response.json()["access_token"]
+    assert c.post(ROOT+"/auth/restore").json()["access_token"]==token
+    c.headers.pop("X-Trace-Web")
+    assert c.post(ROOT+"/auth/restore").json()=={}
+    c.headers["X-Trace-Web"]="1"
+    assert c.post(ROOT+"/auth/logout",headers={"Authorization":"Bearer "+token}).status_code==204
+    assert c.post(ROOT+"/auth/restore").json()=={}
+    assert c.get(ROOT+"/profile",headers={"Authorization":"Bearer "+token}).status_code==401
