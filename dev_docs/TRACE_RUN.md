@@ -1,5 +1,13 @@
 # Trace. 本機開發
 
+## Web First
+
+日常使用請雙擊 START_TRACE.bat。服務會檢查本機 Web 建置與 API，確認 SQLite 及活動目錄可讀後開啟 http://127.0.0.1:8000/ 。第一次選註冊，輸入電子郵件與至少十字元的獨立密碼。重新整理後需要登入。API 文件在 /docs，健康狀態在 /api/v1/health 。使用 CHECK_TRACE.bat 檢查，先保存編輯再執行 STOP_TRACE.bat 或 RESTART_TRACE.bat。這些工具只要求本目錄啟動的服務正常關閉。無法啟動時查看 .trace-private/web.log，請勿分享個人資料。
+
+本機資料保存在 .trace-private/local.sqlite。測試使用暫存資料庫及隨機埠。連線限本機，手機上的 127.0.0.1 指向手機本身。可選擇使用 [Chrome 官方 USB 轉送](https://developer.chrome.com/docs/devtools/remote-debugging/local-server) 於 Android Chrome 連接可信任的開發電腦，手動授權 USB 偵錯，桌面 Chrome 的 chrome://inspect/#devices 設定 Port forwarding，裝置埠 8000 對應 localhost:8000，再於手機開啟 http://localhost:8000/ 。測完關閉轉送並撤銷偵錯授權。尚未實機驗證。未開放區域網路或自動修改防火牆。
+
+## 建置與開發
+
 在 D:\專題\contest-hub 執行下列 PowerShell。舊站與日曆同步不會被啟動。
 
 ```powershell
@@ -9,7 +17,7 @@ $env:PUB_CACHE = "$PWD\.ai_cache\pub"
 $env:FLUTTER_SUPPRESS_ANALYTICS = 'true'
 # Windows 路徑含中文時，使用暫存英數路徑編譯資源
 .\.venv312\Scripts\python.exe build_trace.py
-.\.venv312\Scripts\python.exe -m uvicorn services.api.main:app --host 127.0.0.1 --port 8000 --no-access-log
+.\START_TRACE.bat
 ```
 
 同一來源提供 [Flutter Web](http://127.0.0.1:8000/)、[健康檢查](http://127.0.0.1:8000/api/v1/health) 及 [OpenAPI](http://127.0.0.1:8000/docs)。按 Ctrl+C 停止。SDK 未納入 Git，其他工作站須自行安裝 Flutter stable 和 Python 3.12。Android 模擬器偵錯時預設使用 10.0.2.2 轉至開發機。實機請以 --dart-define=TRACE_API=https://已核准後端 指定 HTTPS 網址。只在 debug 開放模擬器 HTTP。
@@ -33,3 +41,8 @@ Android Studio 安裝 Android SDK、Platform Tools 與模擬器後，執行 flut
 本機已安裝選配套件。其他工作站可在 .venv312 執行 python -m pip install -r services/api/speech-requirements.txt，從 [Vosk 官方模型庫](https://alphacephei.com/vosk/models) 下載 vosk-model-small-cn-0.22，解壓至 .ai_cache/vosk-model-small-cn-0.22，確認 am、conf 和 graph 在此目錄下。錄音使用 16 kHz、16 位元單聲道 WAV。開啟紀錄右側選單，可拍照、錄音或轉錄已有音檔。轉錄只在後端執行，不傳外部服務。若不授予麥克風權限，仍可上傳檔案。
 
 文字整理目前採原句摘錄與明示能力詞，不宣稱是 LLM。新建議經 Pydantic 結構檢查、保留輸入及模型版本，使用者確認後才採用。Gemini HTTP 402 停用。備選 [Cloudflare Workers AI](https://developers.cloudflare.com/workers-ai/platform/pricing/) 有每日免費配額，但涉及外部帳號與學生資料傳輸，尚未開通或傳送。未取得個資處理同意前應維持本機處理。
+
+
+## 隔離 Web 驗收
+
+準備測試用中文 WAV 於 .ai_cache/speech-test.wav，使用內容「今天我學習了程式設計」的合成音訊，不使用個人錄音。完成 Web 建置及語音模型安裝後，在專案根目錄執行 .venv312/Scripts/python.exe tests/trace_web_flow.py 。Chromium 使用虛擬音訊裝置，實際進入錄音、轉錄與下載流程。產物在 .ai_cache，請勿提交。這項測試只驗證本機帳號。PGlite 驗證 SQL 政策，未連線至雲端 Supabase。

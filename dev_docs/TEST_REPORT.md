@@ -79,3 +79,4 @@ T3 2026-12-14 pytest -v 88 passed，Flutter analyze、widget、Web release 成�
 T4 pytest -v 89 passed，原始 SQLite 唯讀快照逐筆相同。
 Web-1 START 與 CHECK 回傳健康，143 筆活動。
 Web-2 Flutter analyze、widget、release 通過。隔離啟停測試通過。Playwright 圖片及 WAV 上傳、Vosk 確認、PDF、DOCX 實測，PDF 目視與 Word 結構檢查。
+Web-3 pytest -v 89 passed、1 httpx 棄用警告。Flutter analyze、widget 1、Web release 成功。tests/trace_web_flow.py FLOW PASS。1366 桌面操作、820 及 390 日曆截圖，Chromium 虛擬麥克風與 Vosk、附件上傳、中文 PDF、DOCX、時間軸 DOCX、搜尋收藏加入日曆。合成音程式誤轉城市，請人工核對。CDP manifest 及 installability 無錯誤，未實機安裝。Word 只檢查結構與內容，未檢視 Word 排版。

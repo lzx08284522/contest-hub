@@ -212,6 +212,8 @@ class _WorkspaceState extends State<Workspace> {
         'university': '目標大學',
         'department': '科系',
         'channel': '管道',
+        'admission_year': '招生年度（西元）',
+        'official_url': '招生簡章 HTTPS 連結（自行提供，未驗證）',
       } else if (kind == 'profile') ...{
         'display_name': '暱稱',
         'school': '學校',
@@ -334,7 +336,7 @@ class _WorkspaceState extends State<Workspace> {
                   child: TextFormField(
                     initialValue: ['tags', 'interests'].contains(f.key)
                         ? (doc[f.key] ?? []).join('，')
-                        : doc[f.key] ?? '',
+                        : doc[f.key]?.toString() ?? '',
                     decoration: InputDecoration(labelText: f.value),
                     minLines: f.key == 'raw_text' ? 3 : 1,
                     maxLines: 6,
@@ -416,6 +418,13 @@ class _WorkspaceState extends State<Workspace> {
       return;
     }
     if (action == null) return;
+    if (kind == 'goals' && action != 'delete') {
+      for (final k in ['official_url', 'admission_year']) {
+        if ((doc[k] ?? '').toString().trim().isEmpty) {
+          doc[k] = null;
+        }
+      }
+    }
     if (kind == 'records' || kind == 'calendar') {
       doc[at] = when.toUtc().toIso8601String();
     }
@@ -732,6 +741,146 @@ class _WorkspaceState extends State<Workspace> {
       );
     }
   });
+  Future<void> exportTimeline() async {
+    String title = '我的學習歷程', project = '', style = 'academic';
+    DateTimeRange? dates;
+    final selected = <String>{};
+    final format = await showDialog<String>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (c, refresh) {
+          final visible = list('records').where((r) {
+            final d = DateUtils.dateOnly(
+              DateTime.parse(r['occurred_at']).toLocal(),
+            );
+            return (project.isEmpty || r['project_id'] == project) &&
+                (dates == null ||
+                    (!d.isBefore(dates!.start) && !d.isAfter(dates!.end)));
+          }).toList();
+          return AlertDialog(
+            title: const Text('時間軸報告'),
+            content: SizedBox(
+              width: 500,
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    TextFormField(
+                      initialValue: title,
+                      decoration: const InputDecoration(labelText: '報告標題'),
+                      maxLength: 160,
+                      onChanged: (v) => refresh(() => title = v),
+                    ),
+                    DropdownButtonFormField<String>(
+                      initialValue: project,
+                      isExpanded: true,
+                      decoration: const InputDecoration(labelText: '專案'),
+                      items: [
+                        const DropdownMenuItem(value: '', child: Text('全部專案')),
+                        for (final p in list('projects'))
+                          DropdownMenuItem<String>(
+                            value: p['id'],
+                            child: Text(p['title']),
+                          ),
+                      ],
+                      onChanged: (v) => refresh(() {
+                        project = v ?? '';
+                        selected.clear();
+                      }),
+                    ),
+                    DropdownButtonFormField<String>(
+                      initialValue: style,
+                      decoration: const InputDecoration(labelText: 'PDF 版型'),
+                      items: [
+                        for (final e in {
+                          'academic': '學術',
+                          'tech': '科技',
+                          'creative': '創意',
+                        }.entries)
+                          DropdownMenuItem(value: e.key, child: Text(e.value)),
+                      ],
+                      onChanged: (v) => style = v!,
+                    ),
+                    TextButton(
+                      onPressed: () async {
+                        final d = await showDateRangePicker(
+                          context: c,
+                          firstDate: DateTime(2000),
+                          lastDate: DateTime(2100),
+                          initialDateRange: dates,
+                        );
+                        if (d != null && c.mounted) {
+                          refresh(() {
+                            dates = d;
+                            selected.clear();
+                          });
+                        }
+                      },
+                      child: Text(
+                        dates == null
+                            ? '篩選日期'
+                            : '${date(dates!.start)} 至 ${date(dates!.end)}',
+                      ),
+                    ),
+                    if (dates != null)
+                      TextButton(
+                        onPressed: () => refresh(() {
+                          dates = null;
+                          selected.clear();
+                        }),
+                        child: const Text('清除日期'),
+                      ),
+                    Text('已選 ${selected.length} / 50 筆，僅含文字。照片請從單筆紀錄匯出。'),
+                    for (final r in visible)
+                      CheckboxListTile(
+                        title: Text(r['title']),
+                        subtitle: Text(
+                          "${local(r['occurred_at'])} · ${r['draft'] ? '草稿' : '已整理'}",
+                        ),
+                        value: selected.contains(r['id']),
+                        onChanged: (v) => refresh(() {
+                          if (v == false) {
+                            selected.remove(r['id']);
+                          } else if (selected.length < 50) {
+                            selected.add(r['id']);
+                          }
+                        }),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(c),
+                child: const Text('取消'),
+              ),
+              for (final f in ['pdf', 'docx'])
+                FilledButton(
+                  onPressed: selected.isEmpty || title.trim().isEmpty
+                      ? null
+                      : () => Navigator.pop(c, f),
+                  child: Text(f.toUpperCase()),
+                ),
+            ],
+          );
+        },
+      ),
+    );
+    if (format != null) {
+      await api.download(
+        'exports',
+        'trace.$format',
+        body: {
+          'format': format,
+          'style': style,
+          'records': selected.toList(),
+          'title': title,
+        },
+      );
+    }
+  }
+
   List<Widget> content() {
     final rec = list('records'),
         projects = list('projects'),
@@ -820,6 +969,12 @@ class _WorkspaceState extends State<Workspace> {
         ];
       case 2:
         return [
+          ListTile(
+            leading: const Icon(Icons.description_outlined),
+            title: const Text('匯出時間軸報告'),
+            subtitle: const Text('按日期、專案及紀錄選擇 PDF 或 Word'),
+            onTap: () => run(exportTimeline),
+          ),
           section('個人專案', add: () => edit('projects')),
           for (final x in projects) entry('projects', x),
           const _Split(),
@@ -946,7 +1101,28 @@ class _WorkspaceState extends State<Workspace> {
                               .map((e) => '${e.key} × ${e.value}')
                               .join('、'),
                   ),
-                  children: [for (final r in related) entry('records', r)],
+                  children: [
+                    for (final r in related) ...[
+                      entry('records', r),
+                      FutureBuilder<dynamic>(
+                        future: api.call("records/${r['id']}/evidence"),
+                        builder: (c, result) {
+                          if (result.hasError) {
+                            return const Text('無法讀取附件');
+                          }
+                          if (!result.hasData) {
+                            return const LinearProgressIndicator();
+                          }
+                          final count = (result.data as List).length;
+                          return Text(
+                            count == 0
+                                ? '尚無附件，可補充過程照片或成果文件'
+                                : '$count 個附件，可從紀錄選單查看',
+                          );
+                        },
+                      ),
+                    ],
+                  ],
                 );
               },
             ),
