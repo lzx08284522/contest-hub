@@ -86,3 +86,15 @@ def test_recovery_backup_privacy(clients):
     assert a.get(ROOT+"/records").status_code==401
     assert b.get(ROOT+"/records").status_code==200
     assert a.post(ROOT+"/auth/login",json={"email":reset["email"],"password":reset["password"]}).status_code==200
+
+
+def test_model_numeric_integrity_and_attachment_ownership(clients):
+    with pytest.raises(ValueError):
+        check({"paragraphs":[dict(section=1,source=1,quote="共有10次測試",text="共有1次測試")]},["共有10次測試"],["測試"])
+    a,b=clients
+    row=a.post(ROOT+"/records",json={"title":"擷取","occurred_at":"2026-01-01T00:00:00Z"}).json()
+    uid=a.post(ROOT+"/records/"+row["id"]+"/evidence",
+        files={"file":("text.txt","附件驗證".encode())}).json()["id"]
+    path=ROOT+"/evidence/"+uid+"/text"
+    assert a.get(path).json()["text"]=="附件驗證"
+    assert b.get(path).status_code==404

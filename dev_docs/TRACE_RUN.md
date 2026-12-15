@@ -53,3 +53,14 @@ Android Studio 安裝 Android SDK、Platform Tools 與模擬器後，執行 flut
 只限經本人同意的 Google 測試專案。Console 的 OAuth Web client 需要精確回呼 http://127.0.0.1:8000/api/v1/google/callback 。由啟動程序的環境提供 TRACE_GOOGLE_CLIENT_ID、TRACE_GOOGLE_CLIENT_SECRET，不要寫入前端、原始碼或版本控制。未設定時使用 ICS。伺服器只允許來自 127.0.0.1:8000 的本機使用者啟動。首次授權會建立專屬次要日曆，再次同步以相同事件 ID 更新。只傳個人日曆內的標題及事件日期時間，不同步照片、筆記或文件。授權後才有外部寫入，請先確認事件清單。遠端不會隨本機刪除，若需要移除遠端資料請在 Google 管理專用日曆與授權。
 
 參考 [Google Web Server OAuth](https://developers.google.com/identity/protocols/oauth2/web-server) 與 [專用日曆權限](https://developers.google.com/workspace/calendar/api/auth)。尚未使用真實帳號驗收。
+
+
+## 學習歷程製作中心
+
+登入後從歷程頁開啟「學習歷程製作中心」，或在同一瀏覽器前往 http://127.0.0.1:8000/studio/ 。目前限本機同源 Cookie 還原。先篩選專案及日期、選取素材，接著選模板並按「依原文整理章節」。新增、刪除和排序後可更新 PDF 預覽。變更模板僅更換版面顏色，重建章節前會提示，避免直接覆蓋自訂內容。檔案原件保留在私人附件及 ZIP。Word 需要裝置具備對應字型。
+
+每個帳號有一份工作稿。切換作品前請備份草稿 JSON。斷線後已開啟的編輯器會將內容用當次工作階段衍生的金鑰加密保存於裝置，重新連線後同步。離線關頁前請確認保存狀態；重新登入或憑證到期後不能使用舊金鑰。多視窗衝突時請先下載目前稿件。
+
+本機帳號請事先在「帳號安全與資料復原」產生復原碼並離線保管，忘記密碼時由登入頁使用。重設或修改後所有登入失效。無既有復原碼時不會繞過驗證。ZIP 復原只接受同帳號在此次升級後由同一個本機資料庫產生的原始備份，不覆蓋既有紀錄，不能復活已刪除帳號。
+
+生成式功能預設關閉。可使用本機已有的 OpenAI 相容多模態服務，環境變數 TRACE_LOCAL_MODEL 與 TRACE_LOCAL_PORT（預設 8080）。另一種選擇是後端 TRACE_OPENROUTER_KEY，只允許 openrouter/free。透過啟動程序的環境注入，不讀取前端設定。供應者需能輸出 JSON，後端需安裝 services/api/speech-requirements.txt 中的 OpenCC。Windows 文字辨識選配套件在 services/api/ocr-requirements.txt，另需系統已有繁中 OCR。沒有推論服務時仍可製作及匯出。禁止傳送未經同意的學生資訊。

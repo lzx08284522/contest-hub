@@ -65,6 +65,31 @@ def extract(mime,data):
     return ""
 
 
+async def windows_ocr(content):
+    from winrt.windows.media.ocr import OcrEngine
+    from winrt.windows.graphics.imaging import BitmapDecoder
+    from winrt.windows.storage.streams import InMemoryRandomAccessStream, DataWriter
+    language=next(l for l in OcrEngine.available_recognizer_languages if l.language_tag.startswith("zh-Hant"))
+    engine=OcrEngine.try_create_from_language(language)
+    stream=InMemoryRandomAccessStream()
+    writer=DataWriter(stream)
+    try:
+        writer.write_bytes(content)
+        await writer.store_async()
+        writer.detach_stream()
+        stream.seek(0)
+        decoder=await BitmapDecoder.create_async(stream)
+        bitmap=await decoder.get_software_bitmap_async()
+        try:
+            result=await engine.recognize_async(bitmap)
+            return "\n".join(re.sub(r"(?<=[一-鿿]) +(?=[一-鿿])","",line.text) for line in result.lines)[:6000]
+        finally:
+            bitmap.close()
+    finally:
+        writer.close()
+        stream.close()
+
+
 def collect(db,user,request):
     sources=[]
     images=[]
@@ -103,7 +128,10 @@ def check(result,sources,headings):
             raise ValueError("evidence")
         if not re.search("[一-鿿]",p.text):
             raise ValueError("language")
-        for fact in re.findall(r"[0-9]+(?:[.][0-9]+)?%?|獲獎|得獎|第[一二三]名|冠軍|負責|主導|獨立完成|金牌|銀牌|銅牌|組長|隊長",p.text):
+        for number in re.findall(r"[0-9]+(?:[.][0-9]+)?%?",p.text):
+            if number not in re.findall(r"[0-9]+(?:[.][0-9]+)?%?",p.quote):
+                raise ValueError("unsupported number")
+        for fact in re.findall(r"獲獎|得獎|第[一二三]名|冠軍|負責|主導|獨立完成|金牌|銀牌|銅牌|組長|隊長",p.text):
             if fact not in p.quote:
                 raise ValueError("unsupported")
     return proposal.model_dump()
@@ -143,6 +171,26 @@ def usage(db,provider):
 
 
 def routes(router,identity,path):
+    @router.get("/evidence/{uid}/text")
+    def read_text(uid:UUID,user=Depends(identity)):
+        import asyncio
+        with store.connection(path) as db:
+            row=db.execute("SELECT mime,content FROM attachments WHERE owner=? AND id=?",(user,str(uid))).fetchone()
+        if not row:
+            raise HTTPException(404,"找不到附件")
+        try:
+            if row[0]=="image/jpeg":
+                text=asyncio.run(windows_ocr(row[1]))
+                method="Windows OCR 繁中辨識"
+            else:
+                text=extract(row[0],row[1])
+                method="文件文字擷取（節錄）"
+        except Exception:
+            raise HTTPException(503,"本機辨識服務無法使用，仍可手動填寫") from None
+        if not text.strip():
+            raise HTTPException(422,"找不到可讀文字，請自行填寫或先轉錄語音")
+        return {"method":method,"text":text}
+
     @router.get("/providers")
     def providers(user=Depends(identity)):
         with store.connection(path) as db:
@@ -171,7 +219,7 @@ def routes(router,identity,path):
         try:
             job["model"],job["output"]=generate(settings,sources,images,data.headings)
             job["state"]="pending"
-        except (httpx.HTTPError,ValueError,ValidationError,TypeError,KeyError,IndexError,ImportError) as e:
+        except (httpx.HTTPError,ValueError,ValidationError,TypeError,KeyError,IndexError,ImportError,AttributeError) as e:
             job.update(state="failed",error=type(e).__name__)
             if isinstance(e,httpx.HTTPStatusError):
                 job["status"]=e.response.status_code

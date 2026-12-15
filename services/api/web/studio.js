@@ -1,4 +1,4 @@
-﻿'use strict';
+'use strict';
 const $=id=>document.getElementById(id);
 let token, info, book, records, providers, localKey, slot, previewURL;
 let timer, queue=Promise.resolve(), dirty=0;
@@ -67,6 +67,18 @@ function files(){
   if(saved){
    const input=node('input','');input.value=saved.caption;input.maxLength=250;input.setAttribute('aria-label','圖片或文件說明');
    input.oninput=()=>{saved.caption=input.value;changed()};$('assets').append(input);
+   if(f.mime!=='audio/wav')$('assets').append(button('本機讀取文字',async()=>{
+     const result=await api('evidence/'+f.id+'/text');
+     const panel=show(result.method+' · 請核對辨識結果');
+     const text=node('textarea','');text.rows=9;text.value=result.text;text.setAttribute('aria-label','附件文字');
+     const picker=node('select','');picker.setAttribute('aria-label','加入章節');
+     book.chapters.forEach((c,i)=>picker.add(new Option(c.heading,i)));
+     panel.append(text,picker,button('確認加入章節',()=>{
+       const dest=book.chapters[picker.value];
+       if(!dest||dest.body.length+text.value.length>=12000)throw Error('請先建立章節或縮短文字');
+       dest.body+='\n'+text.value;$('modal').close();sections();changed();
+     }));
+   }));
   }
  }
 }
