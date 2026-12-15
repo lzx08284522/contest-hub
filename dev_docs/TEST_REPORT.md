@@ -83,3 +83,4 @@ Web-3 pytest -v 89 passed、1 httpx 棄用警告。Flutter analyze、widget 1、
 Web-4 8000 重現 401 後密碼清空 422，修正後 Chromium／Edge 全新與一般視窗通過。五份 PDF 及 Word 在本機產生，8 頁 PDF 已渲染查核。
 Web-5 保存 .ai_cache/recovery-20261215，四組登入通過，五份 PDF 共八頁。管理流程卡在營隊選擇器。
 Web-6 實際 8000 報告內容預覽、單筆 PDF 與 Word、時間軸 Word、週曆切換及 ICS 通過。隔離管理與校系、附件及 ICS 隔離測試通過，Google 未連線。
+Web-7 93 passed，1 項棄用警告。最終 8000 FLOW PASS，專案對照、手動修訂與篩選匯出通過。五份 Word 原生九頁均已檢視。瀏覽器 JS 與後端建置雜湊核對一致，PWA CDP 無錯誤，未實機安裝。

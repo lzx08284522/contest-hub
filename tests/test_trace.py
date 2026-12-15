@@ -261,3 +261,17 @@ def test_personal_insights_calendar(clients):
     assert item["id"]==row["id"].replace("-","")
     assert a.post(ROOT+"/google/start").status_code in (403,503)
     assert '未同步' in a.get(ROOT+"/google/callback?state=invalid").text
+
+
+def test_tag_and_reminder_isolation(clients):
+    from datetime import datetime
+    from export import TAIPEI_TZ
+    a,b=clients
+    now=datetime.now(TAIPEI_TZ).isoformat()
+    a.post(ROOT+"/records",json=dict(title="tag",occurred_at=now,tags=["資料分析"],draft=False))
+    r=a.post(ROOT+"/calendar",json=dict(title="due",starts_at=now,kind="deadline")).json()
+    assert a.get(ROOT+"/tags").json()==[dict(tag="資料分析",records=1)]
+    assert a.get(ROOT+"/notifications").json()[0]["event_id"]==r["id"]
+    assert b.get(ROOT+"/tags").json()==b.get(ROOT+"/notifications").json()==[]
+    a.put(ROOT+"/calendar/"+r["id"],json=dict(title="due",starts_at=now,kind="deadline",status="done"))
+    assert a.get(ROOT+"/notifications").json()==[]

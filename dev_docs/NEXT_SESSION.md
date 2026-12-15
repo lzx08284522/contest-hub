@@ -1,3 +1,7 @@
+## 2026-12-15 Web-7 — 完成本機驗收與 PRD 對照、科系及專案實測、標籤與提醒隔離
+
+下一步 維持 8000 Web First。先讀 TRACE_ACCEPTANCE.md、TRACE_SECURITY.md 和 MANUAL_VERIFICATION_REQUIRED.md。未完成項目保留，Gemini 402 不重試。勿發佈私人資料。使用 .venv312，未授權外部寫入、部署及推送。
+
 ## 2026-12-15 Web-6 — 報告預覽與編輯入口、佐證缺漏、專案關聯、能力月統計、官方條件對照、週曆與個人 ICS
 
 下一步 擴充自動驗收及交付，Google 專用日曆需本人授權。使用 .venv312，未授權外部寫入、部署及推送。

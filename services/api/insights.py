@@ -1,4 +1,4 @@
-﻿"""Owner-scoped, deterministic evidence summaries and calendar export."""
+"""Owner-scoped, deterministic evidence summaries and calendar export."""
 from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
 from itertools import combinations
@@ -93,6 +93,34 @@ def routes(router,identity,path):
         with store.connection(path) as db:
             db.execute("BEGIN")
             return analyze(db,user)
+
+    @router.get("/tags")
+    def tags(user=Depends(identity)):
+        with store.connection(path) as db:
+            totals=Counter(tag for r in store.listing(db,user,"records")
+                            if not r.get("draft",True) for tag in set(r.get("tags",[])))
+        return [{"tag":key,"records":totals[key]} for key in sorted(totals)]
+
+    @router.get("/notifications")
+    def reminders(user=Depends(identity)):
+        from .models import catalog
+        today=datetime.now(TAIPEI_TZ).date()
+        with store.connection(path) as db:
+            watched={r["opportunity_id"]:r["status"] for r in store.listing(db,user,"enrollments")}
+            events=store.listing(db,user,"calendar")
+        pending={r["id"]:dict(title=r["title"],date=r["deadline"],opportunity_id=r["id"])
+                 for r in catalog() if watched.get(r["id"]) in ("saved","preparing") and r.get("deadline")}
+        for event in events:
+            if event["kind"]!="deadline" or event["status"]=="done":
+                continue
+            oid=event.get("opportunity_id")
+            if watched.get(oid) in ("registered","done"):
+                continue
+            due=datetime.fromisoformat(event["starts_at"]).astimezone(TAIPEI_TZ)
+            pending.setdefault(oid or event["id"],dict(title=event["title"],date=due.date().isoformat(),event_id=event["id"]))
+        return sorted((entry for entry in pending.values()
+                       if today.isoformat()<=entry["date"]<=(today+timedelta(days=7)).isoformat()),
+                      key=lambda entry:entry["date"])
 
     @router.get("/personal.ics")
     def personal(user=Depends(identity)):

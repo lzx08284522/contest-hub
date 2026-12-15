@@ -2,7 +2,7 @@
 
 ## Web First
 
-日常使用請雙擊 START_TRACE.bat。服務會檢查本機 Web 建置與 API，確認 SQLite 及活動目錄可讀後開啟 http://127.0.0.1:8000/ 。第一次選註冊，輸入電子郵件與至少十字元的獨立密碼。重新整理後需要登入。API 文件在 /docs，健康狀態在 /api/v1/health 。使用 CHECK_TRACE.bat 檢查，先保存編輯再執行 STOP_TRACE.bat 或 RESTART_TRACE.bat。這些工具只要求本目錄啟動的服務正常關閉。無法啟動時查看 .trace-private/web.log，請勿分享個人資料。
+日常使用請雙擊 START_TRACE.bat。服務會檢查本機 Web 建置與 API，確認 SQLite 及活動目錄可讀後開啟 http://127.0.0.1:8000/ 。第一次選註冊，輸入電子郵件與至少十字元的獨立密碼。本機登入預設有效 24 小時，重新整理或重開會嘗試還原，公用裝置請主動登出。API 文件在 /docs，健康狀態在 /api/v1/health 。使用 CHECK_TRACE.bat 檢查，先保存編輯再執行 STOP_TRACE.bat 或 RESTART_TRACE.bat。這些工具只要求本目錄啟動的服務正常關閉。無法啟動時查看 .trace-private/web.log，請勿分享個人資料。
 
 本機資料保存在 .trace-private/local.sqlite。測試使用暫存資料庫及隨機埠。連線限本機，手機上的 127.0.0.1 指向手機本身。可選擇使用 [Chrome 官方 USB 轉送](https://developer.chrome.com/docs/devtools/remote-debugging/local-server) 於 Android Chrome 連接可信任的開發電腦，手動授權 USB 偵錯，桌面 Chrome 的 chrome://inspect/#devices 設定 Port forwarding，裝置埠 8000 對應 localhost:8000，再於手機開啟 http://localhost:8000/ 。測完關閉轉送並撤銷偵錯授權。尚未實機驗證。未開放區域網路或自動修改防火牆。
 
@@ -46,3 +46,10 @@ Android Studio 安裝 Android SDK、Platform Tools 與模擬器後，執行 flut
 ## 隔離 Web 驗收
 
 準備測試用中文 WAV 於 .ai_cache/speech-test.wav，使用內容「今天我學習了程式設計」的合成音訊，不使用個人錄音。完成 Web 建置及語音模型安裝後，在專案根目錄執行 .venv312/Scripts/python.exe tests/trace_web_flow.py 。Chromium 使用虛擬音訊裝置，實際進入錄音、轉錄與下載流程。產物在 .ai_cache，請勿提交。這項測試只驗證本機帳號。PGlite 驗證 SQL 政策，未連線至雲端 Supabase。
+
+
+## 個人 Google Calendar 選配設定
+
+只限經本人同意的 Google 測試專案。Console 的 OAuth Web client 需要精確回呼 http://127.0.0.1:8000/api/v1/google/callback 。由啟動程序的環境提供 TRACE_GOOGLE_CLIENT_ID、TRACE_GOOGLE_CLIENT_SECRET，不要寫入前端、原始碼或版本控制。未設定時使用 ICS。伺服器只允許來自 127.0.0.1:8000 的本機使用者啟動。首次授權會建立專屬次要日曆，再次同步以相同事件 ID 更新。只傳個人日曆內的標題及事件日期時間，不同步照片、筆記或文件。授權後才有外部寫入，請先確認事件清單。遠端不會隨本機刪除，若需要移除遠端資料請在 Google 管理專用日曆與授權。
+
+參考 [Google Web Server OAuth](https://developers.google.com/identity/protocols/oauth2/web-server) 與 [專用日曆權限](https://developers.google.com/workspace/calendar/api/auth)。尚未使用真實帳號驗收。
