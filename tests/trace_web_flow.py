@@ -62,6 +62,9 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
                 sys.exit(0)
             click('快速紀錄')
             fill('標題', '程式設計筆記')
+            fill('學習動機','驗收報告內容')
+            fill('學習目標','繁體中文匯出')
+            fill('個人分工','自動化測試')
             fill('原始紀錄', '今天學會了寫程式，測試時遇到錯誤。')
             page.get_by_role('switch').click()
             page.wait_for_timeout(1000)
@@ -107,6 +110,10 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
             assert any(('學習內容' in p.text and '學習' in p.text[4:] for p in word.paragraphs))
             page.get_by_role('button', name='匯出時間軸報告').first.click()
             page.get_by_role('checkbox').first.click()
+            page.get_by_role('button',name='預覽報告內容').first.click()
+            page.wait_for_timeout(650)
+            assert '驗收報告內容' in page.locator('body').aria_snapshot()
+            page.screenshot(path='.ai_cache/preview.png')
             with page.expect_download() as batch:
                 page.get_by_role('button', name='DOCX', exact=True).first.click()
             batch.value.save_as('.ai_cache/timeline.docx')
@@ -121,6 +128,18 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
             page.wait_for_timeout(700)
             page.get_by_role('button', name='加入個人日曆').first.click()
             page.wait_for_timeout(900)
+            page.get_by_role('tab',name='日曆').first.click()
+            page.wait_for_timeout(650)
+            page.get_by_role('button',name='切換週曆').first.click()
+            page.wait_for_timeout(650)
+            assert '一週安排' in page.locator('body').aria_snapshot()
+            with page.expect_download() as ics:
+                page.get_by_role('button',name='匯出 ICS').first.click()
+            ics.value.save_as('.ai_cache/personal.ics')
+            from icalendar import Calendar
+            parsed=Calendar.from_ical(Path('.ai_cache/personal.ics').read_bytes())
+            assert len(parsed.walk('VALARM'))==1
+            page.get_by_role('button',name='切換月曆').first.click()
             for width in (820, 390):
                 page.set_viewport_size({'width': width, 'height': 860})
                 page.wait_for_timeout(500)

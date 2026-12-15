@@ -82,3 +82,4 @@ Web-2 Flutter analyze、widget、release 通過。隔離啟停測試通過。Pla
 Web-3 pytest -v 89 passed、1 httpx 棄用警告。Flutter analyze、widget 1、Web release 成功。tests/trace_web_flow.py FLOW PASS。1366 桌面操作、820 及 390 日曆截圖，Chromium 虛擬麥克風與 Vosk、附件上傳、中文 PDF、DOCX、時間軸 DOCX、搜尋收藏加入日曆。合成音程式誤轉城市，請人工核對。CDP manifest 及 installability 無錯誤，未實機安裝。Word 只檢查結構與內容，未檢視 Word 排版。
 Web-4 8000 重現 401 後密碼清空 422，修正後 Chromium／Edge 全新與一般視窗通過。五份 PDF 及 Word 在本機產生，8 頁 PDF 已渲染查核。
 Web-5 保存 .ai_cache/recovery-20261215，四組登入通過，五份 PDF 共八頁。管理流程卡在營隊選擇器。
+Web-6 實際 8000 報告內容預覽、單筆 PDF 與 Word、時間軸 Word、週曆切換及 ICS 通過。隔離管理與校系、附件及 ICS 隔離測試通過，Google 未連線。

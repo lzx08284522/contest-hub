@@ -41,6 +41,9 @@ class Record(Input):
     problem: Text = ""
     solution: Text = ""
     outcome: Text = ""
+    motivation: Text = ""
+    objective: Text = ""
+    contribution: Text = ""
     reflection: Text = ""
     tags: list[Title] = Field(default_factory=list,max_length=30)
     draft: bool = True

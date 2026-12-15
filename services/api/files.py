@@ -59,7 +59,7 @@ def download(content,mime,name):
 
 
 def report(selection,rows,photos):
-    fields=[("raw_text","原始紀錄"),("learning","學習內容"),("problem","遇到的問題"),
+    fields=[("raw_text","原始紀錄"),("motivation","學習動機"),("objective","目標"),("contribution","個人分工"),("learning","學習內容"),("problem","遇到的問題"),
             ("solution","解決方法"),("outcome","成果"),("reflection","反思")]
     sections=[]
     for row in rows:

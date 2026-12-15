@@ -50,7 +50,7 @@ def check_management(page,fill):
         hit('tab','探索')
         assert '依興趣推薦' in snapshot()
         for kind,term in [('營隊','長庚大學'),('研習','企劃撰寫'),('競賽','競賽')]:
-            page.get_by_text(kind,exact=True).first.click(timeout=3500)
+            page.locator(f'[aria-label="{kind}"]').first.click(timeout=4500)
             page.wait_for_timeout(550)
             assert term in snapshot()
         hit('tab','個人')
@@ -74,6 +74,6 @@ def check_management(page,fill):
         page.get_by_role('button',name='登入',exact=True).wait_for()
         print('MANAGEMENT PASS')
     except Exception:
-        print(snapshot()[-1200:])
+        print(snapshot()[:1000])
         raise
 

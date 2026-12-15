@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'api.dart';
 import 'capture.dart';
+part 'progress.dart';
 
 void main() => runApp(const TraceApp());
 
@@ -100,7 +101,10 @@ class _WorkspaceState extends State<Workspace> {
 
   bool busy = false, signup = false;
   Map<String, List<RowData>> rows = {};
-  RowData profile = {};
+  RowData profile = {}, insights = {};
+  bool week = false;
+  String projectFilter = '', tagFilter = '';
+  DateTimeRange? period;
   RowData? draft;
   List<RowData> list(String k) => rows[k] ?? [];
   DateTime day = DateTime.now();
@@ -128,6 +132,10 @@ class _WorkspaceState extends State<Workspace> {
           if (api.token == null) {
             rows.clear();
             profile = {};
+            insights = {};
+            projectFilter = tagFilter = "";
+            period = null;
+            day = DateTime.now();
             draft = null;
             tab = 0;
 
@@ -154,6 +162,7 @@ class _WorkspaceState extends State<Workspace> {
     }
     profile = await api.call('profile');
     draft = await api.call('draft');
+    insights = await api.call('insights');
     rows = data;
   }
 
@@ -305,6 +314,9 @@ class _WorkspaceState extends State<Workspace> {
       if (kind == 'projects') 'description': '說明',
       if (kind == 'records') ...{
         'raw_text': '原始紀錄',
+        'motivation': '學習動機',
+        'objective': '學習目標',
+        'contribution': '個人分工',
         'learning': '學到什麼',
         'problem': '困難',
         'solution': '解決方法',
@@ -410,6 +422,49 @@ class _WorkspaceState extends State<Workspace> {
                       ),
                   ],
                   onChanged: (v) => doc['project_id'] = v,
+                ),
+              if (kind == 'calendar')
+                DropdownButtonFormField<String>(
+                  initialValue: doc['kind'] ?? 'custom',
+                  decoration: const InputDecoration(labelText: '事件種類'),
+                  items: [
+                    for (final e in {
+                      'milestone': '專案里程碑',
+                      'custom': '自訂事件',
+                      'learning': '學習',
+                      'deadline': '截止日',
+                      'activity': '活動',
+                    }.entries)
+                      DropdownMenuItem(value: e.key, child: Text(e.value)),
+                  ],
+                  onChanged: (v) => doc['kind'] = v,
+                ),
+              if (kind == 'records' || kind == 'calendar')
+                DropdownButtonFormField<int>(
+                  initialValue: doc['opportunity_id'],
+                  decoration: const InputDecoration(labelText: '關聯活動'),
+                  isExpanded: true,
+                  items: [
+                    const DropdownMenuItem(value: null, child: Text('無')),
+                    for (final o in list('opportunities').where(
+                      (o) =>
+                          o['id'] == doc['opportunity_id'] ||
+                          list('enrollments')
+                              .any((r) => r['opportunity_id'] == o['id']),
+                    ))
+                      DropdownMenuItem<int>(
+                        value: o['id'],
+                        child: Text(o['title']),
+                      ),
+                    if (doc['opportunity_id'] != null &&
+                        !list('opportunities')
+                            .any((o) => o['id'] == doc['opportunity_id']))
+                      DropdownMenuItem<int>(
+                        value: doc['opportunity_id'],
+                        child: const Text('已封存活動'),
+                      ),
+                  ],
+                  onChanged: (v) => doc['opportunity_id'] = v,
                 ),
               for (final f in fields.entries)
                 Padding(
@@ -822,6 +877,34 @@ class _WorkspaceState extends State<Workspace> {
       );
     }
   });
+  Future<void> syncGoogle() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: const Text('同步到 Google Calendar？'),
+        content: Text(
+          '將 ${list("calendar").length} 筆個人日曆事件的標題和日期送至 Google 的 Trace. 專用日曆。僅新增或更新，不刪除。請使用自己的 Google 帳號。',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(c),
+            child: const Text('取消'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(c, true),
+            child: const Text('繼續授權'),
+          ),
+        ],
+      ),
+    );
+    if (ok == true) {
+      await run(() async {
+        final link = await api.call('google/start', method: 'POST');
+        await launchUrl(Uri.parse(link['url']), webOnlyWindowName: '_self');
+      });
+    }
+  }
+
   Future<void> exportTimeline() async {
     String title = '我的學習歷程', project = '', style = 'academic';
     DateTimeRange? dates;
@@ -910,6 +993,41 @@ class _WorkspaceState extends State<Workspace> {
                           selected.clear();
                         }),
                         child: const Text('清除日期'),
+                      ),
+                    if (selected.isNotEmpty)
+                      ExpansionTile(
+                        title: const Text('預覽報告內容'),
+                        children: [
+                          Text(title),
+                          for (final row in visible.reversed.where(
+                            (r) => selected.contains(r['id']),
+                          ))
+                            ListTile(
+                              title: Text(row['title']),
+                              subtitle: Text(
+                                [
+                                  for (final k in [
+                                    'raw_text',
+                                    'motivation',
+                                    'objective',
+                                    'contribution',
+                                    'learning',
+                                    'problem',
+                                    'solution',
+                                    'outcome',
+                                    'reflection',
+                                  ])
+                                    if ((row[k] ?? '').isNotEmpty) row[k],
+                                  row['tags'].join('、'),
+                                ].join('\n'),
+                              ),
+                              trailing: const Icon(Icons.edit),
+                              onTap: () {
+                                Navigator.pop(c);
+                                edit('records', old: row);
+                              },
+                            ),
+                        ],
                       ),
                     Text('已選 ${selected.length} / 50 筆，僅含文字。照片請從單筆紀錄匯出。'),
                     for (final r in visible)
@@ -1029,12 +1147,66 @@ class _WorkspaceState extends State<Workspace> {
         ];
       case 1:
         return [
-          CalendarDatePicker(
-            initialDate: day,
-            firstDate: DateTime(2000),
-            lastDate: DateTime(2100),
-            onDateChanged: (d) => setState(() => day = d),
+          Wrap(
+            children: [
+              TextButton.icon(
+                onPressed: () => setState(() => week = !week),
+                icon: const Icon(Icons.date_range),
+                label: Text(week ? '切換月曆' : '切換週曆'),
+              ),
+              TextButton(
+                onPressed: () =>
+                    run(() => api.download('personal.ics', 'trace.ics')),
+                child: const Text('匯出 ICS'),
+              ),
+              TextButton(
+                onPressed: syncGoogle,
+                child: const Text('Google Calendar'),
+              ),
+            ],
           ),
+          if (week) ...[
+            Row(
+              children: [
+                IconButton(
+                  onPressed: () => setState(
+                    () => day = day.subtract(const Duration(days: 7)),
+                  ),
+                  icon: const Icon(Icons.chevron_left),
+                ),
+                const Expanded(child: Center(child: Text('一週安排'))),
+                IconButton(
+                  onPressed: () =>
+                      setState(() => day = day.add(const Duration(days: 7))),
+                  icon: const Icon(Icons.chevron_right),
+                ),
+              ],
+            ),
+            for (int i = 1; i <= 7; i++)
+              Builder(
+                builder: (context) {
+                  final d = day.add(Duration(days: i - day.weekday));
+                  final titles = [
+                    for (final x in events)
+                      if (local(x['starts_at']) == date(d)) x['title'],
+                    for (final x in rec)
+                      if (local(x['occurred_at']) == date(d)) x['title'],
+                  ];
+                  return ListTile(
+                    selected: date(d) == date(day),
+                    title: Text("${date(d)} 週${'一二三四五六日'[i - 1]}"),
+                    subtitle: Text(titles.isEmpty ? '無安排' : titles.join('、')),
+                    onTap: () => setState(() => day = d),
+                  );
+                },
+              ),
+          ] else
+            CalendarDatePicker(
+              initialDate: day,
+              firstDate: DateTime(2000),
+              lastDate: DateTime(2100),
+              onDateChanged: (d) => setState(() => day = d),
+            ),
           section(date(day), add: () => edit('calendar')),
           for (final x in events.where(
             (x) => local(x['starts_at']) == date(day),
@@ -1064,7 +1236,66 @@ class _WorkspaceState extends State<Workspace> {
             decoration: const InputDecoration(labelText: '標題、內容或能力標籤'),
             onChanged: (v) => setState(() => filter = v),
           ),
-          for (final x in rec.where((e) => e.toString().contains(filter)))
+          Wrap(
+            spacing: 8,
+            children: [
+              PopupMenuButton<String>(
+                onSelected: (v) => setState(() => projectFilter = v),
+                itemBuilder: (_) => [
+                  const PopupMenuItem(value: '', child: Text('全部專案')),
+                  for (final p in projects)
+                    PopupMenuItem<String>(
+                      value: p['id'],
+                      child: Text(p['title']),
+                    ),
+                ],
+                child: Chip(
+                  label: Text(
+                    projects
+                            .where((p) => p['id'] == projectFilter)
+                            .firstOrNull?['title'] ??
+                        '全部專案',
+                  ),
+                ),
+              ),
+              PopupMenuButton<String>(
+                onSelected: (v) => setState(() => tagFilter = v),
+                itemBuilder: (_) => [
+                  const PopupMenuItem(value: '', child: Text('全部能力')),
+                  for (final t in rec.expand((r) => r['tags'] as List).toSet())
+                    PopupMenuItem<String>(value: t, child: Text(t)),
+                ],
+                child: Chip(
+                  label: Text(tagFilter.isEmpty ? '全部能力' : tagFilter),
+                ),
+              ),
+              ActionChip(
+                label: Text(period == null ? '日期區間' : '清除日期'),
+                onPressed: () async {
+                  final value = period == null
+                      ? await showDateRangePicker(
+                          context: context,
+                          firstDate: DateTime(2000),
+                          lastDate: DateTime(2100),
+                        )
+                      : null;
+                  if (mounted) {
+                    setState(() => period = value);
+                  }
+                },
+              ),
+            ],
+          ),
+          for (final x in rec.where((e) {
+            final d = DateUtils.dateOnly(
+              DateTime.parse(e['occurred_at']).toLocal(),
+            );
+            return e.toString().contains(filter) &&
+                (projectFilter.isEmpty || e['project_id'] == projectFilter) &&
+                (tagFilter.isEmpty || e['tags'].contains(tagFilter)) &&
+                (period == null ||
+                    (!d.isBefore(period!.start) && !d.isAfter(period!.end)));
+          }))
             entry('records', x),
         ];
       case 3:
@@ -1153,6 +1384,13 @@ class _WorkspaceState extends State<Workspace> {
             onTap: () => run(() => api.download('backup', 'trace.zip')),
           ),
           const _Split(),
+          ProgressPanel(
+            insights,
+            projects,
+            rec,
+            list('goals'),
+            (r) => edit('records', old: r),
+          ),
           section('專案與能力證據'),
           const Text('依已整理紀錄統計。標籤次數代表紀錄頻率，不能推算錄取機率。'),
           for (final project in [

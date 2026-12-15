@@ -229,3 +229,35 @@ def test_edit_history_calendar_and_catalog(clients):
         assert a.delete(path).status_code==204
         assert a.get(path).status_code==404
     assert a.delete(ROOT+"/projects/"+pid).status_code==204
+
+
+def test_personal_insights_calendar(clients):
+    from icalendar import Calendar
+    from services.api.google_personal import event_payload
+    a,b=clients
+    rec=[]
+    for n in range(2):
+        pid=a.post(ROOT+"/projects",json={"title":str(n)}).json()["id"]
+        payload=dict(title=f"測試{n}",project_id=pid,occurred_at=f"2026-0{n+1}-01T00:00:00Z",
+                     tags=["程式設計"],draft=False,motivation="好奇",objective="解題",contribution="除錯")
+        rec.append(a.post(ROOT+"/records",json=payload).json())
+    a.post(ROOT+"/records",json=dict(payload,draft=True,tags=["未確認"]))
+    for year in [2027,2028]:
+        goal=dict(university="國立虎尾科技大學",department="資訊工程系",channel="特殊選才",admission_year=year)
+        assert a.post(ROOT+"/goals",json=goal).status_code==201
+    analysis=a.get(ROOT+"/insights").json()
+    assert analysis["months"]=={"2026-01":{"程式設計":1},"2026-02":{"程式設計":1}}
+    assert len(analysis["links"])==1 and len(analysis["gaps"])==2
+    assert sum(bool(g["official"]) for g in analysis["goals"])==1
+    assert all(len(g["matches"])==2 for g in analysis["goals"])
+    assert b.get(ROOT+"/insights").json()==dict(links=[],gaps=[],months={},goals=[])
+    row=a.post(ROOT+"/calendar", json=dict(title="截止",kind="deadline",starts_at="2026-12-14T16:00:00Z")).json()
+    parsed=Calendar.from_ical(a.get(ROOT+"/personal.ics").content)
+    assert str(parsed.walk("VEVENT")[0].decoded("DTSTART"))=="2026-12-15"
+    assert len(parsed.walk("VALARM"))==1
+    assert not Calendar.from_ical(b.get(ROOT+"/personal.ics").content).walk("VEVENT")
+    item=event_payload(row)
+    assert item["start"]["date"]=="2026-12-15" and item["end"]["date"]=="2026-12-16"
+    assert item["id"]==row["id"].replace("-","")
+    assert a.post(ROOT+"/google/start").status_code in (403,503)
+    assert '未同步' in a.get(ROOT+"/google/callback?state=invalid").text

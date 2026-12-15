@@ -3,10 +3,10 @@
     "short_name": "Trace.",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
+    "background_color": "#006b58",
+    "theme_color": "#006b58",
     "description": "高中生 AI 學習歷程整合平台",
-    "orientation": "portrait-primary",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {
