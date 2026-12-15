@@ -55,6 +55,16 @@ jobs:
       - name: 比對官方公告和已校對日期（不使用付費 API）
         run: python -m discovery.review
 
+      - name: Trace 活動來源與待審變更
+        run: python -m discovery.trace_watch
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trace-source-health
+          path: .ai_cache/trace-watch/*.json
+          retention-days: 14
+          include-hidden-files: true
+
       - name: 匯出靜態 JSON 與 iCalendar (.ics)
         run: python export.py --skip-catalog
 

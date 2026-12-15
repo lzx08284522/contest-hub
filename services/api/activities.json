@@ -12,7 +12,9 @@
     "deadline": "2026-12-14",
     "verified_at": "2026-12-14",
     "summary": "2027/1/25–27，智慧機器人、AI 或生醫主題。高一至高三，住宿費用含課程共 7,900 元，審核錄取，額滿為止。",
-    "url": "https://www.ccsh.tn.edu.tw/newsupload/2027長庚大學高中生寒假營隊公文.pdf"
+    "url": "https://www.ccsh.tn.edu.tw/newsupload/2027長庚大學高中生寒假營隊公文.pdf",
+    "eligibility_quote": "參加對象為高中一年級至三年級學生",
+    "deadline_evidence": "報名日期自115年11月30日至115年12月14日止"
   },
   {
     "id": 1000000002,
@@ -28,7 +30,9 @@
     "deadline": "2026-12-09",
     "verified_at": "2026-12-14",
     "summary": "12/20 中區場次，高中職學生含實驗教育及自學生，高三優先。12/9 下午五點截止。",
-    "url": "https://www.shsh.ylc.edu.tw/news/教育部青年發展署辦理「116年青年生涯領航計畫實/"
+    "url": "https://www.shsh.ylc.edu.tw/news/教育部青年發展署辦理「116年青年生涯領航計畫實/",
+    "eligibility_quote": "高中職學生（含實驗教育學生及自學生）為對象",
+    "deadline_evidence": "報名至115年12月9日"
   },
   {
     "id": 1000000003,
@@ -44,7 +48,9 @@
       "高職"
     ],
     "level": "高中職",
-    "category": "營隊"
+    "category": "營隊",
+    "eligibility_quote": "全國高中職學生（含應屆畢業生）",
+    "deadline_evidence": "採線上報名，自即日起至115年12月21日"
   },
   {
     "id": 1000000004,
@@ -60,7 +66,10 @@
       "高職"
     ],
     "level": "高中職",
-    "category": "研習"
+    "category": "研習",
+    "eligibility_quote": "參與對象為本市公私立高中職學生",
+    "deadline_evidence": "報名截止為115年12月24日",
+    "source_digest": "90f52b52588fdbdd4157714a6507c0a9fc0189d245c6e3e95bc9a30713291bc5"
   },
   {
     "id": 1000000005,
@@ -76,7 +85,10 @@
       "高職"
     ],
     "level": "高中職",
-    "category": "營隊"
+    "category": "營隊",
+    "eligibility_quote": "參與對象為本市公私立高中職學生",
+    "deadline_evidence": "報名截止為116年1月12日",
+    "source_digest": "90f52b52588fdbdd4157714a6507c0a9fc0189d245c6e3e95bc9a30713291bc5"
   },
   {
     "id": 1000000006,
@@ -91,6 +103,8 @@
       "高中"
     ],
     "level": "高中",
-    "category": "自主學習"
+    "category": "自主學習",
+    "eligibility_quote": "提供高中生免費使用",
+    "deadline_evidence": null
   }
 ]
