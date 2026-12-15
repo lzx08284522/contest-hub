@@ -94,3 +94,4 @@ S3 實際抓取 5 個來源涵蓋 6 筆，1 筆待審，未發布
 S4-S5 實際簡章 937 頁，解析 287 候選頁，7 頁逐項核對
 S6 離線 Chromium 390 及 Edge 1280 通過，SQLite 備份、PGlite RLS、本機安全流程通過
 S7 103 passed，8000 Chromium Edge、OCR、PDF Word、通知及鍵盤操作紀錄見 TRACE_S7_RESULTS
+S8 服務設定檔 Git 忽略，未啟用計費
