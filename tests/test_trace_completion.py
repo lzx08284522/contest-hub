@@ -57,3 +57,32 @@ def test_verified_sources_and_plan(clients):
     assert b.get(ROOT+"/insights").json()["goals"]==[]
     assert a.get(ROOT+"/opportunities?kind=resource").json()
     assert a.get(ROOT+"/opportunities",params=dict(q="邊緣運算應用實務")).json()[0]["deadline"]=="2026-12-24"
+
+
+def test_recovery_backup_privacy(clients):
+    a,b=clients
+    body={"current":"trace-test-only-2026"}
+    assert a.get(ROOT+"/privacy").json()["allow_cloud"] is False
+    assert a.put(ROOT+"/privacy",json={"allow_cloud":True}).status_code==200
+    assert not b.get(ROOT+"/privacy").json()["allow_cloud"]
+    rid=a.post(ROOT+"/records",json={"title":"復原測試","occurred_at":"2026-11-10T20:00:00Z"}).json()["id"]
+    target=ROOT+"/records/"+rid
+    assert a.post(target+"/evidence",files={"file":("proof.txt",b"test")}).status_code==201
+    backup=a.get(ROOT+"/backup").content
+    restore=ROOT+"/account/restore"
+    archive={"file":("trace.zip",backup)}
+    assert b.post(restore,files=archive).status_code==422
+    assert a.post(restore,files={"file":("trace.zip",backup+b"x")}).status_code==422
+    assert a.delete(target).status_code==204
+    assert a.post(restore,files=archive).json()["restored"]==2
+    assert a.get(target).json()["title"]=="復原測試"
+    assert a.post(restore,files=archive).json()["restored"]==0
+    assert a.post(ROOT+"/account/revoke",json={}).json()["revoked"]>=1
+    code=a.post(ROOT+"/account/code",json=body).json()["code"]
+    reset=dict(recovery=code,email="student1@example.invalid",password="local-only-new-123456")
+    assert a.post(ROOT+"/account/reset",json=dict(reset,email="student2@example.invalid")).status_code==403
+    assert a.post(ROOT+"/account/reset",json=reset).status_code==200
+    assert a.post(ROOT+"/account/reset",json=reset).status_code==403
+    assert a.get(ROOT+"/records").status_code==401
+    assert b.get(ROOT+"/records").status_code==200
+    assert a.post(ROOT+"/auth/login",json={"email":reset["email"],"password":reset["password"]}).status_code==200

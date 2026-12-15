@@ -1,0 +1,19 @@
+﻿<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trace. 重設密碼</title>
+<style>:root{color-scheme:light dark}body{font:16px/1.7 system-ui;max-width:440px;margin:10vh auto;padding:1rem}input,button{display:block;font:inherit;width:100%;box-sizing:border-box;padding:.6rem;border:1px solid #8aa9a0;border-radius:12px;margin-bottom:1rem}button{background:#00634e;color:white}a{color:inherit}</style>
+<h1>Trace. 重設密碼</h1>
+<p>使用事先在「帳號安全與資料復原」產生的一次性復原碼。重設後所有裝置都需要重新登入，請另外產生新復原碼。</p>
+<form><label>電子郵件<input required name="email" type="email" autocomplete="username"></label>
+<label>復原碼<input required name="recovery" type="password" minlength="20" autocomplete="off"></label>
+<label>新密碼<input required name="password" type="password" minlength="10" maxlength="128" autocomplete="new-password"></label>
+<button>重設密碼</button></form><p id="message" role="status"></p><a href="/">返回登入</a>
+<script>
+document.querySelector('form').onsubmit=async e=>{
+ e.preventDefault();const form=e.currentTarget,bar=document.querySelector('#message');
+ try{
+  const r=await fetch('/api/v1/account/reset',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(form)))});
+  if(r.ok){form.reset();bar.textContent='密碼已重設，請返回登入。'}
+  else bar.textContent=(await r.json()).error.message;
+ }catch{bar.textContent='無法連線，請稍後再試。'}
+};
+</script></html>

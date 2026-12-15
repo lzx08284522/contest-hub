@@ -61,7 +61,7 @@ def create_app(folder=None):
             result.headers["Cache-Control"]="private, no-store"
             result.headers["X-Content-Type-Options"]="nosniff"
             return result
-        restricted = route in {"/api/v1/auth/login","/api/v1/auth/register","/api/v1/exports","/api/v1/studio/pdf","/api/v1/studio/docx"}
+        restricted = route.startswith("/api/v1/account/") or route in {"/api/v1/auth/login","/api/v1/auth/register","/api/v1/exports","/api/v1/studio/pdf","/api/v1/studio/docx"}
         bucket = "export" if route.startswith(("/api/v1/exports","/api/v1/studio/")) else ("auth" if restricted else "api")
         key = (request.client.host if request.client else "",bucket)
         now = time.monotonic()
@@ -72,7 +72,7 @@ def create_app(folder=None):
             if len(q)>=(20 if restricted else 240):
                 return error(429,"請稍後再試")
             q.append(now)
-        if int(request.headers.get("content-length") or 0)>11*1024*1024:
+        if int(request.headers.get("content-length") or 0)>(116 if route=="/api/v1/account/restore" else 11)*1024*1024:
             return error(413,"上傳超出限制")
         result = await call_next(request)
         result.headers["Cache-Control"]="private, no-store"
@@ -269,6 +269,8 @@ def create_app(folder=None):
     providers.routes(v1,identity,dbpath)
     from . import studio
     studio.routes(api,v1,identity,dbpath)
+    from . import account
+    account.routes(v1,identity,dbpath,backend)
     api.include_router(v1)
     web = store.ROOT / "apps/mobile/build/web"
     if (web / "index.html").is_file():

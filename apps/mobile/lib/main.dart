@@ -268,6 +268,12 @@ class _WorkspaceState extends State<Workspace> {
                         }),
                   child: Text(signup ? '已有帳號，返回登入' : '第一次使用？註冊帳號'),
                 ),
+                if (kIsWeb && !signup)
+                  TextButton(
+                    onPressed: () =>
+                        launchUrl(Uri.base.resolve('/studio/reset.html')),
+                    child: const Text('使用復原碼重設密碼'),
+                  ),
                 if (busy) const LinearProgressIndicator(),
               ],
             ),

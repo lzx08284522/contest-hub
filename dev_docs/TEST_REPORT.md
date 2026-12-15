@@ -87,3 +87,4 @@ Web-7 93 passed，1 項棄用警告。最終 8000 FLOW PASS，專案對照、手
 P0 pytest -v 95 passed。來源核對、拒絕缺憑證與未同意呼叫通過，未送外部服務。
 P1 pytest 96 通過。Chromium、Edge 8000 各五份合成案例，PDF 與 Word 皆已產生及渲染。
 P2-P3 pytest 97 passed；規則式個人分析依實際選取年度與管道，未預測機率。
+P4 pytest 98 passed。Chromium 與 Edge 登入四組過關。隔離 390px 安全流程通過，修正不支援週期同步時通知無法關閉。

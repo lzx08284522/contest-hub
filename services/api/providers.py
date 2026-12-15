@@ -1,4 +1,4 @@
-﻿"""Opt-in, source-bound report suggestions. The local recognizer remains independent."""
+"""Opt-in, source-bound report suggestions. The local recognizer remains independent."""
 import base64
 import io
 import json
@@ -156,6 +156,10 @@ def routes(router,identity,path):
         if not settings:
             raise HTTPException(503,"模型尚未設定，可以繼續手動編輯。")
         with store.connection(path) as db:
+            prefs=store.listing(db,user,"privacy")
+            flag="allow_cloud" if data.provider=="free" else "allow_local"
+            if not prefs or not prefs[0].get(flag):
+                raise HTTPException(403,"請先在隱私設定允許所選服務")
             sources,images=collect(db,user,data)
             db.execute("BEGIN IMMEDIATE")
             if usage(db,data.provider)>=LIMIT:

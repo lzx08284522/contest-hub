@@ -1,4 +1,5 @@
 """Private evidence and on-demand export. No cross-user filenames or shared download URLs."""
+import hashlib
 import io
 import json
 import tempfile
@@ -166,7 +167,10 @@ def routes(router,identity,path,backend):
             for row in db.execute("SELECT * FROM attachments WHERE owner=?",(user,)):
                 z.writestr(f"files/{row['record_id']}/{row['id']}.{EXT[row['mime']]}",row["content"])
             z.writestr("trace.json",json.dumps(docs,ensure_ascii=False,indent=2))
-        return download(out.getvalue(),"application/zip","trace.zip")
+        raw=out.getvalue()
+        with store.connection(path) as db:
+            db.execute("INSERT OR IGNORE INTO backups VALUES(?,?)",(user,hashlib.sha256(raw).hexdigest()))
+        return download(raw,"application/zip","trace.zip")
 
     @router.delete("/account",status_code=204)
     def erase(confirm:str,user=Depends(identity)):
