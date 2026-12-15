@@ -1,5 +1,6 @@
 """Run from repo root with the local Traditional Chinese speech fixture."""
 import sys, threading, socket, tempfile, os
+import secrets, sqlite3
 import docx
 import pymupdf
 os.environ['TRACE_AUTH'] = 'local'
@@ -9,13 +10,20 @@ import uvicorn
 from services.api.main import create_app
 from playwright.sync_api import sync_playwright
 with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
+    live = '--live' in sys.argv
+    email = 'qa-'+secrets.token_hex(7)+'@example.invalid'
+    password = secrets.token_hex(10)
     app = create_app(Path(d))
     sock = socket.socket()
     sock.bind(('127.0.0.1', 0))
     port = sock.getsockname()[1]
     server = uvicorn.Server(uvicorn.Config(app, log_level='error', access_log=False))
     thread = threading.Thread(target=server.run, kwargs={'sockets': [sock]}, daemon=True)
-    thread.start()
+    if live:
+        port=8000
+        sock.close()
+    else:
+        thread.start()
     try:
         with sync_playwright() as pw:
             browser = pw.chromium.launch(args=['--enable-unsafe-swiftshader', '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--use-file-for-fake-audio-capture=' + str(Path('.ai_cache/speech-test.wav').resolve())])
@@ -23,12 +31,12 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
             page.on('pageerror', lambda e: print('pageerror', str(e)[:100]))
             page.on('response', lambda r: print('http', r.status, r.url.split('?')[0].split('/')[-1][:40]) if r.status >= 400 else None)
             page.goto(f'http://127.0.0.1:{port}/')
-            page.wait_for_timeout(2100)
+            page.wait_for_function("!!document.querySelector('flt-semantics-placeholder')")
             page.evaluate("document.querySelector('flt-semantics-placeholder')?.click()")
             page.wait_for_timeout(400)
-            page.set_default_timeout(5000)
+            page.set_default_timeout(12000)
             page.get_by_role('button', name='第一次使用？註冊帳號').click()
-            for i, txt in enumerate(['trace@example.invalid', 'ExampleTest2026!']):
+            for i, txt in enumerate([email, password]):
                 box = page.get_by_role('textbox').nth(i)
                 box.click()
                 page.wait_for_timeout(300)
@@ -39,13 +47,20 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
                 page.get_by_text(name, exact=True).first.click(timeout=3500)
                 page.wait_for_timeout(450)
             page.wait_for_timeout(1200)
-            click('快速紀錄')
+
 
             def fill(name, value):
                 page.get_by_role('textbox', name=name).click()
                 page.wait_for_timeout(280)
                 page.keyboard.insert_text(value)
                 page.wait_for_timeout(250)
+            if '--management' in sys.argv:
+                if live or port==8000:
+                    raise RuntimeError('isolated only')
+                from trace_manage import check_management
+                check_management(page,fill)
+                sys.exit(0)
+            click('快速紀錄')
             fill('標題', '程式設計筆記')
             fill('原始紀錄', '今天學會了寫程式，測試時遇到錯誤。')
             page.get_by_role('switch').click()
@@ -113,7 +128,22 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
                 page.wait_for_timeout(600)
                 page.screenshot(path=f'.ai_cache/check-{width}.png')
             assert '智慧科技競賽' in page.locator('body').aria_snapshot()
-            print('FLOW PASS')
+            if not live:
+                with sqlite3.connect(Path(d)/'local.sqlite') as test_db:
+                    assert test_db.execute("UPDATE sessions SET expires=0").rowcount==1
+                page.reload()
+                page.wait_for_function("!!document.querySelector('flt-semantics-placeholder')")
+                page.evaluate("document.querySelector('flt-semantics-placeholder').click()")
+                page.get_by_role('button',name='登入',exact=True).wait_for()
+                assert '已到期' in page.locator('body').aria_snapshot()
+                for name,value in [('電子郵件',email),('密碼',password)]:
+                    fill(name,value)
+                page.get_by_role('button',name='登入',exact=True).click()
+                page.get_by_role('button',name='快速紀錄').wait_for()
+                assert '程式設計筆記' in page.locator('body').aria_snapshot()
+                print('EXPIRED SESSION AND RELOGIN PASS')
+            print('FLOW PASS',port)
     finally:
         server.should_exit = True
-        thread.join(5)
+        if not live:
+            thread.join(5)

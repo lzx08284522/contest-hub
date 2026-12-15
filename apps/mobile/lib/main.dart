@@ -1131,7 +1131,11 @@ class _WorkspaceState extends State<Workspace> {
         return [
           ListTile(
             leading: const Icon(Icons.person_outline),
-            title: Text(profile['display_name'] ?? '個人資料'),
+            title: Text(
+              (profile['display_name'] ?? '').toString().trim().isEmpty
+                  ? '個人資料'
+                  : profile['display_name'],
+            ),
             subtitle: Text(
               '${profile['school'] ?? ''} ${profile['grade'] ?? ''}',
             ),

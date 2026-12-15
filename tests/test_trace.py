@@ -196,3 +196,36 @@ def test_login_separate_from_export_budget(tmp_path,monkeypatch):
     assert c.post(ROOT+"/auth/logout",headers={"Authorization":"Bearer "+token}).status_code==204
     assert c.post(ROOT+"/auth/restore").json()=={}
     assert c.get(ROOT+"/profile",headers={"Authorization":"Bearer "+token}).status_code==401
+
+
+def test_edit_history_calendar_and_catalog(clients):
+    a,b=clients
+    project=a.post(ROOT+"/projects",json={"title":"測試專案"}).json()
+    pid=project["id"]
+    when="2026-12-14T10:30:00+08:00"
+    records=[]
+    for n in range(3):
+        raw=dict(project_id=pid,title=f"測試{n}",occurred_at=when,raw_text="原始內容",
+                 problem="問題",solution="方法",reflection="反思",outcome="結果",tags=["實作"],draft=False)
+        rid=a.post(ROOT+"/records",json=raw).json()["id"]
+        path=ROOT+"/records/"+rid
+        assert a.put(path,json=dict(raw,reflection="更新")).json()["reflection"]=="更新"
+        assert a.get(path+"/revisions").json()[0]["snapshot"]["reflection"]=="反思"
+        assert b.put(path,json=raw).status_code==404
+        assert b.delete(path).status_code==404
+        records.append(path)
+    assert len(a.get(ROOT+"/records").json())==3
+    event=dict(title="測試里程碑",kind="milestone",starts_at=when,project_id=pid)
+    cal=ROOT+"/calendar"
+    path=cal+"/"+a.post(cal,json=event).json()["id"]
+    assert a.put(path,json=dict(event,status="done")).json()["status"]=="done"
+    assert b.get(path).status_code==404
+    assert a.delete(path).status_code==204
+    assert a.get(cal).json()==[]
+    for q,kind in [("長庚","camp"),("企劃撰寫","workshop"),("智慧科技","contest")]:
+        results=a.get(ROOT+"/opportunities",params={"q":q,"kind":kind}).json()
+        assert results and all(r["kind"]==kind and r["url"].startswith(("https://","http://")) for r in results)
+    for path in records:
+        assert a.delete(path).status_code==204
+        assert a.get(path).status_code==404
+    assert a.delete(ROOT+"/projects/"+pid).status_code==204
