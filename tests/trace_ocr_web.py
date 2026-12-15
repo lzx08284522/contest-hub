@@ -1,4 +1,4 @@
-﻿"""Local, synthetic Traditional Chinese OCR check. Does not call an LLM."""
+"""Local, synthetic Traditional Chinese OCR check. Does not call an LLM."""
 from pathlib import Path
 from PIL import Image,ImageDraw,ImageFont
 from playwright.sync_api import sync_playwright
@@ -44,6 +44,30 @@ with sync_playwright() as pw:
     assert "未設定" in page.locator("#quota").inner_text()
     page.click("#generate")
     page.wait_for_function("document.querySelector('#status').textContent.includes('確認本次傳送')")
+    page.check("#consent")
+    page.fill("#supplement","我核對了圖片文字")
+    assert not page.is_checked("#consent")
+    page.check("#consent")
+    page.click("#generate")
+    page.wait_for_function("document.querySelector('#status').textContent.includes('模型尚未設定')")
+    assert "人工核對" in page.locator("#chapters textarea").first.input_value()
+    import pymupdf
+    from docx import Document
+    for ext in ("pdf","docx"):
+        with page.expect_download() as download:
+            page.click("#"+ext)
+        target=out/("source-check."+ext)
+        download.value.save_as(target)
+        if ext=="pdf":
+            with pymupdf.open(target) as pdf:
+                assert "人工核對" in "".join(p.get_text() for p in pdf)
+                assert any(p.get_images() for p in pdf)
+                for i,p in enumerate(pdf):
+                    p.get_pixmap(matrix=pymupdf.Matrix(.5,.5)).save(out/f"source-check-{i}.png")
+        else:
+            doc=Document(target)
+            assert "人工核對" in "".join(p.text for p in doc.paragraphs) and len(doc.inline_shapes)==1
+    print("Exports after unavailable provider PASS")
     print("OCR review + consent guard PASS")
     browser.close()
 

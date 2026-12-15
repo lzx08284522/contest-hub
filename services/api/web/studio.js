@@ -26,7 +26,7 @@ function check(label,checked,handler){
  const l=node('label',''),box=node('input','');box.type='checkbox';box.checked=checked;
  box.onchange=()=>{handler(box.checked);changed()};l.append(box,document.createTextNode(' '+label));return l;
 }
-function changed(){dirty++;statusText('有未儲存變更');clearTimeout(timer);timer=setTimeout(save,750)}
+function changed(){$('consent').checked=false;dirty++;statusText('有未儲存變更');clearTimeout(timer);timer=setTimeout(save,750)}
 async function stash(data){
  const iv=crypto.getRandomValues(new Uint8Array(12));
  const bytes=new TextEncoder().encode(JSON.stringify(data));
@@ -191,7 +191,7 @@ async function start(){
  on('close',()=>$('modal').close());
  on('json',()=>download(new Blob([JSON.stringify(book)],{type:'application/json'}),'Trace-draft.json'));
  $('import').onchange=async()=>{try{
-  const next=JSON.parse(await $('import').files[0].text());next.revision=book.revision;
+  $('consent').checked=false;const next=JSON.parse(await $('import').files[0].text());next.revision=book.revision;
   if(!confirm('用備份草稿取代工作稿？'))return;
   const r=await api('studio',next,'PUT');next.revision=r.revision;book=next;render();statusText('已匯入');
  }catch(e){fail(e)}};

@@ -67,8 +67,16 @@ window.settingsPanel=async function(){
  async function notifications(){
   if(!('Notification' in window)||!('serviceWorker' in navigator))throw Error('此瀏覽器不支援通知');
   if(await Notification.requestPermission()!=='granted')throw Error('未取得通知權限');
-  await navigator.serviceWorker.register('./alerts.js');
-  const reg=await navigator.serviceWorker.ready;
+  const reg=await navigator.serviceWorker.register('./alerts.js');
+  if(!reg.active){
+   const worker=reg.installing||reg.waiting;
+   if(worker)await new Promise((resolve,reject)=>{
+    const timer=setTimeout(()=>reject(Error('提醒服務啟動逾時')),15000);
+    const check=()=>{if(worker.state==='activated'){clearTimeout(timer);resolve()}};
+    worker.addEventListener('statechange',check);check()
+   })
+  }
+  if(!reg.active)throw Error('提醒服務未啟動');
   prefs.reminders=true;await api('privacy',prefs,'PUT');
   localStorage.setItem(slot+'-notify','1');
   clearInterval(interval);interval=setInterval(()=>foreground().catch(fail),3600000);
@@ -82,7 +90,7 @@ window.settingsPanel=async function(){
   prefs.reminders=false;await api('privacy',prefs,'PUT');
   clearInterval(interval);localStorage.removeItem(slot+'-notify');
   const reg=await navigator.serviceWorker?.getRegistration('/studio/');
-  if(reg?.periodicSync){
+  if(reg?.scope===location.origin+'/studio/'&&reg.periodicSync){
    try{await reg.periodicSync.unregister('trace-deadlines')}
    catch{await reg.unregister()}
   }

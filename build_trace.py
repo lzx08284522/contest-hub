@@ -27,7 +27,7 @@ def build():
                                env=dict(env,TRACE_LINK=str(link),TRACE_SRC=str(src)),check=True)
             if not link.samefile(src):
                 raise RuntimeError("Unexpected SDK path")
-        for name in ("lib","web","test"):
+        for name in ("lib","web","test","fonts"):
             shutil.copytree(APP/name,work/name,dirs_exist_ok=True)
         for name in ("pubspec.yaml","pubspec.lock","analysis_options.yaml"):
             shutil.copyfile(APP/name,work/name)

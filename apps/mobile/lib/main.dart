@@ -23,6 +23,7 @@ class _TraceAppState extends State<TraceApp> {
   Widget build(BuildContext context) {
     ThemeData style(Brightness b) => ThemeData(
       useMaterial3: true,
+      fontFamily: 'NotoSansTC',
       splashFactory: InkRipple.splashFactory,
       brightness: b,
       colorScheme: ColorScheme.fromSeed(
