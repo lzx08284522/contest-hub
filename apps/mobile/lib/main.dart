@@ -598,6 +598,7 @@ class _WorkspaceState extends State<Workspace> {
         ),
         if (add != null)
           IconButton(
+            tooltip: '新增$title',
             onPressed: add,
             icon: const Icon(Icons.add_circle_outline),
           ),
@@ -1323,6 +1324,7 @@ class _WorkspaceState extends State<Workspace> {
               for (final term in {
                 'camp': '營隊',
                 'workshop': '研習',
+                'resource': '自主學習',
                 'contest': '競賽',
                 '': '近期',
               }.entries)
@@ -1466,6 +1468,55 @@ class _WorkspaceState extends State<Workspace> {
               },
             ),
           section('升學目標', add: () => edit('goals')),
+          TextButton.icon(
+            icon: const Icon(Icons.school_outlined),
+            label: const Text('已核對的招生條件與查詢入口'),
+            onPressed: () => run(() async {
+              final entries = await api.call('admissions') as List;
+              if (!mounted) {
+                return;
+              }
+              await showDialog<void>(
+                context: context,
+                builder: (c) => SimpleDialog(
+                  title: const Text('招生資料 · 依年度及管道核對'),
+                  children: [
+                    for (final r in entries)
+                      ExpansionTile(
+                        title: Text(r['title']),
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.all(12),
+                            child: Text("${r['rule']}\n${r['review']}"),
+                          ),
+                          TextButton(
+                            onPressed: () => launchUrl(Uri.parse(r['source'])),
+                            child: Text("官方簡章 · ${r['verified']} 核對"),
+                          ),
+                        ],
+                      ),
+                    TextButton(
+                      onPressed: () => launchUrl(
+                        Uri.parse(
+                          'https://www.jctv.ntut.edu.tw/enter42/apply/',
+                        ),
+                      ),
+                      child: const Text('四技二專甄選入學查詢'),
+                    ),
+                    TextButton(
+                      onPressed: () =>
+                          launchUrl(Uri.parse('https://www.cac.edu.tw/')),
+                      child: const Text('大學甄選入學委員會'),
+                    ),
+                    TextButton(
+                      onPressed: () => Navigator.pop(c),
+                      child: const Text('關閉'),
+                    ),
+                  ],
+                ),
+              );
+            }),
+          ),
           for (final x in list('goals')) entry('goals', x),
           TextButton(
             onPressed: () => run(() async {
@@ -1603,6 +1654,7 @@ class _WorkspaceState extends State<Workspace> {
         ],
       ),
       floatingActionButton: FloatingActionButton(
+        tooltip: '新增學習紀錄',
         onPressed: busy ? null : () => edit('records'),
         child: const Icon(Icons.add),
       ),

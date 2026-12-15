@@ -18,6 +18,41 @@ NFU = {
 }
 
 
+ADMISSIONS = [
+    dict(NFU, school="國立虎尾科技大學",department="資訊工程系",year=2027,channel="四技二專特殊選才",
+         review="備審 100%，含成績排名、學習報告、自傳與讀書計畫等。"),
+    dict(school="國立虎尾科技大學",department="光電工程系",year=2027,channel="四技二專特殊選才",
+         title="116 學年度虎尾科大光電工程系・技職特才及實驗教育組 1071010",
+         rule="可依工程類教育部或全國大型競賽獲獎或進複賽、數理優秀且修畢至少四門光電課程，或數理資訊特殊表現等路徑擇一附證。",
+         review="成績排名 20%、競賽或特殊表現 50%、自傳 20%、其他資料 10%。",
+         source=NFU["source"].split("#")[0]+"#page=96",verified="2026-12-15"),
+    dict(school="國立虎尾科技大學",department="電子工程系",year=2027,channel="四技二專特殊選才",
+         title="116 學年度虎尾科大電子工程系・技職特才及實驗教育組 1071012",
+         rule="電子相關發明獲專利或國內外發明展獲獎，或 CPE 答對至少五題。擇一附證。",
+         review="備審 100%，請核對資格證明、特殊表現、成績、自傳及讀書計畫。",
+         source=NFU["source"].split("#")[0]+"#page=98",verified="2026-12-15"),
+    dict(school="淡江大學",department="資訊工程學系",year=2027,channel="特殊選才",
+         title="116 學年度淡江大學資訊工程學系特殊選才",
+         rule="可用 APCS 兩科合計至少四級分、指定競賽獎項、開源或公開作品、附 GitHub 的程式作品或其他符合簡章的潛力證明等途徑擇一。",
+         review="書審與面試各 50%。審查包含成績、特殊表現、自傳與讀書計畫等。",
+         source="https://adms.az.tku.edu.tw/File/Userfiles/0000000093/files/116特殊選才招生簡章(FINAL).pdf#page=20",
+         verified="2026-12-15"),
+]
+
+
+def match_rule(goal):
+    school={"虎尾科技大學":"國立虎尾科技大學","虎科大":"國立虎尾科技大學"}.get(goal["university"],goal["university"])
+    dept=goal["department"].replace("學系","系").replace("資工系","資訊工程系")
+    for rule in ADMISSIONS:
+        channels={rule["channel"],"特殊選才"}
+        if rule["channel"]=="四技二專特殊選才":
+            channels.add("技職特才及實驗教育組")
+        if (rule["school"]==school and rule["department"].replace("學系","系")==dept and
+                goal.get("admission_year")==rule["year"] and goal.get("channel") in channels):
+            return rule
+    return None
+
+
 def analyze(db, owner):
     def rows(kind):
         return store.listing(db,owner,kind)
@@ -40,25 +75,53 @@ def analyze(db, owner):
             gaps.append({"id":r["id"],"title":r["title"],"missing":missing})
     links = [{"a":a,"b":b,"tags":sorted(projects[a]&projects[b])}
              for a,b in combinations(sorted(projects),2) if projects[a]&projects[b]]
+    from .models import catalog
+    catalog_by_id={r["id"]:r for r in catalog()}
+    profile=(rows("profile") or [{}])[0]
+    enrolled={r["opportunity_id"]:r["status"] for r in rows("enrollments")}
+    projects_by_id={p["id"]:p["title"] for p in rows("projects")}
     goals=[]
     for goal in rows("goals"):
         dept=goal["department"]
-        verified=(goal["university"] in ("國立虎尾科技大學","虎尾科技大學","虎科大") and
-                  dept in ("資訊工程系","資工系") and goal.get("admission_year")==2027 and
-                  goal.get("channel") in ("特殊選才","四技二專特殊選才","技職特才及實驗教育組"))
+        verified=match_rule(goal)
         topics=set()
         for keys,terms in [(("資訊","資工"),("程式","演算法","資料結構","資訊","APCS")),
-                           (("電子","電機"),("電路","電子","嵌入式","機器人")),
+                           (("光電",),("光學","電子","光電","電路")),(("電子","電機"),("電路","電子","嵌入式","機器人")),
                            (("設計",),("設計","繪圖","視覺"))]:
             if any(k in dept for k in keys):
                 topics.update(terms)
         matches=[]
         for r in records:
-            text=" ".join([r["title"],r.get("learning",""),*r.get("tags",[])])
+            activity=catalog_by_id.get(r.get("opportunity_id"),{})
+            text=" ".join([r["title"],r.get("learning",""),r.get("outcome",""),r.get("contribution",""),
+                           projects_by_id.get(r.get("project_id"),""),activity.get("title",""),*r.get("tags",[])])
             found=sorted(t for t in topics if t.casefold() in text.casefold())
             if found:
                 matches.append(dict(id=r["id"],title=r["title"],terms=found,evidence=counts.get(r["id"],0)))
-        goals.append(dict(id=goal["id"],official=NFU if verified else None,matches=matches,
+        keywords=topics|set(profile.get("interests",[]))
+        today=datetime.now(TAIPEI_TZ).date().isoformat()
+        options=[]
+        for r in catalog_by_id.values():
+            date=r.get("deadline")
+            if not date or date<today or enrolled.get(r["id"]) in ("done","registered"):
+                continue
+            text=(r["title"]+" "+(r.get("summary") or "")).casefold()
+            hit=sorted(t for t in keywords if t.casefold() in text)
+            if hit:
+                options.append(dict(title=r["title"],url=r["url"],reason="、".join(hit),deadline=date))
+        options.sort(key=lambda r:r["deadline"])
+        insufficient=[m["title"] for m in matches if not m["evidence"]]
+        plan=[]
+        if not matches:
+            plan.append("尚無主題詞命中的已整理紀錄。先選一個相關問題，記錄實作步驟和結果。")
+        if insufficient:
+            plan.append("以下紀錄沒有附件，可補過程截圖或作品說明："+"、".join(insufficient[:3]))
+        if matches and not insufficient:
+            plan.append("相關紀錄已有附件。下一步逐份比對原文、自己的分工與可查核的證據。")
+        if verified:
+            plan.append("備審前依下列簡章逐項檢核；附件數量不代表符合資格。")
+        goals.append(dict(id=goal["id"],official=verified,matches=matches,plan=plan,
+                          recommendations=options[:3],
                           topics=sorted(topics)))
     return dict(months=dict(sorted(monthly.items())),links=links,gaps=gaps,goals=goals)
 
@@ -88,6 +151,10 @@ def ics(events):
 
 
 def routes(router,identity,path):
+    @router.get("/admissions")
+    def admissions():
+        return ADMISSIONS
+
     @router.get("/insights")
     def insights(user=Depends(identity)):
         with store.connection(path) as db:

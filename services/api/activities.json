@@ -29,5 +29,68 @@
     "verified_at": "2026-12-14",
     "summary": "12/20 中區場次，高中職學生含實驗教育及自學生，高三優先。12/9 下午五點截止。",
     "url": "https://www.shsh.ylc.edu.tw/news/教育部青年發展署辦理「116年青年生涯領航計畫實/"
+  },
+  {
+    "id": 1000000003,
+    "kind": "camp",
+    "title": "2027 第十三屆臺師大科技營",
+    "organizer": "國立臺灣師範大學",
+    "url": "https://www.ymsh.tp.edu.tw/news/「2027第十三屆臺師大科技營」/",
+    "deadline": "2026-12-21",
+    "summary": "全國高中職含應屆畢業生，線上收件至 23:59。2027/1/26–29 舉行，個人一般報名 6,500 元，減免請查公告。",
+    "verified_at": "2026-12-15",
+    "levels": [
+      "高中",
+      "高職"
+    ],
+    "level": "高中職",
+    "category": "營隊"
+  },
+  {
+    "id": 1000000004,
+    "kind": "workshop",
+    "title": "AI 物件辨識與邊緣運算應用實務",
+    "organizer": "臺北市政府教育局",
+    "url": "https://www.bish.tp.edu.tw/get_file.php?file_dir=data13908%2F&file_name=c938e4b8c1eb5c4a15bdedf922bf1627.pdf&rename=45968334_11531160912_1_ATTACH1.pdf",
+    "deadline": "2026-12-24",
+    "summary": "臺北市公私立高中職學生，2027/1/9 舉行，20 名，免費。",
+    "verified_at": "2026-12-15",
+    "levels": [
+      "高中",
+      "高職"
+    ],
+    "level": "高中職",
+    "category": "研習"
+  },
+  {
+    "id": 1000000005,
+    "kind": "camp",
+    "title": "AI 智慧機械手臂技術與實務應用營",
+    "organizer": "臺北市政府教育局",
+    "url": "https://www.bish.tp.edu.tw/get_file.php?file_dir=data13908%2F&file_name=c938e4b8c1eb5c4a15bdedf922bf1627.pdf&rename=45968334_11531160912_1_ATTACH1.pdf",
+    "deadline": "2027-01-12",
+    "summary": "限臺北市公私立高中職學生。2027/1/26、1/27 各一場，每場 20 名，免費。",
+    "verified_at": "2026-12-15",
+    "levels": [
+      "高中",
+      "高職"
+    ],
+    "level": "高中職",
+    "category": "營隊"
+  },
+  {
+    "id": 1000000006,
+    "kind": "resource",
+    "title": "臺大線上課程高中推廣",
+    "organizer": "國立臺灣大學",
+    "url": "https://www.dlc.ntu.edu.tw/hs-elearning-about-us/",
+    "deadline": null,
+    "summary": "高中自主學習資源，包含開放式課程。授課和證書規則依各課程說明。",
+    "verified_at": "2026-12-15",
+    "levels": [
+      "高中"
+    ],
+    "level": "高中",
+    "category": "自主學習"
   }
 ]

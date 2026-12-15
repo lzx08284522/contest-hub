@@ -86,3 +86,4 @@ Web-6 實際 8000 報告內容預覽、單筆 PDF 與 Word、時間軸 Word、�
 Web-7 93 passed，1 項棄用警告。最終 8000 FLOW PASS，專案對照、手動修訂與篩選匯出通過。五份 Word 原生九頁均已檢視。瀏覽器 JS 與後端建置雜湊核對一致，PWA CDP 無錯誤，未實機安裝。
 P0 pytest -v 95 passed。來源核對、拒絕缺憑證與未同意呼叫通過，未送外部服務。
 P1 pytest 96 通過。Chromium、Edge 8000 各五份合成案例，PDF 與 Word 皆已產生及渲染。
+P2-P3 pytest 97 passed；規則式個人分析依實際選取年度與管道，未預測機率。

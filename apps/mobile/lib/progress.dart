@@ -120,10 +120,11 @@ class ProgressPanel extends StatelessWidget {
               if (goal['official'] != null) ...[
                 Text(goal['official']['title']),
                 Text(goal['official']['rule']),
+                Text(goal['official']['review'] ?? ''),
                 TextButton(
                   onPressed: () =>
                       launchUrl(Uri.parse(goal['official']['source'])),
-                  child: Text("查閱聯招簡章 · ${goal['official']['verified']} 核對"),
+                  child: Text("查閱官方簡章 · ${goal['official']['verified']} 核對"),
                 ),
               ] else
                 const Text('此校系、年度與管道沒有已核實的官方條件。'),
@@ -133,6 +134,22 @@ class ProgressPanel extends StatelessWidget {
                   goal['topics'].isEmpty
                       ? '尚無適用的對照詞彙。'
                       : '可整理相關實作，並附過程證據。參考方向有 ${goal['topics'].join('、')}',
+                ),
+              for (final p in goal['plan'] ?? [])
+                ListTile(leading: const Icon(Icons.checklist), title: Text(p)),
+              for (final a in goal['recommendations'] ?? [])
+                ListTile(
+                  title: Text(a['title']),
+                  subtitle: Text(
+                    "符合科系主題或興趣：${a['reason']} · 截止 ${a['deadline']}，資格請核對公告",
+                  ),
+                  trailing: const Icon(Icons.open_in_new),
+                  onTap: () {
+                    final u = Uri.tryParse(a['url']);
+                    if (u != null && ['http', 'https'].contains(u.scheme)) {
+                      launchUrl(u);
+                    }
+                  },
                 ),
               for (final m in goal['matches'])
                 source(m, "${m['terms'].join('、')} · ${m['evidence']} 份附件"),

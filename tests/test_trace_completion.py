@@ -41,3 +41,19 @@ def test_studio_private_drafts(clients):
     rec=a.post(ROOT+"/records",json=dict(title="佐證",occurred_at="2026-12-01T00:00:00Z")).json()
     assert b.post(path+"/docx",json=dict(book,records=[rec["id"]])).status_code==404
     assert b.post(path+"/pdf",json=dict(book,margin=100)).status_code==422
+
+
+def test_verified_sources_and_plan(clients):
+    a,b=clients
+    rules=a.get(ROOT+"/admissions").json()
+    assert len(rules)>=4
+    for rule in rules:
+        assert rule["source"].startswith("https://") and rule["review"]
+        data=dict(university=rule["school"],department=rule["department"],channel=rule["channel"],admission_year=rule["year"])
+        assert a.post(ROOT+"/goals",json=data).status_code==201
+    a.put(ROOT+"/profile",json=dict(interests=["程式"]))
+    insights=a.get(ROOT+"/insights").json()
+    assert all(g["official"] and g["plan"] for g in insights["goals"])
+    assert b.get(ROOT+"/insights").json()["goals"]==[]
+    assert a.get(ROOT+"/opportunities?kind=resource").json()
+    assert a.get(ROOT+"/opportunities",params=dict(q="邊緣運算應用實務")).json()[0]["deadline"]=="2026-12-24"
