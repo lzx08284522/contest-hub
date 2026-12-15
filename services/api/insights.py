@@ -1,4 +1,6 @@
 """Owner-scoped, deterministic evidence summaries and calendar export."""
+import json
+from pathlib import Path
 from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
 from itertools import combinations
@@ -30,14 +32,23 @@ ADMISSIONS = [
          title="116 學年度虎尾科大電子工程系・技職特才及實驗教育組 1071012",
          rule="電子相關發明獲專利或國內外發明展獲獎，或 CPE 答對至少五題。擇一附證。",
          review="備審 100%，請核對資格證明、特殊表現、成績、自傳及讀書計畫。",
-         source=NFU["source"].split("#")[0]+"#page=98",verified="2026-12-15"),
+         source=NFU["source"].split("#")[0]+"#page=99",verified="2026-12-15"),
     dict(school="淡江大學",department="資訊工程學系",year=2027,channel="特殊選才",
          title="116 學年度淡江大學資訊工程學系特殊選才",
          rule="可用 APCS 兩科合計至少四級分、指定競賽獎項、開源或公開作品、附 GitHub 的程式作品或其他符合簡章的潛力證明等途徑擇一。",
          review="書審與面試各 50%。審查包含成績、特殊表現、自傳與讀書計畫等。",
          source="https://adms.az.tku.edu.tw/File/Userfiles/0000000093/files/116特殊選才招生簡章(FINAL).pdf#page=20",
+         seats=6,page=20,printed=16,scoring="書審及面試各 50%",important="面試 2026-12-06 09:00",
          verified="2026-12-15"),
 ]
+
+
+for detail in json.loads(Path(__file__).with_name("s42.json").read_text("utf8")):
+    existing=next((r for r in ADMISSIONS if detail["code"] in r["title"]),None)
+    if existing:
+        existing.update(detail)
+    else:
+        ADMISSIONS.append(detail)
 
 
 def match_rule(goal):
@@ -119,6 +130,15 @@ def analyze(db, owner):
         if matches and not insufficient:
             plan.append("相關紀錄已有附件。下一步逐份比對原文、自己的分工與可查核的證據。")
         if verified:
+            for word in ("APCS","CPE","專利","競賽","實作","科展"):
+                if word not in verified["rule"]:
+                    continue
+                candidates=[r for r in records if word.casefold() in " ".join(
+                    [r.get(k,"") for k in ("title","learning","outcome","contribution")]+r.get("tags",[])).casefold()]
+                backed=[r["title"] for r in candidates if counts.get(r["id"])]
+                plan.append("規則比對 · 簡章提及 "+word+"（可能是選項）"+(
+                    "。可先核對附件與個人分工："+ "、".join(backed[:3]) if backed else
+                    "。有相關紀錄，缺附件，請補佐證。" if candidates else "。尚無相符紀錄，若採此途徑請整理證明。"))
             plan.append("備審前依下列簡章逐項檢核；附件數量不代表符合資格。")
         goals.append(dict(id=goal["id"],official=verified,matches=matches,plan=plan,
                           recommendations=options[:3],

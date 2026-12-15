@@ -91,3 +91,4 @@ P4 pytest 98 passed。Chromium 與 Edge 登入四組過關。隔離 390px 安全
 P5-P7 99 passed，1 warning。Chromium／Edge、離線工作稿、390px 安全流程、8000 OCR 與 Vosk、真實文件下載，十套 PDF 及 Word 各三十頁。無生成式模型授權，品質測試受阻。
 S1-S2 8 passed，JS syntax OK，模型品質 BLOCKED
 S3 實際抓取 5 個來源涵蓋 6 筆，1 筆待審，未發布
+S4-S5 實際簡章 937 頁，解析 287 候選頁，7 頁逐項核對
