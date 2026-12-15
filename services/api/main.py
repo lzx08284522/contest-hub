@@ -265,6 +265,8 @@ def create_app(folder=None):
     insights.routes(v1,identity,dbpath)
     from . import google_personal
     google_personal.routes(v1,identity,dbpath,backend)
+    from . import providers
+    providers.routes(v1,identity,dbpath)
     api.include_router(v1)
     web = store.ROOT / "apps/mobile/build/web"
     if (web / "index.html").is_file():
