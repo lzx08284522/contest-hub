@@ -26,7 +26,17 @@ def check():
         return False
 
 
+def load_services():
+    from dotenv import dotenv_values
+    allowed = {"TRACE_OPENROUTER_KEY", "TRACE_TEXT_MODEL", "TRACE_VISION_MODEL",
+               "TRACE_GOOGLE_CLIENT_ID", "TRACE_GOOGLE_CLIENT_SECRET"}
+    for name, value in dotenv_values(PRIVATE / "services.env", encoding="utf-8-sig", interpolate=False).items():
+        if name in allowed and value:
+            os.environ.setdefault(name, value)
+
+
 def serve():
+    load_services()
     import uvicorn
     from services.api.main import app
     server = uvicorn.Server(uvicorn.Config(app, host='127.0.0.1', port=8000, access_log=False))

@@ -133,21 +133,25 @@ async function output(fmt,preview){
 }
 function quota(){
  const item=providers[$('provider').value];
- $('quota').textContent=item.configured?'今日尚可呼叫 '+item.remaining+' 次':'未設定。可繼續使用原文整理及手動編輯。';
+ $('quota').textContent=item.configured?'今日尚可呼叫 '+item.remaining+' 次'+(item.models?.length?' · 文字 '+item.models[0]+' · 圖片 '+item.models[1]:''):'未設定。可繼續使用原文整理及手動編輯。';
 }
 async function suggest(){
  if(!$('consent').checked||!book.records.length||!book.chapters.length)throw Error('請先選取紀錄、建立章節並確認本次傳送');
- const data={records:book.records,evidence:book.assets.map(a=>a.id),headings:book.chapters.map(c=>c.heading),consent:true,provider:$('provider').value};
+ const data={goal:$('aiGoal').value||null,supplement:$('supplement').value,records:book.records,evidence:book.assets.map(a=>a.id),headings:book.chapters.map(c=>c.heading),consent:true,provider:$('provider').value};
  $('consent').checked=false;$('generate').disabled=true;statusText('等待模型回覆…');
- const before=JSON.stringify(book.chapters);
+ const snapshot=()=>JSON.stringify([book.chapters,book.records,book.assets,$('aiGoal').value,$('supplement').value]);const before=snapshot();
  try{
   const r=await api('compose',data);
   const panel=show('待核對建議 · '+r.model);
-  for(const p of r.output.paragraphs)panel.append(node('h3',data.headings[p.section-1]),node('p','來源 '+p.source+'　'+p.quote),node('pre',p.text));
+  for(const p of r.output.paragraphs)panel.append(node('h3',data.headings[p.section-1]),node('p','來源 '+p.source+'　'+p.quote),node('pre',p.text),node('p','AI 建議能力詞 · '+(p.skills||[]).join('、')));
   for(const t of r.output.observations)panel.append(node('p','圖片觀察，請核對　'+t));
   for(const q of r.output.questions)panel.append(node('p',q));
+  if(r.output.questions.length)panel.append(button('補充資料後再產生',()=>{
+    $('modal').close();$('supplement').placeholder=r.output.questions.join('　');$('supplement').focus()
+  }));
+  statusText('已完成來源比對，請逐段核對 AI 建議');
   panel.append(button('核對後加入草稿',async()=>{
-    if(before!==JSON.stringify(book.chapters))throw Error('章節已變動，請重新產生');
+    if(before!==snapshot())throw Error('章節或素材已變動，請重新產生');
     const result=await api('compose/'+r.id+'/accept',{});
     for(const p of result.paragraphs)book.chapters[p.section-1].body+='\n'+p.text;
     $('modal').close();sections();changed()
@@ -161,6 +165,8 @@ async function start(){
  localKey=await crypto.subtle.importKey('raw',hash,'AES-GCM',false,['encrypt','decrypt']);
  slot='trace-book-'+[...new Uint8Array(hash).slice(0,8)].join('-');
  const projects=await api('projects');records=await api('records');info=await api('studio');providers=await api('providers');
+ for(const g of await api('goals'))$('aiGoal').add(new Option([g.university,g.department,g.admission_year,g.channel].join(' '),g.id));
+ for(const id of ['aiGoal','supplement'])$(id).oninput=()=>{$('consent').checked=false};
  for(const p of projects)$('project').add(new Option(p.title,p.id));
  for(const t of Object.keys(info.templates))$('template').add(new Option(t,t));
  book=info.draft||{title:'我的學習歷程',cover:'',template:Object.keys(info.templates)[0],size:12,font:'Microsoft JhengHei',margin:18,width:85,columns:1,toc:true,pages:true,records:[],assets:[],chapters:[],revision:0};
