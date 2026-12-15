@@ -1,4 +1,4 @@
-﻿"""Stage sources in an ASCII directory to avoid Windows impellerc's Unicode path crash."""
+"""Stage sources in an ASCII directory to avoid Windows impellerc's Unicode path crash."""
 import os
 from pathlib import Path
 import shutil
@@ -43,6 +43,22 @@ def build():
     run("dart analyze lib test")
     run("flutter test --no-pub --reporter expanded")
     run("flutter build web --no-pub --no-web-resources-cdn --no-wasm-dry-run")
+    import hashlib, json
+    web=work/"build/web"
+    public=["/"]
+    digest=hashlib.sha256()
+    for file in sorted(web.rglob("*")):
+        if not file.is_file():
+            continue
+        name=file.relative_to(web).as_posix()
+        if name in {"index.html","flutter_bootstrap.js","main.dart.js","manifest.json","favicon.png","version.json"} or (
+            name.startswith(("assets/","icons/","canvaskit/")) and not name.endswith(".map") and "skwasm" not in name):
+            public.append("/"+name)
+            digest.update(name.encode())
+            digest.update(file.read_bytes())
+    template=(APP/"web/shell.js").read_text("utf-8-sig")
+    digest.update(template.encode())
+    (web/"shell.js").write_text(template.replace("BUILD_HASH",digest.hexdigest()[:16]).replace("PUBLIC_PATHS",json.dumps(public)),"utf8")
     if work!=APP:
         shutil.copytree(work/"build/web",APP/"build/web",dirs_exist_ok=True)
 

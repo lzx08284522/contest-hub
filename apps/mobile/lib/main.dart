@@ -1493,7 +1493,9 @@ class _WorkspaceState extends State<Workspace> {
                         children: [
                           Padding(
                             padding: const EdgeInsets.all(12),
-                            child: Text("${r['rule']}\n${r['review']}"),
+                            child: Text(
+                              "${r['rule']}\n${r['review']}\n名額 ${r['seats'] ?? '未核實'} · 簡章頁 ${r['printed'] ?? '未知'}\n${r['important'] ?? '日期未核實'}",
+                            ),
                           ),
                           TextButton(
                             onPressed: () => launchUrl(Uri.parse(r['source'])),

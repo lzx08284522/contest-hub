@@ -92,3 +92,4 @@ P5-P7 99 passed，1 warning。Chromium／Edge、離線工作稿、390px 安全�
 S1-S2 8 passed，JS syntax OK，模型品質 BLOCKED
 S3 實際抓取 5 個來源涵蓋 6 筆，1 筆待審，未發布
 S4-S5 實際簡章 937 頁，解析 287 候選頁，7 頁逐項核對
+S6 離線 Chromium 390 及 Edge 1280 通過，SQLite 備份、PGlite RLS、本機安全流程通過
