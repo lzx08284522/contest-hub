@@ -1,0 +1,184 @@
+﻿'use strict';
+const $=id=>document.getElementById(id);
+let token, info, book, records, providers, localKey, slot, previewURL;
+let timer, queue=Promise.resolve(), dirty=0;
+const statusText=s=>$('status').textContent=s;
+const fail=e=>{statusText(e.message); if(e.message.length>28) alert(e.message);};
+async function api(path,body,method=body?'POST':'GET',binary=false){
+ const headers={'X-Trace-Web':'1'};
+ if(token)headers.Authorization='Bearer '+token;
+ if(body)headers['Content-Type']='application/json';
+ const r=await fetch('/api/v1/'+path,{method,headers,body:body?JSON.stringify(body):undefined,cache:'no-store'});
+ if(!r.ok){
+   const reason=await r.json().catch(()=>({}));
+   throw Error(reason.error?.message||'操作失敗，請確認連線');
+ }
+ return r.status===204?null:binary?r.blob():r.json();
+}
+function on(id,action){$(id).onclick=async()=>{try{await action();}catch(e){fail(e);}}}
+function node(type,text){const e=document.createElement(type);e.textContent=text;return e;}
+function button(text,handler){const b=node('button',text);b.onclick=async()=>{try{await handler();}catch(e){fail(e)}};return b}
+function show(title){$('modalTitle').textContent=title;$('content').replaceChildren();$('modal').showModal();return $('content')}
+function download(data,name){
+ const a=node('a','');a.href=URL.createObjectURL(data);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+}
+function check(label,checked,handler){
+ const l=node('label',''),box=node('input','');box.type='checkbox';box.checked=checked;
+ box.onchange=()=>{handler(box.checked);changed()};l.append(box,document.createTextNode(' '+label));return l;
+}
+function changed(){dirty++;statusText('有未儲存變更');clearTimeout(timer);timer=setTimeout(save,750)}
+async function stash(data){
+ const iv=crypto.getRandomValues(new Uint8Array(12));
+ const bytes=new TextEncoder().encode(JSON.stringify(data));
+ const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},localKey,bytes);
+ localStorage.setItem(slot,JSON.stringify([[...iv],[...new Uint8Array(cipher)]]));
+}
+function save(){
+ clearTimeout(timer);
+ queue=queue.then(async()=>{
+  const stamp=dirty;
+  if(!stamp)return;
+  const snapshot=structuredClone(book);
+  try{await stash(snapshot)}catch(e){if(!navigator.onLine)throw Error('裝置無法保存，請備份草稿')}
+  if(!navigator.onLine){statusText('已離線加密暫存');return;}
+  const r=await api('studio',snapshot,'PUT');
+  book.revision=r.revision;
+  if(stamp===dirty){dirty=0;localStorage.removeItem(slot);statusText('已儲存 · 第 '+r.revision+' 版')}
+ }).catch(fail);
+ return queue;
+}
+window.addEventListener('online',save);
+window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+const day=r=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei'}).format(new Date(r.occurred_at));
+const visible=()=>records.filter(r=>(!$('project').value||r.project_id===$('project').value)&&
+ (!$('start').value||day(r)>=$('start').value)&&(!$('end').value||day(r)<=$('end').value));
+function files(){
+ $('count').textContent='已選 '+book.records.length+' 筆紀錄';
+ book.assets=book.assets.filter(a=>info.files.some(f=>f.id===a.id&&book.records.includes(f.record_id)));
+ $('assets').replaceChildren();
+ for(const f of info.files.filter(f=>book.records.includes(f.record_id))){
+  const r=records.find(r=>r.id===f.record_id);
+  const saved=book.assets.find(a=>a.id===f.id);
+  const l=check(r.title+' · '+f.mime.split('/')[1].slice(0,10)+' · '+Math.ceil(f.size/1024)+' KB',!!saved,v=>{
+    if(v)book.assets.push({id:f.id,caption:r.title});else book.assets=book.assets.filter(a=>a.id!==f.id);
+    files();
+  });
+  $('assets').append(l);
+  if(saved){
+   const input=node('input','');input.value=saved.caption;input.maxLength=250;input.setAttribute('aria-label','圖片或文件說明');
+   input.oninput=()=>{saved.caption=input.value;changed()};$('assets').append(input);
+  }
+ }
+}
+function sources(){
+ $('records').replaceChildren(...visible().map(r=>check(day(r)+'　'+r.title+(r.draft?'（草稿）':''),book.records.includes(r.id),v=>{
+   book.records=v?[...book.records,r.id]:book.records.filter(id=>id!==r.id);files()
+ })));
+ files();
+}
+function sections(){
+ $('chapters').replaceChildren();
+ book.chapters.forEach((c,i)=>{
+  const el=node('article',''),title=node('input',''),body=node('textarea','');
+  title.setAttribute('aria-label','章節名稱 '+(i+1));title.maxLength=160;title.value=c.heading;
+  body.setAttribute('aria-label','章節內容 '+(i+1));body.maxLength=12000;body.value=c.body;
+  title.oninput=()=>{c.heading=title.value;changed()};body.oninput=()=>{c.body=body.value;changed()};
+  const move=delta=>{
+   const j=i+delta;if(j<0||j>=book.chapters.length)return;
+   book.chapters.splice(i,1);book.chapters.splice(j,0,c);sections();changed();
+   $('chapters').children[j].querySelector('input').focus();
+  };
+  el.append(title,body,button('上移',()=>move(-1)),button('下移',()=>move(1)),button('刪除章節',()=>{
+    if(!c.body||confirm('刪除此章節？')){book.chapters.splice(i,1);sections();changed()}
+  }));
+  $('chapters').append(el);
+ });
+}
+function outline(){
+ const groups=[['motivation'],['objective'],['raw_text','contribution','learning'],['problem','solution'],['outcome'],['reflection']];
+ const chosen=records.filter(r=>book.records.includes(r.id)).reverse();
+ return info.templates[book.template].map((heading,i)=>({heading,body:chosen.map(r=>{
+   const values=groups[i].map(k=>r[k]).filter(Boolean);
+   return values.length?(chosen.length>1?day(r)+' · '+r.title+'\n':'')+values.join('\n'):'';
+ }).filter(Boolean).join('\n\n')}));
+}
+function render(){
+ for(const k of ['title','template','cover','font','size','margin','width','columns','toc','pages']){
+  const e=$(k),prop=e.type==='checkbox'?'checked':'value';e[prop]=book[k];
+  e.oninput=()=>{book[k]=typeof book[k]==='number'?Number(e[prop]):e[prop];changed()};
+ }
+ sources();sections();
+}
+async function output(fmt,preview){
+ if(!book.chapters.length||!book.title.trim())throw Error('請填寫標題與章節');
+ if(![...document.querySelectorAll('input[type=number]')].every(e=>e.reportValidity()))return;
+ statusText('正在排版…');const blob=await api('studio/'+fmt,book,'POST',true);statusText('已完成排版');
+ if(!preview){download(blob,'Trace.'+fmt);return}
+ if(previewURL)URL.revokeObjectURL(previewURL);
+ previewURL=URL.createObjectURL(blob);
+ const frame=node('iframe','');frame.src=previewURL;frame.title='實際 PDF 預覽';
+ const el=show('列印預覽');el.append(button('另開 PDF',()=>window.open(previewURL,'_blank','noopener')),frame);
+}
+function quota(){
+ const item=providers[$('provider').value];
+ $('quota').textContent=item.configured?'今日尚可呼叫 '+item.remaining+' 次':'未設定。可繼續使用原文整理及手動編輯。';
+}
+async function suggest(){
+ if(!$('consent').checked||!book.records.length||!book.chapters.length)throw Error('請先選取紀錄、建立章節並確認本次傳送');
+ const data={records:book.records,evidence:book.assets.map(a=>a.id),headings:book.chapters.map(c=>c.heading),consent:true,provider:$('provider').value};
+ $('consent').checked=false;$('generate').disabled=true;statusText('等待模型回覆…');
+ const before=JSON.stringify(book.chapters);
+ try{
+  const r=await api('compose',data);
+  const panel=show('待核對建議 · '+r.model);
+  for(const p of r.output.paragraphs)panel.append(node('h3',data.headings[p.section-1]),node('p','來源 '+p.source+'　'+p.quote),node('pre',p.text));
+  for(const t of r.output.observations)panel.append(node('p','圖片觀察，請核對　'+t));
+  for(const q of r.output.questions)panel.append(node('p',q));
+  panel.append(button('核對後加入草稿',async()=>{
+    if(before!==JSON.stringify(book.chapters))throw Error('章節已變動，請重新產生');
+    const result=await api('compose/'+r.id+'/accept',{});
+    for(const p of result.paragraphs)book.chapters[p.section-1].body+='\n'+p.text;
+    $('modal').close();sections();changed()
+  }));
+ }finally{$('generate').disabled=false;providers=await api('providers');quota()}
+}
+async function start(){
+ const auth=await api('auth/restore',{});token=auth.access_token;
+ if(!token)throw Error('請回首頁登入，再開啟製作中心');
+ const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('Trace draft '+token));
+ localKey=await crypto.subtle.importKey('raw',hash,'AES-GCM',false,['encrypt','decrypt']);
+ slot='trace-book-'+[...new Uint8Array(hash).slice(0,8)].join('-');
+ const projects=await api('projects');records=await api('records');info=await api('studio');providers=await api('providers');
+ for(const p of projects)$('project').add(new Option(p.title,p.id));
+ for(const t of Object.keys(info.templates))$('template').add(new Option(t,t));
+ book=info.draft||{title:'我的學習歷程',cover:'',template:Object.keys(info.templates)[0],size:12,font:'Microsoft JhengHei',margin:18,width:85,columns:1,toc:true,pages:true,records:[],assets:[],chapters:[],revision:0};
+ delete book.id;
+ if(!info.draft)book.chapters=outline();
+ const pending=localStorage.getItem(slot);
+ if(pending){
+  const [iv,cipher]=JSON.parse(pending);
+  const bytes=await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(iv)},localKey,new Uint8Array(cipher));
+  if(confirm('有尚未同步的離線草稿，載入本機版本？')){book=JSON.parse(new TextDecoder().decode(bytes));changed()}
+ }
+ for(const key of ['project','start','end'])$(key).onchange=sources;
+ $('provider').onchange=()=>{$('consent').checked=false;quota()};
+ on('choose',()=>{book.records=visible().map(r=>r.id);sources();changed()});
+ on('clear',()=>{book.records=[];sources();changed()});
+ on('add',()=>{if(book.chapters.length>=20)throw Error('最多 20 章');book.chapters.push({heading:'新章節',body:''});sections();changed()});
+ on('outline',()=>{if(book.chapters.some(c=>c.body)&&!confirm('依目前素材重建章節？現有章節將被取代。'))return;
+  const next=outline();if(next.some(c=>c.body.length>12000))throw Error('單章超過 12000 字，請減少素材');
+  book.chapters=next;sections();changed()});
+ on('save',()=>{changed();return save()});on('generate',suggest);
+ on('preview',()=>output('pdf',true));on('pdf',()=>output('pdf'));on('docx',()=>output('docx'));
+ on('close',()=>$('modal').close());
+ on('json',()=>download(new Blob([JSON.stringify(book)],{type:'application/json'}),'Trace-draft.json'));
+ $('import').onchange=async()=>{try{
+  const next=JSON.parse(await $('import').files[0].text());next.revision=book.revision;
+  if(!confirm('用備份草稿取代工作稿？'))return;
+  const r=await api('studio',next,'PUT');next.revision=r.revision;book=next;render();statusText('已匯入');
+ }catch(e){fail(e)}};
+ render();quota();statusText('已載入工作稿');
+ if(window.settingsPanel)await window.settingsPanel();
+}
+start().catch(fail);
+

@@ -1,4 +1,4 @@
-﻿"""Local data and rejection tests. No external model response is simulated."""
+"""Local data and rejection tests. No external model response is simulated."""
 import pytest
 from test_trace import clients, ROOT
 from services.api.providers import check
@@ -28,3 +28,16 @@ def test_no_provider_no_data_sent(clients,monkeypatch):
         assert a.post(ROOT+"/compose",json=body).status_code==503
         assert not a.get(ROOT+"/providers").json()[provider]["configured"]
 
+
+
+def test_studio_private_drafts(clients):
+    a,b=clients
+    path=ROOT+"/studio"
+    book=dict(title="個人草稿",template="課程學習成果",chapters=[dict(heading="動機",body="校對內容")])
+    assert a.put(path,json=book).json()["revision"]==1
+    assert a.put(path,json=book).status_code==409
+    assert b.get(path).json()["draft"] is None
+    assert a.get(path).json()["draft"]["title"]=="個人草稿"
+    rec=a.post(ROOT+"/records",json=dict(title="佐證",occurred_at="2026-12-01T00:00:00Z")).json()
+    assert b.post(path+"/docx",json=dict(book,records=[rec["id"]])).status_code==404
+    assert b.post(path+"/pdf",json=dict(book,margin=100)).status_code==422

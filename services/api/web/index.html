@@ -1,0 +1,54 @@
+﻿<!doctype html>
+<html lang="zh-Hant"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trace. 學習歷程製作中心</title>
+<style>
+:root{color-scheme:light dark;--ink:#18352f;--sub:#47675d;--bg:#eff5f2;--panel:white;--line:#cbded6;--mint:#c9f3e2;--accent:#08634f}
+@media(prefers-color-scheme:dark){:root{--ink:#e5f4ec;--sub:#b1cec2;--bg:#0b1a17;--panel:#162b24;--line:#435a50;--mint:#235647;--accent:#98e5c9}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 system-ui,"Microsoft JhengHei";background:var(--bg);color:var(--ink)}
+header,footer,.row{display:flex;align-items:center;flex-wrap:wrap;gap:9px}header,footer{padding:13px 3%;background:var(--panel);border-bottom:1px solid var(--line)}
+strong{font-size:26px;letter-spacing:-1px}a{color:var(--accent)}button,select,input,textarea{border:1px solid var(--line);border-radius:9px;background:var(--panel);color:inherit;font:inherit;padding:8px;max-width:100%}
+button{cursor:pointer;font-weight:600;padding:8px 13px}button:hover,summary:hover{background:var(--mint)}:focus-visible{outline:3px solid #d58c28}button.primary{background:var(--accent);color:var(--panel)}button:disabled{opacity:.55}
+label{display:block;margin:9px 0;color:var(--sub)}input:not([type=checkbox]),textarea,select{display:block;width:100%;color:var(--ink)}textarea{resize:vertical;min-height:5em}
+input[type=checkbox]{accent-color:#0f7658;width:17px;height:17px;vertical-align:middle}
+main{display:grid;grid-template-columns:minmax(240px, .85fr) minmax(360px,1.6fr) minmax(230px,.8fr);gap:16px;max-width:1580px;margin:18px auto;padding:0 2%}
+section,dialog{padding:19px;border:1px solid var(--line);background:var(--panel);border-radius:16px;min-width:0;align-self:start;color:inherit}
+h1,h2,h3,p{margin:0 0 10px}h1{font-size:19px}h2,summary{font-size:16px;font-weight:680}summary{cursor:pointer}small,p{color:var(--sub)}article,details{border-top:1px solid var(--line);padding:15px 0}
+article input{font-weight:700}article textarea{min-height:125px;margin:9px 0}.scroll{max-height:320px;overflow:auto}
+#status{margin-left:auto;color:var(--accent);overflow-wrap:anywhere}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+dialog{width:min(900px,96vw);max-height:94vh}dialog::backdrop{background:#051b1abd}iframe{width:100%;height:74vh;border:0}pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
+#security{grid-column:1/-1}#security details{max-width:620px}footer{position:sticky;bottom:0;border-top:1px solid var(--line)}
+@media(max-width:960px){main{grid-template-columns:1fr 1.5fr}aside{grid-column:1/-1}}
+@media(max-width:690px){main{display:block}section{margin-bottom:12px}header{gap:12px}h1{width:100%}footer button{flex:1;font-size:14px;padding:8px 4px}}
+</style>
+<header><strong>Trace.</strong><a href="/">回到首頁</a><h1>學習歷程製作中心</h1><a href="#security">安全設定</a><span id="status" role="status">正在讀取</span></header>
+<main>
+<section><h2>01　選取素材</h2>
+<label>專案<select id="project"><option value="">全部專案</option></select></label>
+<label>起始日期<input type="date" id="start"></label><label>結束日期<input type="date" id="end"></label>
+<div class="row"><button id="choose">選取篩選結果</button><button id="clear">清空選取</button></div>
+<div class="scroll" id="records"></div><h3 id="count"></h3>
+<details open><summary>照片與附件</summary><p>照片會嵌入報告，其他文件列為附錄索引。原音請先在紀錄轉錄。</p><div id="assets"></div></details>
+<details><summary>AI 初稿</summary><label>模型服務<select id="provider"><option value="local">本機相容服務</option><option value="free">OpenRouter 免費模型</option></select></label>
+<p id="quota"></p><label><input type="checkbox" id="consent"> 同意這一次將勾選的內容、附件及專案說明傳給所選服務。免費雲端可能使用不同供應商。</label><button id="generate">產生建議</button></details>
+</section>
+<section><h2>02　撰寫與編排</h2>
+<label>學習歷程類別<select id="template"></select></label>
+<label>報告標題<input id="title" maxlength="160"></label>
+<label>封面副標、姓名或摘要<textarea id="cover" maxlength="800"></textarea></label>
+<div class="row"><button id="outline">依原文整理章節</button><button id="add">新增章節</button></div>
+<p>依素材欄位整理，不會由 AI 補寫缺漏。章節可逐段編輯及調整順序。</p><div id="chapters"></div>
+</section>
+<section><h2>03　輸出版面</h2>
+<label>字體<select id="font"><option value="Microsoft JhengHei">微軟正黑體</option><option value="PMingLiU">新細明體</option><option value="DFKai-SB">標楷體</option></select></label>
+<div class="two"><label>字級 pt<input type="number" id="size" min="10" max="18"></label><label>邊界 mm<input type="number" id="margin" min="10" max="30"></label></div>
+<label>圖片寬度 %<input type="number" id="width" min="30" max="100"></label>
+<label>圖片排列<select id="columns"><option value="1">一欄</option><option value="2">兩欄</option></select></label>
+<label><input id="toc" type="checkbox"> 加入目錄</label><label><input id="pages" type="checkbox"> 顯示頁碼</label>
+<details open><summary>草稿</summary><p>每個帳號保存一份工作稿。離線時僅在此裝置加密保存文字及選取，重新連線後同步。登出或登入逾期前請先儲存。</p><button id="save">立即儲存</button> <button id="json">備份草稿</button><label>匯入草稿<input type="file" id="import" accept=".json"></label></details>
+</section>
+<section id="security"><h2>帳號安全與隱私</h2><div id="settings"></div></section>
+</main>
+<footer><button id="preview" class="primary">更新列印預覽</button><button id="pdf">下載 PDF</button><button id="docx">下載 Word</button><a href="#">回到頂端</a></footer>
+<dialog id="modal"><div class="row"><h2 id="modalTitle"></h2><button id="close">關閉</button></div><div id="content"></div></dialog>
+<script src="studio.js"></script>
+</html>

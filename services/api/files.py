@@ -161,7 +161,7 @@ def routes(router,identity,path,backend):
         out=io.BytesIO()
         with store.connection(path) as db,ZipFile(out,"w",ZIP_DEFLATED) as z:
             db.execute("BEGIN")
-            docs={k:store.listing(db,user,k) for k in ("profile","projects","records","draft","calendar","goals","enrollments","ai_jobs")}
+            docs={k:store.listing(db,user,k) for k in ("profile","projects","records","draft","calendar","goals","enrollments","ai_jobs","books")}
             docs["revisions"]=[dict(r) for r in db.execute("SELECT record_id,doc,changed FROM revisions WHERE owner=?",(user,))]
             for row in db.execute("SELECT * FROM attachments WHERE owner=?",(user,)):
                 z.writestr(f"files/{row['record_id']}/{row['id']}.{EXT[row['mime']]}",row["content"])

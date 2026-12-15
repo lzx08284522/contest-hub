@@ -1222,6 +1222,16 @@ class _WorkspaceState extends State<Workspace> {
         ];
       case 2:
         return [
+          if (kIsWeb)
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.auto_stories_outlined),
+                title: const Text('學習歷程製作中心'),
+                subtitle: const Text('五種模板、章節編輯、附件與列印預覽'),
+                trailing: const Icon(Icons.open_in_new),
+                onTap: () => launchUrl(Uri.base.resolve('/studio/')),
+              ),
+            ),
           ListTile(
             leading: const Icon(Icons.description_outlined),
             title: const Text('匯出時間軸報告'),
@@ -1373,6 +1383,12 @@ class _WorkspaceState extends State<Workspace> {
             trailing: const Icon(Icons.edit_outlined),
             onTap: () => edit('profile', old: profile),
           ),
+          if (kIsWeb)
+            ListTile(
+              leading: const Icon(Icons.shield_outlined),
+              title: const Text('帳號安全與資料復原'),
+              onTap: () => launchUrl(Uri.base.resolve('/studio/#security')),
+            ),
           SwitchListTile(
             title: const Text('深色模式'),
             value: Theme.of(context).brightness == Brightness.dark,

@@ -61,8 +61,8 @@ def create_app(folder=None):
             result.headers["Cache-Control"]="private, no-store"
             result.headers["X-Content-Type-Options"]="nosniff"
             return result
-        restricted = route in {"/api/v1/auth/login","/api/v1/auth/register","/api/v1/exports"}
-        bucket = "export" if route == "/api/v1/exports" else ("auth" if restricted else "api")
+        restricted = route in {"/api/v1/auth/login","/api/v1/auth/register","/api/v1/exports","/api/v1/studio/pdf","/api/v1/studio/docx"}
+        bucket = "export" if route.startswith(("/api/v1/exports","/api/v1/studio/")) else ("auth" if restricted else "api")
         key = (request.client.host if request.client else "",bucket)
         now = time.monotonic()
         with lock:
@@ -267,6 +267,8 @@ def create_app(folder=None):
     google_personal.routes(v1,identity,dbpath,backend)
     from . import providers
     providers.routes(v1,identity,dbpath)
+    from . import studio
+    studio.routes(api,v1,identity,dbpath)
     api.include_router(v1)
     web = store.ROOT / "apps/mobile/build/web"
     if (web / "index.html").is_file():
