@@ -145,6 +145,7 @@ async function suggest(){
   const panel=show('待核對建議 · '+r.model);
   for(const p of r.output.paragraphs)panel.append(node('h3',data.headings[p.section-1]),node('p','來源 '+p.source+'　'+p.quote),node('pre',p.text),node('p','AI 建議能力詞 · '+(p.skills||[]).join('、')));
   for(const t of r.output.observations)panel.append(node('p','圖片觀察，請核對　'+t));
+  for(const a of r.output.advice||[])panel.append(node('h3','AI 選材與補強建議（非官方規定）'),node('p','來源 '+a.source+' · '+a.quote),node('p',a.suggestion));
   for(const q of r.output.questions)panel.append(node('p',q));
   if(r.output.questions.length)panel.append(button('補充資料後再產生',()=>{
     $('modal').close();$('supplement').placeholder=r.output.questions.join('　');$('supplement').focus()
@@ -186,6 +187,27 @@ async function start(){
  on('outline',()=>{if(book.chapters.some(c=>c.body)&&!confirm('依目前素材重建章節？現有章節將被取代。'))return;
   const next=outline();if(next.some(c=>c.body.length>12000))throw Error('單章超過 12000 字，請減少素材');
   book.chapters=next;sections();changed()});
+ function phrase(){const p=$('vaultPass').value;$('vaultPass').value='';return p}
+ on('vaultSave',async()=>{
+  const pass=phrase();await offlineVault.prepare();await save();
+  const stored=(await api('studio')).draft;
+  if(dirty||!stored||!stored.id||stored.revision!==book.revision)throw Error('請先儲存草稿再試');
+  const owner=stored.id;delete stored.id;
+  await offlineVault.store(pass,{owner,book:stored});statusText('已建立加密離線副本')
+ });
+ async function unlock(){
+  const {data}=await offlineVault.open(phrase()).catch(()=>{throw Error('無法解鎖離線副本')});
+  const draft=(await api('studio')).draft;
+  if(!draft||data.owner!==draft.id)throw Error('帳號不符');
+  return data.book
+ }
+ on('vaultRemove',async()=>{await unlock();if(confirm('移除此裝置上的離線副本？')){offlineVault.remove();statusText('已移除副本')}});
+ on('vaultSync',async()=>{
+  const next=await unlock();
+  if(dirty||book.revision!==next.revision)throw Error('草稿已變動，請保留離線副本並手動比對');
+  if(!confirm('套用離線修改，並移除已同步的本機副本？'))return;
+  const r=await api('studio',next,'PUT');next.revision=r.revision;book=next;render();offlineVault.remove();statusText('離線副本已同步')
+ });
  on('save',()=>{changed();return save()});on('generate',suggest);
  on('preview',()=>output('pdf',true));on('pdf',()=>output('pdf'));on('docx',()=>output('docx'));
  on('close',()=>$('modal').close());

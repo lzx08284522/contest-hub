@@ -16,3 +16,15 @@ async function check(){
  if(due.ok&&(await due.json()).length)await self.registration.showNotification('Trace. 有即將截止的事項',{body:'請登入檢視七日內的提醒。',tag:'trace-due'});
 }
 
+
+self.addEventListener('install',e=>e.waitUntil((async()=>{
+ const cache=await caches.open('trace-vault-v1');
+ await cache.addAll(['./offline.html','./vault.js']);
+ await self.skipWaiting()
+})()));
+self.addEventListener('activate',e=>e.waitUntil(clients.claim()));
+self.addEventListener('fetch',e=>{
+ const u=new URL(e.request.url);
+ if(e.request.method!=='GET'||u.origin!==location.origin||!['/studio/','/studio/offline.html','/studio/vault.js'].includes(u.pathname))return;
+ e.respondWith(fetch(e.request).catch(()=>caches.match(u.pathname.endsWith('.js')?u.pathname:'/studio/offline.html')))
+});

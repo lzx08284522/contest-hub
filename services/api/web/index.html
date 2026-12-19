@@ -48,9 +48,13 @@ dialog{width:min(900px,96vw);max-height:94vh}dialog::backdrop{background:#051b1a
 <label><input id="toc" type="checkbox"> 加入目錄</label><label><input id="pages" type="checkbox"> 顯示頁碼</label>
 <details open><summary>草稿</summary><p>每個帳號保存一份工作稿。離線時僅在此裝置加密保存文字及選取，重新連線後同步。登出或登入逾期前請先儲存。</p><button id="save">立即儲存</button> <button id="json">備份草稿</button><label>匯入草稿<input type="file" id="import" accept=".json"></label></details>
 </section>
+<section><h2>私人離線副本</h2><p>每台裝置限一份。登出後仍保留，密語遺失無法復原。僅儲存章節和附件索引，勿在共用裝置使用。</p>
+<label>獨立離線密語<input id="vaultPass" type="password" autocomplete="off" minlength="12"></label>
+<button id="vaultSave">建立離線副本</button><button id="vaultSync">解鎖並同步</button><button id="vaultRemove">解鎖並移除</button>
+<a href="offline.html">開啟離線編輯</a></section>
 <section id="security"><h2>帳號安全與隱私</h2><div id="settings"></div></section>
 </main>
 <footer><button id="preview" class="primary">更新列印預覽</button><button id="pdf">下載 PDF</button><button id="docx">下載 Word</button><a href="#">回到頂端</a></footer>
 <dialog id="modal"><div class="row"><h2 id="modalTitle"></h2><button id="close">關閉</button></div><div id="content"></div></dialog>
-<script src="settings.js"></script><script src="studio.js"></script>
+<script src="settings.js"></script><script src="vault.js"></script><script src="studio.js"></script>
 </html>
