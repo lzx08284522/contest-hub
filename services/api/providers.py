@@ -234,6 +234,8 @@ def generate(settings,sources,images,headings,*,question="",cancelled=lambda:Fal
     import time
     started=time.monotonic()
     raw=bytearray()
+    if cancelled():
+        raise TimeoutError()
     with httpx.stream("POST",url,json=payload,headers={"Authorization":"Bearer "+key} if key else {},
                       timeout=45,trust_env=False,follow_redirects=False) as r:
         r.raise_for_status()
@@ -244,10 +246,14 @@ def generate(settings,sources,images,headings,*,question="",cancelled=lambda:Fal
             if len(raw)>2000000:
                 raise IncompleteGeneration()
     result=json.loads(raw)
+    if not isinstance(result,dict) or not result.get("choices"):
+        raise IncompleteGeneration()
     choice=result["choices"][0]
     if not choice["message"].get("content") or choice.get("finish_reason")=="length":
         raise IncompleteGeneration()
     data=json.loads(choice["message"]["content"])
+    if not isinstance(data,dict) or not data.get("paragraphs"):
+        raise IncompleteGeneration()
     from opencc import OpenCC
     cc=OpenCC("s2twp")
     validated=Proposal.model_validate(data).model_dump()

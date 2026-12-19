@@ -78,8 +78,11 @@ def test_cancel_and_restart(clients,monkeypatch,tmp_path):
         db.execute("UPDATE entries SET doc=json_set(doc,'$.state','queued','$.run','other') WHERE id=?",(uid,))
     idle=Worker(tmp_path/"local.sqlite")
     assert a.get(ROOT+"/compose/"+uid).json()["state"]=="queued"
-    idle.recover()
-    assert wait(a,uid,"interrupted")["completed"]==0
+    import pytest
+    with pytest.raises(RuntimeError):
+        with idle.service():
+            pytest.fail("another worker took over a live service")
+    assert a.get(ROOT+"/compose/"+uid).json()["state"]=="queued"
 
 
 def test_limited_retry(clients,monkeypatch):
@@ -89,6 +92,9 @@ def test_limited_retry(clients,monkeypatch):
         seen.append(settings[1])
         error(429,1 if len(seen)==1 else 100)
     monkeypatch.setenv("TRACE_OPENROUTER_KEY","offline-fixture")
+    monkeypatch.setattr(Worker,"available",lambda self: self.catalog)
+    a.app.state.generation.catalog={ai.free_model():False}
+    a.app.state.generation.checked=time.time()
     monkeypatch.setattr(ai,"generate",generate)
     data=request(a)|dict(provider="free",attempts=2)
     uid=a.post(ROOT+"/compose",json=data).json()["id"]

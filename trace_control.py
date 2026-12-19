@@ -38,7 +38,8 @@ def load_services():
 def serve():
     load_services()
     import uvicorn
-    from services.api.main import app
+    from services.api.main import create_app
+    app=create_app(generation_service=True)
     server = uvicorn.Server(uvicorn.Config(app, host='127.0.0.1', port=8000, access_log=False))
     pid = str(os.getpid())
 

@@ -3,6 +3,9 @@ import hashlib
 import json
 import queue
 import threading
+import os
+import sqlite3
+from contextlib import contextmanager
 import time
 from datetime import datetime
 from email.utils import parsedate_to_datetime
@@ -49,7 +52,7 @@ def candidates(provider,vision):
     fallback="google/gemma-4-31b-it:free" if vision else "openrouter/free"
     if fallback==cfg[1]:
         fallback="google/gemma-4-26b-a4b-it:free" if vision else "z-ai/glm-5.3:free"
-    return list(dict.fromkeys([cfg[1],fallback]))
+    return list(dict.fromkeys([cfg[1],fallback]+(["google/gemma-4-26b-a4b-it:free"] if vision else [])))
 
 
 def chunks(sources,vision):
@@ -120,7 +123,41 @@ class Worker:
         self.thread=None
         self.checked=0
         self.catalog=None
+        self.unavailable=set()
         self.catalog_lock=threading.Lock()
+        self.pid=None
+        self.stopping=threading.Event()
+
+    def owns(self):
+        return self.pid==os.getpid() and not self.stopping.is_set()
+
+    def require_owner(self):
+        if not self.owns():
+            raise HTTPException(503,"此程序未取得生成服務執行權")
+
+    @contextmanager
+    def service(self):
+        if self.stopping.is_set():
+            raise RuntimeError("Create a new worker for each service lifetime")
+        # A separate SQLite lock survives across transactions on the data DB.
+        # The OS releases it on process exit, including abnormal termination.
+        lease=sqlite3.connect(str(self.path.resolve())+".worker-lock",timeout=0)
+        try:
+            try:
+                lease.execute("BEGIN EXCLUSIVE")
+            except sqlite3.OperationalError as exc:
+                raise RuntimeError("Generation worker already running or unavailable") from exc
+            self.pid=os.getpid()
+            try:
+                self.recover()
+                yield
+            finally:
+                self.stopping.set()
+                self.pid=None
+                if self.thread and self.thread.is_alive():
+                    self.thread.join(timeout=2)
+        finally:
+            lease.close()
 
     def available(self):
         with self.catalog_lock:
@@ -128,13 +165,24 @@ class Worker:
                 try:
                     r=httpx.get("https://openrouter.ai/api/v1/models",timeout=6,trust_env=False)
                     r.raise_for_status()
-                    self.catalog=catalog_models(r.json()["data"]) or None
+                    catalog=catalog_models(r.json()["data"])
+                    blocked=set()
+                    for name in set(candidates("free",False)+candidates("free",True)):
+                        if name not in catalog:
+                            continue
+                        response=httpx.get("https://openrouter.ai/api/v1/models/"+name+"/endpoints",timeout=5,trust_env=False)
+                        if response.status_code==404 or (response.is_success and not any(
+                                e.get("status")==0 for e in response.json()["data"]["endpoints"])):
+                            blocked.add(name)
+                    self.unavailable=blocked
+                    self.catalog={k:v for k,v in catalog.items() if k not in blocked}
                 except (httpx.HTTPError,KeyError,ValueError,TypeError):
                     self.catalog=None
                 self.checked=time.time()
             return self.catalog
 
     def recover(self):
+        self.require_owner()
         with store.connection(self.path) as db:
             db.execute("UPDATE model_attempts SET outcome='interrupted' WHERE outcome='running'")
             db.execute("""UPDATE entries SET doc=json_set(doc,'$.state','interrupted','$.message','服務曾中斷，請確認後續跑')
@@ -142,6 +190,7 @@ class Worker:
                 AND json_extract(doc,'$.state') IN ('queued','running','waiting')""")
 
     def enqueue(self,user,key,run):
+        self.require_owner()
         with self.lock:
             self.tasks.put_nowait((user,key,run))
             if not self.thread or not self.thread.is_alive():
@@ -149,11 +198,16 @@ class Worker:
                 self.thread.start()
 
     def loop(self):
-        while True:
-            user,key,run=self.tasks.get()
+        while self.owns():
+            try:
+                user,key,run=self.tasks.get(timeout=.3)
+            except queue.Empty:
+                continue
             try:
                 self.execute(user,key,run)
             except Exception:
+                if not self.owns():
+                    continue
                 with store.connection(self.path) as db:
                     db.execute("BEGIN IMMEDIATE")
                     try:
@@ -168,6 +222,8 @@ class Worker:
 
     def execute(self,user,key,run):
         def stopped():
+            if not self.owns():
+                return True
             with store.connection(self.path) as db:
                 try:
                     item=store.find(db,user,"ai_jobs",key)
@@ -176,11 +232,18 @@ class Worker:
             return item.get("run")!=run or item["state"] not in ACTIVE
 
         n=0
-        while True:
+        with store.connection(self.path) as db:
+            initial=store.find(db,user,"ai_jobs",key)
+            cloud=initial["provider"]=="free"
+        while self.owns():
+            if cloud:
+                if stopped():
+                    return
+                self.available()
             with store.connection(self.path) as db:
                 db.execute("BEGIN IMMEDIATE")
                 job=store.find(db,user,"ai_jobs",key)
-                if job["run"]!=run or job["state"] not in ACTIVE:
+                if job["run"]!=run or job["state"] not in ("queued","waiting"):
                     return
                 data=ai.Request.model_validate(job["input"])
                 sources,images=authorize(db,user,data)
@@ -192,7 +255,9 @@ class Worker:
                 url,_,secret=ai.config(data.provider,bool(pictures))
                 models=candidates(data.provider,bool(pictures))
                 now=time.time()
-                if data.provider=="free" and self.catalog and now-self.checked<900:
+                if data.provider=="free" and self.catalog is None:
+                    models=[]
+                if data.provider=="free" and self.catalog is not None and now-self.checked<900:
                     models=[m for m in models if m=="openrouter/free" or
                             (m in self.catalog and (not pictures or self.catalog[m]))]
                 available=[m for m in models if cooldown(db,m)<=now]
@@ -209,6 +274,8 @@ class Worker:
             wait=0
             retry=False
             try:
+                if stopped():
+                    return
                 actual,output=ai.generate((url,model,secret),[sources[i] for i in part],pictures,data.headings,
                                           question=data.question,cancelled=stopped)
             except Exception as exc:
@@ -216,11 +283,16 @@ class Worker:
                 status=str(code) if code else type(exc).__name__
                 retry=code in (404,408,429,500,502,503,504) or isinstance(exc,(TimeoutError,httpx.TransportError,ai.IncompleteGeneration,json.JSONDecodeError))
                 wait=delay(exc.response.headers if code else {},n,time.time()) if retry else 0
+                if code==404 and cloud:
+                    with self.catalog_lock:
+                        self.checked=0
                 message={401:"模型憑證無效",402:"免費服務不可用",403:"模型拒絕存取",404:"無相容的免費路由",429:"供應商限流"}.get(
                     code,"模型輸出不完整或連線中斷" if retry else "來源或結構驗證未通過")
             with store.connection(self.path) as db:
                 db.execute("BEGIN IMMEDIATE")
-                db.execute("UPDATE model_attempts SET outcome=?,retry_at=? WHERE id=?",(status,time.time()+wait,attempt))
+                if not self.owns():
+                    return
+                db.execute("UPDATE model_attempts SET outcome=?,retry_at=? WHERE id=? AND outcome='running'",(status,time.time()+(max(900,wait) if status=="404" else wait),attempt))
                 if stopped():
                     return
                 if status=="ok":
@@ -259,6 +331,7 @@ def install(router,identity,path):
 
     @router.post("/compose",status_code=202)
     def compose(data:ai.Request,user=Depends(identity)):
+        worker.require_owner()
         with store.connection(path) as db:
             db.execute("BEGIN IMMEDIATE")
             sources,images=authorize(db,user,data)
@@ -290,6 +363,7 @@ def install(router,identity,path):
 
     @router.post("/compose/{uid}/cancel")
     def cancel(uid:UUID,user=Depends(identity)):
+        worker.require_owner()
         with store.connection(path) as db:
             db.execute("BEGIN IMMEDIATE")
             job=store.find(db,user,"ai_jobs",str(uid))
@@ -301,6 +375,7 @@ def install(router,identity,path):
 
     @router.post("/compose/{uid}/resume",status_code=202)
     def resume(uid:UUID,body:dict,user=Depends(identity)):
+        worker.require_owner()
         if body.get("consent") is not True:
             raise HTTPException(403,"請重新同意傳送")
         with store.connection(path) as db:
@@ -322,6 +397,9 @@ def install(router,identity,path):
 
     @router.post("/model-health/refresh")
     def refresh(user=Depends(identity)):
+        with store.connection(path) as db:
+            if ai.usage(db,"free")>=ai.LIMIT:
+                raise HTTPException(429,"本機今日呼叫上限已達")
         models=worker.available()
         if not models:
             raise HTTPException(503,"模型目錄暫時無法讀取")
@@ -334,7 +412,7 @@ def install(router,identity,path):
             for vision in (False,True):
                 for model in candidates("free",vision):
                     last=db.execute("SELECT outcome FROM model_attempts WHERE model=? ORDER BY id DESC LIMIT 1",(model,)).fetchone()
-                    result.append(dict(vision=vision,model=model,status=last[0] if last else "unknown",retry_at=cooldown(db,model)))
+                    result.append(dict(vision=vision,model=model,status="unavailable" if model in worker.unavailable else (last[0] if last else "unknown"),retry_at=cooldown(db,model)))
             return result
 
 

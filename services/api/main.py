@@ -22,7 +22,7 @@ from . import models as m, store
 bearer = HTTPBearer(auto_error=False)
 
 
-def create_app(folder=None):
+def create_app(folder=None, *, generation_service=False):
     root = Path(folder or store.ROOT / ".trace-private")
     backend = os.getenv("TRACE_AUTH", "local")
     if backend not in ("local", "supabase"):
@@ -37,8 +37,11 @@ def create_app(folder=None):
 
     @asynccontextmanager
     async def lifespan(app):
-        worker.recover()
-        yield
+        if generation_service:
+            with worker.service():
+                yield
+        else:
+            yield
 
     api = FastAPI(title="Trace. 學習歷程", version="1.0.0", lifespan=lifespan)
     v1 = APIRouter(prefix="/api/v1")
@@ -274,6 +277,7 @@ def create_app(folder=None):
     google_personal.routes(v1,identity,dbpath,backend)
     from . import providers
     worker=providers.routes(v1,identity,dbpath)
+    api.state.generation=worker
     from . import studio
     studio.routes(api,v1,identity,dbpath)
     from . import account

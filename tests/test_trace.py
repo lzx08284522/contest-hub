@@ -19,7 +19,8 @@ def clients(tmp_path, monkeypatch):
         assert login.status_code == 200
         c.headers["Authorization"] = "Bearer " + login.json()["access_token"]
         result.append(c)
-    return result
+    with app.state.generation.service():
+        yield result
 
 
 def test_trace_isolation(clients):
