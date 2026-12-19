@@ -12,6 +12,10 @@ from fastapi import HTTPException
 
 ROOT = Path(__file__).resolve().parents[2]
 SCHEMA = """
+CREATE TABLE IF NOT EXISTS model_attempts(
+ id INTEGER PRIMARY KEY, provider TEXT NOT NULL, model TEXT NOT NULL,
+ day TEXT NOT NULL, started REAL NOT NULL, outcome TEXT NOT NULL, retry_at REAL DEFAULT 0);
+CREATE INDEX IF NOT EXISTS model_day ON model_attempts(provider,day);
 CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY, email TEXT UNIQUE, salt BLOB, digest BLOB);
 CREATE TABLE IF NOT EXISTS recovery(owner TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,hash TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS backups(owner TEXT REFERENCES users(id) ON DELETE CASCADE,digest TEXT NOT NULL,PRIMARY KEY(owner,digest));

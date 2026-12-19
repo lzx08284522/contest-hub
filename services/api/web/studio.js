@@ -137,18 +137,47 @@ function quota(){
 }
 async function suggest(){
  if(!$('consent').checked||!book.records.length||!book.chapters.length)throw Error('請先選取紀錄、建立章節並確認本次傳送');
- const data={goal:$('aiGoal').value||null,supplement:$('supplement').value,records:book.records,evidence:book.assets.map(a=>a.id),headings:book.chapters.map(c=>c.heading),consent:true,provider:$('provider').value};
- $('consent').checked=false;$('generate').disabled=true;statusText('等待模型回覆…');
- const started=Date.now();
- $('generate').setAttribute('aria-busy','true');
- const progress=setInterval(()=>{
-   const seconds=Math.floor((Date.now()-started)/1000);
-   $('generate').textContent='等待模型 · '+seconds+' 秒';
-   if(seconds===60)statusText('免費路由仍在處理，您可以繼續編輯。來源有變更時需重新產生。')
- },1000);
- const snapshot=()=>JSON.stringify([book.chapters,book.records,book.assets,$('aiGoal').value,$('supplement').value]);const before=snapshot();
+ const data={question:$('question').value,attempts:Number($('tries').value),goal:$('aiGoal').value||null,supplement:$('supplement').value,records:book.records,evidence:book.assets.map(a=>a.id),headings:book.chapters.map(c=>c.heading),consent:true,provider:$('provider').value};
+ $('consent').checked=false;$('generate').disabled=true;
  try{
-  const r=await api('compose',data);
+  const task=await api('compose',data);
+  statusText('已加入任務，完成後請點選核對');
+  await refreshJobs(task.id);
+ }finally{$('generate').disabled=false}
+}
+let jobTimer;
+async function refreshJobs(watch){
+ clearTimeout(jobTimer);
+ const tasks=await api('compose');
+ const list=$('jobs');list.replaceChildren();
+ let running=false;
+ for(const task of tasks){
+  const row=node('article','');
+  const active=['queued','running','waiting'].includes(task.state);
+  running ||= active;
+  row.append(node('p',task.model+' · '+task.completed+'/'+task.total+' 段 · 已呼叫 '+task.attempts+' 次 · '+(task.message||'排隊中')));
+  if(active)row.append(button('取消任務',async()=>{await api('compose/'+task.id+'/cancel',{});await refreshJobs()}));
+  else if(task.state==='pending'){
+   row.append(button('核對完整初稿',()=>reviewTask(task)));
+  }else{
+   if(task.retry_at*1000>Date.now())row.append(node('p','最早續跑 '+new Date(task.retry_at*1000).toLocaleTimeString()));
+   row.append(button('確認後續跑',async()=>{
+     if(!confirm('將原任務的素材與補充回答再次送往 '+task.provider+'，從未完成段繼續？'))return;
+     await api('compose/'+task.id+'/resume',{consent:true});await refreshJobs()
+   }))
+  }
+  if(task.completed&&task.state!=='pending')row.append(button('查看已完成段落',()=>reviewTask(task)));
+  list.append(row)
+ }
+ if(running)jobTimer=setTimeout(()=>refreshJobs().catch(fail),3500);
+ providers=await api('providers');quota();
+ const health=await api('model-health');
+ $('modelHealth').textContent=health.map(m=>(m.vision?'圖片 ':'文字 ')+m.model+' '+(m.status==='unknown'?'未測試':m.status)).join(' · ');
+}
+function reviewTask(r){
+ const data={headings:r.headings};
+ const snapshot=()=>JSON.stringify(book.chapters);
+ const before=snapshot();
   const panel=show('待核對建議 · '+r.model);
   for(const p of r.output.paragraphs)panel.append(node('h3',data.headings[p.section-1]),node('p','來源 '+p.source+'　'+p.quote),node('pre',p.text),node('p','AI 建議能力詞 · '+(p.skills||[]).join('、')));
   for(const t of r.output.observations)panel.append(node('p','圖片觀察，請核對　'+t));
@@ -157,22 +186,21 @@ async function suggest(){
     const link=node('a',a.title+' · '+a.deadline);link.href=a.url;link.target='_blank';link.rel='noopener noreferrer';
     panel.append(node('h3','系統活動配對 · AI 建議來源 '+a.source+' / '+a.topic),link,node('p',a.summary))
   }
-  for(const q of r.output.questions)panel.append(node('p',q));
+  panel.append(node('p','欄位尚待核對（依紀錄欄位檢查） · '+r.missing.join('、')));
+  for(const q of r.output.questions)panel.append(button('回答 · '+q,()=>{
+   $('modal').close();$('question').value=q;$('supplement').focus();$('consent').checked=false
+  }));
+  if(r.state!=='pending')return;
   if(r.output.questions.length)panel.append(button('補充資料後再產生',()=>{
     $('modal').close();$('supplement').placeholder=r.output.questions.join('　');$('supplement').focus()
   }));
   statusText('已完成來源比對，請逐段核對 AI 建議');
   panel.append(button('核對後加入草稿',async()=>{
-    if(before!==snapshot())throw Error('章節或素材已變動，請重新產生');
+    if(before!==snapshot()||JSON.stringify(r.headings)!==JSON.stringify(book.chapters.map(c=>c.heading)))throw Error('章節或素材已變動，請重新產生');
     const result=await api('compose/'+r.id+'/accept',{});
     for(const p of result.paragraphs)book.chapters[p.section-1].body+='\n'+p.text;
-    $('modal').close();sections();changed()
+    $('modal').close();sections();changed();await refreshJobs()
   }));
- }finally{
-  clearInterval(progress);$('generate').removeAttribute('aria-busy');
-  $('generate').textContent='產生建議';$('generate').disabled=false;
-  try{providers=await api('providers');quota()}catch{$('quota').textContent='暫時無法更新剩餘額度'}
- }
 }
 async function start(){
  const auth=await api('auth/restore',{});token=auth.access_token;
@@ -182,7 +210,7 @@ async function start(){
  slot='trace-book-'+[...new Uint8Array(hash).slice(0,8)].join('-');
  const projects=await api('projects');records=await api('records');info=await api('studio');providers=await api('providers');
  for(const g of await api('goals'))$('aiGoal').add(new Option([g.university,g.department,g.admission_year,g.channel].join(' '),g.id));
- for(const id of ['aiGoal','supplement'])$(id).oninput=()=>{$('consent').checked=false};
+ for(const id of ['aiGoal','supplement','question','tries'])$(id).oninput=()=>{$('consent').checked=false};
  for(const p of projects)$('project').add(new Option(p.title,p.id));
  for(const t of Object.keys(info.templates))$('template').add(new Option(t,t));
  book=info.draft||{title:'我的學習歷程',cover:'',template:Object.keys(info.templates)[0],size:12,font:'Microsoft JhengHei',margin:18,width:85,columns:1,toc:true,pages:true,records:[],assets:[],chapters:[],revision:0};
@@ -234,6 +262,11 @@ async function start(){
  }catch(e){fail(e)}};
  render();quota();statusText('已載入工作稿');
  if(window.settingsPanel)await window.settingsPanel();
+ on('availability',async()=>{
+  const rows=await api('model-health/refresh',{});
+  $('catalogModels').textContent='目錄宣告支援，實際可用性依配額與授權而定。文字 '+rows.text.join('、')+'。圖片 '+rows.vision.join('、')
+ });
+ on('refreshJobs',()=>refreshJobs());await refreshJobs();
 }
 start().catch(fail);
 

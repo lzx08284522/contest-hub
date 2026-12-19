@@ -32,7 +32,11 @@ a[href="offline.html"]{display:inline-flex;min-height:44px;align-items:center;pa
 <details><summary>AI 初稿</summary><label>模型服務<select id="provider"><option value="local">本機相容服務</option><option value="free">OpenRouter 免費模型</option></select></label>
 <p id="quota" role="status"></p>
 <label>依目標選材<select id="aiGoal"><option value="">不傳送目標</option></select></label>
-<label>補充經驗或回答上次問題（本頁暫存）<textarea maxlength="3000" id="supplement"></textarea></label><label><input type="checkbox" id="consent"> 同意這一次將勾選的內容、附件、章節標題、專案說明、補充回答及所選目標的官方條件傳給所選服務。免費雲端可能改由其他免費模型處理。</label><button id="generate">產生建議</button></details>
+<label>要回答的問題<input maxlength="500" id="question"></label>
+<label>每段最多呼叫<select id="tries"><option value="1">一次，失敗留待續跑</option><option value="2">兩次，允許免費備援</option></select></label>
+<label>補充經驗或回答上次問題（本頁暫存）<textarea maxlength="3000" id="supplement"></textarea></label><label><input type="checkbox" id="consent"> 同意這一次將勾選的內容、附件、問題、章節標題、專案說明、補充回答及所選目標的官方條件傳給所選服務。免費雲端可能改由其他免費模型處理。</label><button id="generate">產生建議</button>
+<button id="refreshJobs">查看任務</button><div id="jobs" aria-live="polite"></div>
+<details><summary>模型最近狀態</summary><button id="availability">查詢免費模型目錄</button><p id="catalogModels"></p><p id="modelHealth"></p></details></details>
 </section>
 <section><h2>02　撰寫與編排</h2>
 <label>學習歷程類別<select id="template"></select></label>

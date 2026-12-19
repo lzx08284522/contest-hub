@@ -33,7 +33,14 @@ def create_app(folder=None):
     for file in sorted(Path(__file__).parent.glob("*.py")):
         digest.update(file.read_bytes())
     backend_build=digest.hexdigest()[:16]
-    api = FastAPI(title="Trace. 學習歷程", version="1.0.0")
+    from contextlib import asynccontextmanager
+
+    @asynccontextmanager
+    async def lifespan(app):
+        worker.recover()
+        yield
+
+    api = FastAPI(title="Trace. 學習歷程", version="1.0.0", lifespan=lifespan)
     v1 = APIRouter(prefix="/api/v1")
     counters, lock = defaultdict(deque), Lock()
     if backend == "supabase":
@@ -266,7 +273,7 @@ def create_app(folder=None):
     from . import google_personal
     google_personal.routes(v1,identity,dbpath,backend)
     from . import providers
-    providers.routes(v1,identity,dbpath)
+    worker=providers.routes(v1,identity,dbpath)
     from . import studio
     studio.routes(api,v1,identity,dbpath)
     from . import account
