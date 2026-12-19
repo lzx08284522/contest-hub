@@ -1,3 +1,7 @@
+# 2026-12-20 驗收更新
+
+見 TRACE_AI_ACCEPTANCE_1220.md 與 TRACE_COVERAGE.md。126 項 Python 通過，真實補答、視覺與初稿仍受阻。跨程序隔離已驗證，招生待審 3633 筆。以下保留歷史對照。
+
 # Trace. 2026-12-19 增量對照
 
 依 TRACE_PRD.md，最新證據見 TRACE_AI_ACCEPTANCE_1219.md，下方 12 月 15 日內容為歷史基準。

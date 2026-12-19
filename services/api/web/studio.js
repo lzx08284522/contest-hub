@@ -137,7 +137,9 @@ async function output(fmt,preview){
 }
 function quota(){
  const item=providers[$('provider').value];
- $('quota').textContent=item.configured?'今日尚可呼叫 '+item.remaining+' 次'+(item.models?.length?' · 文字 '+item.models[0]+' · 圖片 '+item.models[1]:''):'未設定。可繼續使用原文整理及手動編輯。';
+ $('quota').textContent=item.configured?
+  (item.remaining>0?'本機今日尚可呼叫 '+item.remaining+' 次，供應商可能另有限流。':'本機今日呼叫上限已達。請保留草稿，台灣時間次日再試。')+
+  (item.models?.length?' 設定首選（非即時狀態） · 文字 '+item.models[0]+' · 圖片 '+item.models[1]:''):'未設定。可繼續使用原文整理及手動編輯。';
 }
 async function suggest(){
  if(!$('consent').checked||!book.records.length||!book.chapters.length)throw Error('請先選取紀錄、建立章節並確認本次傳送');

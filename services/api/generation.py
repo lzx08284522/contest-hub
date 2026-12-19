@@ -239,7 +239,10 @@ class Worker:
             if cloud:
                 if stopped():
                     return
-                self.available()
+                with store.connection(self.path) as db:
+                    exhausted=ai.usage(db,"free")>=ai.LIMIT
+                if not exhausted:
+                    self.available()
             with store.connection(self.path) as db:
                 db.execute("BEGIN IMMEDIATE")
                 job=store.find(db,user,"ai_jobs",key)
@@ -261,8 +264,9 @@ class Worker:
                     models=[m for m in models if m=="openrouter/free" or
                             (m in self.catalog and (not pictures or self.catalog[m]))]
                 available=[m for m in models if cooldown(db,m)<=now]
-                if not available or ai.usage(db,data.provider)>=ai.LIMIT:
-                    job.update(state="failed",message="沒有可用路由或模型冷卻中" if not available else "本機今日呼叫上限已達")
+                exhausted=ai.usage(db,data.provider)>=ai.LIMIT
+                if exhausted or not available:
+                    job.update(state="failed",message="沒有可用路由或模型冷卻中" if not exhausted else "本機今日呼叫上限已達")
                     store.save(db,user,"ai_jobs",key,job,True)
                     return
                 model=available[-1] if n else available[0]

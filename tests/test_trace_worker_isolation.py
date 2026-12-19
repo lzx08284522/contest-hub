@@ -147,3 +147,21 @@ def test_cancel_backoff_prevents_retry(clients,monkeypatch):
     time.sleep(2.2)
     assert calls==[1] and wait(a,uid,"cancelled")["completed"]==0
 
+
+
+def test_quota_stops_metadata_and_generation_between_parts(clients,monkeypatch):
+    a,_=clients
+    lookups=[]
+    def catalog(self):
+        lookups.append(1)
+        self.catalog={ai.free_model():False}
+        self.checked=time.time()
+        return self.catalog
+    monkeypatch.setattr(Worker,"available",catalog)
+    monkeypatch.setenv("TRACE_OPENROUTER_KEY","offline-test-only")
+    monkeypatch.setattr(ai,"LIMIT",1)
+    monkeypatch.setattr(ai,"generate",result)
+    uid=a.post(ROOT+"/compose",json=request(a,5)|dict(provider="free")).json()["id"]
+    job=wait(a,uid,"failed")
+    assert job["completed"]==job["attempts"]==1 and lookups==[1]
+    assert "上限" in job["message"]
