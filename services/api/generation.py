@@ -103,7 +103,7 @@ def public(uid,job):
     return dict(id=uid,state=job["state"],completed=len(job["parts"]),total=len(job["groups"]),
                 model=job["model"],provider=job["provider"],message=job.get("message",""),
                 attempts=job.get("attempts",0),retry_at=job.get("retry_at",0),
-                headings=job["input"]["headings"],missing=job["missing"],
+                records=job["input"]["records"],evidence=job["input"]["evidence"],headings=job["input"]["headings"],missing=job["missing"],
                 output=job.get("output") or aggregate(job["parts"]),
                 activities=ai.activity_links(job.get("output",{}).get("advice",[])))
 

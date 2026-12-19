@@ -73,6 +73,10 @@ function files(){
      const text=node('textarea','');text.rows=9;text.value=result.text;text.setAttribute('aria-label','附件文字');
      const picker=node('select','');picker.setAttribute('aria-label','加入章節');
      book.chapters.forEach((c,i)=>picker.add(new Option(c.heading,i)));
+     if(f.mime==='image/jpeg')panel.append(button('校對後帶入 OCR 欄位',()=>{
+       if(text.value.length>3000)throw Error('請先將文字縮短至 3000 字');
+       $('ocrText').value=text.value;$('consent').checked=false;$('modal').close();$('ocrText').focus()
+     }));
      panel.append(text,picker,button('確認加入章節',()=>{
        const dest=book.chapters[picker.value];
        if(!dest||dest.body.length+text.value.length>=12000)throw Error('請先建立章節或縮短文字');
@@ -137,7 +141,8 @@ function quota(){
 }
 async function suggest(){
  if(!$('consent').checked||!book.records.length||!book.chapters.length)throw Error('請先選取紀錄、建立章節並確認本次傳送');
- const data={question:$('question').value,attempts:Number($('tries').value),goal:$('aiGoal').value||null,supplement:$('supplement').value,records:book.records,evidence:book.assets.map(a=>a.id),headings:book.chapters.map(c=>c.heading),consent:true,provider:$('provider').value};
+ const captions=Object.fromEntries(book.assets.filter(a=>a.caption&&info.files.some(f=>f.id===a.id&&f.mime==='image/jpeg')).map(a=>[a.id,a.caption]));
+ const data={captions,send_images:$('sendImages').checked,reviewed_ocr:$('ocrText').value,question:$('question').value,attempts:Number($('tries').value),goal:$('aiGoal').value||null,supplement:$('supplement').value,records:book.records,evidence:book.assets.map(a=>a.id),headings:book.chapters.map(c=>c.heading),consent:true,provider:$('provider').value};
  $('consent').checked=false;$('generate').disabled=true;
  try{
   const task=await api('compose',data);
@@ -180,7 +185,11 @@ function reviewTask(r){
  const before=snapshot();
   const panel=show('待核對建議 · '+r.model);
   for(const p of r.output.paragraphs)panel.append(node('h3',data.headings[p.section-1]),node('p','來源 '+p.source+'　'+p.quote),node('pre',p.text),node('p','AI 建議能力詞 · '+(p.skills||[]).join('、')));
-  for(const t of r.output.observations)panel.append(node('p','圖片觀察，請核對　'+t));
+  if(r.output.observations.length){
+   panel.append(node('h3','視覺模型回報的可見內容 · 待核對'));
+   for(const t of r.output.observations)panel.append(node('p',t));
+   panel.append(node('p','AI 推論不匯入正文。僅依照片無法確認作者、分工或成果。'))
+  }
   for(const a of r.output.advice||[])panel.append(node('h3','AI 選材與補強建議（非官方規定）'),node('p','來源 '+a.source+' · '+a.quote),node('p',a.suggestion));
   for(const a of r.activities||[]){
     const link=node('a',a.title+' · '+a.deadline);link.href=a.url;link.target='_blank';link.rel='noopener noreferrer';
@@ -197,6 +206,13 @@ function reviewTask(r){
   statusText('已完成來源比對，請逐段核對 AI 建議');
   panel.append(button('核對後加入草稿',async()=>{
     if(before!==snapshot()||JSON.stringify(r.headings)!==JSON.stringify(book.chapters.map(c=>c.heading)))throw Error('章節或素材已變動，請重新產生');
+    const same=(a,b)=>JSON.stringify([...a].sort())===JSON.stringify([...b].sort());
+    if(!same(r.records,book.records)||!same(r.evidence,book.assets.map(a=>a.id)))throw Error('請先選回原任務的紀錄及附件');
+    const lengths=book.chapters.map(c=>c.body.length);
+    for(const p of r.output.paragraphs){
+     lengths[p.section-1]+=1+p.text.length;
+     if(lengths[p.section-1]>12000)throw Error('章節超過 12000 字，請先精簡原稿')
+    }
     const result=await api('compose/'+r.id+'/accept',{});
     for(const p of result.paragraphs)book.chapters[p.section-1].body+='\n'+p.text;
     $('modal').close();sections();changed();await refreshJobs()
@@ -209,8 +225,12 @@ async function start(){
  localKey=await crypto.subtle.importKey('raw',hash,'AES-GCM',false,['encrypt','decrypt']);
  slot='trace-book-'+[...new Uint8Array(hash).slice(0,8)].join('-');
  const projects=await api('projects');records=await api('records');info=await api('studio');providers=await api('providers');
+ for(const r of await api('admission-fields')){
+  const link=node('a',r.title);link.href=r.source;link.target='_blank';link.rel='noopener noreferrer';
+  $('extraRules').append(link,node('p','名額 '+r.seats+' · '+r.rule+' '+(r.review||'審查未核實')+' '+(r.important||'日期未知')))
+ }
  for(const g of await api('goals'))$('aiGoal').add(new Option([g.university,g.department,g.admission_year,g.channel].join(' '),g.id));
- for(const id of ['aiGoal','supplement','question','tries'])$(id).oninput=()=>{$('consent').checked=false};
+ for(const id of ['aiGoal','supplement','question','tries','ocrText','sendImages'])$(id).oninput=()=>{$('consent').checked=false};
  for(const p of projects)$('project').add(new Option(p.title,p.id));
  for(const t of Object.keys(info.templates))$('template').add(new Option(t,t));
  book=info.draft||{title:'我的學習歷程',cover:'',template:Object.keys(info.templates)[0],size:12,font:'Microsoft JhengHei',margin:18,width:85,columns:1,toc:true,pages:true,records:[],assets:[],chapters:[],revision:0};
@@ -262,6 +282,20 @@ async function start(){
  }catch(e){fail(e)}};
  render();quota();statusText('已載入工作稿');
  if(window.settingsPanel)await window.settingsPanel();
+ on('checkFacts',async()=>{
+  const facts=await api('evidence-map',book.records);
+  const panel=show('原文與補充問題 · 本機欄位檢查');
+  for(const row of facts){
+   panel.append(node('h3',row.title),node('p','學生標籤 · '+(row.tags.join('、')||'尚未填寫')));
+   for(const item of row.fields){
+    panel.append(node('h4',item.label));
+    if(item.excerpt)panel.append(node('p',item.excerpt));
+    else panel.append(button('待核對 · '+item.question,()=>{
+      $('question').value=item.question;$('consent').checked=false;$('modal').close();$('supplement').focus()
+    }))
+   }
+  }
+ });
  on('availability',async()=>{
   const rows=await api('model-health/refresh',{});
   $('catalogModels').textContent='目錄宣告支援，實際可用性依配額與授權而定。文字 '+rows.text.join('、')+'。圖片 '+rows.vision.join('、')

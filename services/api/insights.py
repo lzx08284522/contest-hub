@@ -51,13 +51,20 @@ for detail in json.loads(Path(__file__).with_name("s42.json").read_text("utf8"))
         ADMISSIONS.append(detail)
 
 
+PARTIAL=json.loads(Path(__file__).with_name("admission_fields.json").read_text("utf8"))
+
+
 def match_rule(goal):
     school={"虎尾科技大學":"國立虎尾科技大學","虎科大":"國立虎尾科技大學"}.get(goal["university"],goal["university"])
     dept=goal["department"].replace("學系","系").replace("資工系","資訊工程系")
-    for rule in ADMISSIONS:
-        channels={rule["channel"],"特殊選才"}
+    for rule in ADMISSIONS+PARTIAL:
+        channels={rule["channel"]}
+        if rule["channel"]=="技優甄審":
+            channels.add("四技二專技優甄審")
+        if rule["channel"]=="大學申請入學":
+            channels.add("申請入學")
         if rule["channel"]=="四技二專特殊選才":
-            channels.add("技職特才及實驗教育組")
+            channels.update({"特殊選才","技職特才及實驗教育組"})
         if (rule["school"]==school and rule["department"].replace("學系","系")==dept and
                 goal.get("admission_year")==rule["year"] and goal.get("channel") in channels):
             return rule
@@ -171,6 +178,10 @@ def ics(events):
 
 
 def routes(router,identity,path):
+    @router.get("/admission-fields")
+    def verified_fields():
+        return PARTIAL
+
     @router.get("/admissions")
     def admissions():
         return ADMISSIONS

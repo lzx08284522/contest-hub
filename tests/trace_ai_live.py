@@ -77,7 +77,7 @@ with sync_playwright() as pw:
             page.locator("#records label").filter(has_text="自主學習").locator("input").check()
             page.fill("#supplement","我自學 Python 時常忘記語法。我把筆記改成練習題，每次練習後核對答案。")
         page.check("#consent")
-        with page.expect_response("**/compose",timeout=600000) as response:
+        with page.expect_response(lambda r:r.url.endswith("/compose") and r.request.method=="POST",timeout=600000) as response:
             page.click("#generate")
         r=response.value
         print(stage,r.status,flush=True)
@@ -86,6 +86,15 @@ with sync_playwright() as pw:
         if not r.ok:
             print(result.get("error",{}).get("message"))
             raise RuntimeError("generation failed")
+        for _ in range(200):
+            result=api.get(url+"api/v1/compose/"+result["id"],headers=headers).json()
+            if result["state"] not in ("queued","running","waiting"):
+                break
+            page.wait_for_timeout(3000)
+        (out/(stage+".json")).write_text(json.dumps(result,ensure_ascii=False,indent=2),"utf8")
+        assert result["state"]=="pending",result["message"]
+        page.click("#refreshJobs")
+        page.get_by_text("核對完整初稿",exact=True).first.click()
         proposal=result["output"]
         print(result["model"],len(proposal["paragraphs"]),proposal["observations"],proposal["questions"],flush=True)
         page.locator("#modal").wait_for()

@@ -31,10 +31,14 @@ a[href="offline.html"]{display:inline-flex;min-height:44px;align-items:center;pa
 <details open><summary>照片與附件</summary><p>照片會嵌入報告，其他文件列為附錄索引。原音請先在紀錄轉錄。</p><div id="assets"></div></details>
 <details><summary>AI 初稿</summary><label>模型服務<select id="provider"><option value="local">本機相容服務</option><option value="free">OpenRouter 免費模型</option></select></label>
 <p id="quota" role="status"></p>
-<label>依目標選材<select id="aiGoal"><option value="">不傳送目標</option></select></label>
+<details><summary>其他招生管道 · 僅部分欄位核實</summary><div id="extraRules"></div></details><label>依目標選材<select id="aiGoal"><option value="">不傳送目標</option></select></label>
+<button id="checkFacts">核對原始資料與缺漏</button><p>未填欄位會列為待核對。原文或附件可能已有答案。</p>
+<label><input type="checkbox" id="sendImages" checked> 傳送已選照片原圖供視覺模型處理</label>
+<p>取消勾選後僅用已選照片的說明和校對文字，圖片仍保留在報告中。照片不能證明作者或分工。</p>
+<label>已校對的 OCR 文字<textarea maxlength="3000" id="ocrText"></textarea></label>
 <label>要回答的問題<input maxlength="500" id="question"></label>
 <label>每段最多呼叫<select id="tries"><option value="1">一次，失敗留待續跑</option><option value="2">兩次，允許免費備援</option></select></label>
-<label>補充經驗或回答上次問題（本頁暫存）<textarea maxlength="3000" id="supplement"></textarea></label><label><input type="checkbox" id="consent"> 同意這一次將勾選的內容、附件、問題、章節標題、專案說明、補充回答及所選目標的官方條件傳給所選服務。免費雲端可能改由其他免費模型處理。</label><button id="generate">產生建議</button>
+<label>補充經驗或回答上次問題（本頁暫存）<textarea maxlength="3000" id="supplement"></textarea></label><label><input type="checkbox" id="consent"> 同意這一次將勾選的內容、附件（照片依上方設定）、照片說明、校對文字、問題、章節標題、專案說明、補充回答及所選目標的官方條件傳給所選服務。免費雲端可能改由其他免費模型處理。</label><button id="generate">產生建議</button>
 <button id="refreshJobs">查看任務</button><div id="jobs" aria-live="polite"></div>
 <details><summary>模型最近狀態</summary><button id="availability">查詢免費模型目錄</button><p id="catalogModels"></p><p id="modelHealth"></p></details></details>
 </section>

@@ -56,7 +56,9 @@ jobs:
         run: python -m discovery.review
 
       - name: Trace 活動來源與待審變更
-        run: python -m discovery.trace_watch
+        run: |
+          python -m discovery.trace_watch
+          python -m discovery.admission_batch
 
       - uses: actions/upload-artifact@v4
         with:

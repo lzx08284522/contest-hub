@@ -25,6 +25,9 @@ class Request(Input):
     evidence: list[UUID] = Field(default_factory=list,max_length=8)
     headings: list[Title] = Field(min_length=1,max_length=20)
     attempts: int = Field(default=2,ge=1,le=2)
+    send_images: bool=True
+    captions: dict[UUID,str] = Field(default_factory=dict,max_length=8)
+    reviewed_ocr: str = Field(default="",max_length=3000)
     question: str = Field(default="",max_length=500)
     supplement: str = Field(default="",max_length=3000)
     goal: UUID | None = None
@@ -111,6 +114,8 @@ async def windows_ocr(content):
 def collect(db,user,request):
     sources=[]
     images=[]
+    if any(len(t)>250 for t in request.captions.values()) or set(request.captions)-set(request.evidence):
+        raise HTTPException(422,"說明須對應已選附件")
     for uid in request.records:
         row=store.find(db,user,"records",str(uid))
         fields=["title","motivation","objective","raw_text","learning","problem","solution","contribution","outcome","reflection"]
@@ -118,12 +123,25 @@ def collect(db,user,request):
         if row.get("project_id"):
             project=store.find(db,user,"projects",row["project_id"])
             body+="\n專案 "+project["title"]+" "+project.get("description","")
-        sources.append(body[:4800])
+        if row.get("tags"):
+            body+="\n學生標籤 "+"、".join(row["tags"])
+        while len(body)>4800:
+            cut=body.rfind("。",2400,4800)+1 or 4600
+            sources.append(body[:cut])
+            body=body[cut:]
+        if len(body)<4 and sources:
+            sources[-1]+=body
+        else:
+            sources.append(body)
     for uid in request.evidence:
         f=db.execute("SELECT record_id,mime,content FROM attachments WHERE owner=? AND id=?",(user,str(uid))).fetchone()
         if not f or UUID(f[0]) not in request.records:
             raise HTTPException(404,"找不到所選紀錄的附件")
         if f[1]=="image/jpeg":
+            if uid in request.captions:
+                sources.append("學生照片說明 "+request.captions[uid])
+            if not request.send_images:
+                continue
             if len(images)>=3 or sum(map(len,images))+len(f[2])>5000000:
                 raise HTTPException(413,"一次最多 3 張圖片且總計不超過 5 MB")
             images.append(f[2])
@@ -134,6 +152,8 @@ def collect(db,user,request):
             if not text.strip():
                 raise HTTPException(422,"文件沒有可讀文字，請補充原始紀錄。")
             sources.append(text)
+    if request.reviewed_ocr.strip():
+        sources.append("學生校對 OCR "+request.reviewed_ocr.strip())
     if request.supplement.strip():
         sources.append(request.supplement.strip())
     if request.goal:
@@ -142,7 +162,7 @@ def collect(db,user,request):
         rule=match_rule(goal)
         if not rule:
             raise HTTPException(422,"此目標尚無核實簡章，請取消選取或更換目標")
-        sources.append("官方條件（非個人成果）"+rule["title"]+" "+rule["rule"]+" "+rule["review"])
+        sources.append("官方條件（非個人成果）"+rule["title"]+" "+rule["rule"]+" "+(rule["review"] or "審查項目未知"))
     if sum(map(len,sources))>24000:
         raise HTTPException(413,"請分批選取較少紀錄")
     return sources,images
@@ -160,6 +180,12 @@ def check(result,sources,headings):
         if ("沒有得獎" in p.quote and "得獎" in p.text and "沒有得獎" not in p.text) or (
             "同學負責" in p.quote and "我負責" in p.text and "我負責" not in p.quote):
             raise ValueError("misattributed outcome")
+        for tech in re.findall(r"[A-Za-z][A-Za-z0-9+#.-]{1,}",p.text):
+            if tech.casefold() not in p.quote.casefold():
+                raise ValueError("unsupported technology")
+        if re.search("我學到|我體會|我了解到|我瞭解|我發現|我認為|我決定|我打算",p.text) and not any(
+                w in p.quote for w in ("學到","學會","體會","了解","瞭解","發現","認為","決定","打算")):
+            raise ValueError("unsupported reflection")
         if any(tag not in p.quote for tag in p.skills):
             raise ValueError("unsupported skill")
         if not re.search("[一-鿿]",p.text):
@@ -235,6 +261,10 @@ def generate(settings,sources,images,headings,*,question="",cancelled=lambda:Fal
     used={p["source"] for p in output["paragraphs"]}
     if any(i not in used for i,v in enumerate(sources,1) if not v.startswith("官方條件（非個人成果）")):
         raise IncompleteGeneration()
+    if not images and output["observations"]:
+        raise ValueError("no image")
+    if any(re.search("作者|學生|我完成|我負責|獲獎|得獎|推測|可能是",o) for o in output["observations"]):
+        raise ValueError("unsupported visual attribution")
     if images and not output["observations"]:
         raise IncompleteGeneration()
     return result.get("model",model),output
@@ -286,6 +316,14 @@ def routes(router,identity,path):
         if not text.strip():
             raise HTTPException(422,"找不到可讀文字，請自行填寫或先轉錄語音")
         return {"method":method,"text":text}
+
+    @router.post("/evidence-map")
+    def evidence_map(ids:list[UUID],user=Depends(identity)):
+        from .evidence_map import inspect
+        if not 1<=len(ids)<=20:
+            raise HTTPException(422,"請選取一至二十筆學習紀錄")
+        with store.connection(path) as db:
+            return inspect(db,user,ids)
 
     @router.get("/providers")
     def providers(user=Depends(identity)):
