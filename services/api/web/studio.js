@@ -146,6 +146,10 @@ async function suggest(){
   for(const p of r.output.paragraphs)panel.append(node('h3',data.headings[p.section-1]),node('p','來源 '+p.source+'　'+p.quote),node('pre',p.text),node('p','AI 建議能力詞 · '+(p.skills||[]).join('、')));
   for(const t of r.output.observations)panel.append(node('p','圖片觀察，請核對　'+t));
   for(const a of r.output.advice||[])panel.append(node('h3','AI 選材與補強建議（非官方規定）'),node('p','來源 '+a.source+' · '+a.quote),node('p',a.suggestion));
+  for(const a of r.activities||[]){
+    const link=node('a',a.title+' · '+a.deadline);link.href=a.url;link.target='_blank';link.rel='noopener noreferrer';
+    panel.append(node('h3','系統活動配對 · AI 建議來源 '+a.source+' / '+a.topic),link,node('p',a.summary))
+  }
   for(const q of r.output.questions)panel.append(node('p',q));
   if(r.output.questions.length)panel.append(button('補充資料後再產生',()=>{
     $('modal').close();$('supplement').placeholder=r.output.questions.join('　');$('supplement').focus()
