@@ -84,6 +84,25 @@ def nttu(raw):
                        evidence=[cells[0],cells[1],cells[8]],source=SOURCES["nttu.html"])
 
 
+def merge_rows(rows,known):
+    unique={}
+    for r in rows:
+        key=(r["year"],r["channel"],r["code"],r.get("group"))
+        r.setdefault("status","needs_review")
+        if key in unique:
+            unique[key].update(status="recheck",duplicate=True)
+            continue
+        unique[key]=r
+        if key in known:
+            reference=known[key]
+            keys=("school","department","page","printed","source","seats","deadline","exam","scoring")
+            if any(reference.get(k)!=r.get(k) for k in keys):
+                r.update(status="recheck",issues=["partial_mismatch"])
+            elif r["status"]=="needs_review":
+                r["status"]="partial"
+    return list(unique.values())
+
+
 def batch(cached=False):
     OUT.mkdir(exist_ok=True,parents=True)
     report={"checked":datetime.now(TAIPEI_TZ).isoformat(),"sources":{}}
@@ -102,16 +121,14 @@ def batch(cached=False):
                             row.update(status=label["status"],issues=label["issues"])
             if not rows:
                 raise ValueError("no matches")
-            unique={}
-            for r in rows:
-                key=(r["year"],r["channel"],r["code"],r.get("group"))
-                r.setdefault("status","needs_review")
-                if key in unique:
-                    unique[key].update(status="recheck",duplicate=True)
-                else:
-                    unique[key]=r
-            rows=list(unique.values())
-            report["sources"][name]=dict(url=url,digest=hashlib.sha256(raw).hexdigest(),count=len(rows),
+            published=json.loads(Path("services/api/admission_fields.json").read_text("utf8"))
+            index={(r["year"],r["channel"],r["code"],r["group"]):r for r in published}
+            rows=merge_rows(rows,index)
+            found={(r["year"],r["channel"],r["code"],r.get("group")) for r in rows}
+            missing=[key[2] for key,r in index.items() if r["source"].split("#")[0]==url and key not in found]
+            if name=="s42.pdf":
+                missing.extend(sorted(set(r["code"] for r in known)-set(r["code"] for r in rows)))
+            report["sources"][name]=dict(url=url,missing_codes=missing,digest=hashlib.sha256(raw).hexdigest(),count=len(rows),
                                            schools=len({r["school"] for r in rows}),states=dict(Counter(r["status"] for r in rows)))
             temp=OUT/(name+".tmp")
             temp.write_text(json.dumps(rows,ensure_ascii=False,indent=2),"utf8")
@@ -119,7 +136,21 @@ def batch(cached=False):
         except Exception as exc:
             report["sources"][name]=dict(url=url,error=type(exc).__name__)
         print(name,report["sources"][name].get("states","unavailable"))
-    (OUT/"coverage.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),"utf8")
+    pending=[]
+    for name,metadata in report["sources"].items():
+        if "error" in metadata:
+            pending.append(dict(file=name,reason=metadata["error"]))
+            continue
+        for code in metadata["missing_codes"]:
+            pending.append(dict(file=name,code=code,reason="published_code_missing"))
+        for r in json.loads((OUT/(name+".review.json")).read_text("utf8")):
+            if r["status"]!="published":
+                pending.append(dict(file=name,code=r["code"],school=r["school"],department=r["department"],
+                                    page=r["page"],source=r["source"],reason=r["status"],issues=r.get("issues",[])))
+    for filename,data in [("coverage",report),("admission-queue",pending)]:
+        temp=OUT/(filename+".tmp")
+        temp.write_text(json.dumps(data,ensure_ascii=False,indent=2),"utf8")
+        temp.replace(OUT/(filename+".json"))
 
 
 if __name__=="__main__":

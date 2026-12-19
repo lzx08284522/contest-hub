@@ -19,12 +19,14 @@ def classify(rows, source, published):
             issues.append("duplicate_or_changed")
         if not r["eligibility_excerpt"] or r["eligibility_excerpt"] not in raw:
             issues.append("eligibility")
-        if not r["upload_deadline"] or "備審資料繳交說明" not in raw:
+        review_raw="".join(source[r["review_page"]-1].get_text().split())
+        if (not r["upload_deadline"] or not r["review_excerpt"] or r["review_excerpt"] not in review_raw
+                or r["review_page"] not in (r["page"],r["page"]+1)):
             issues.append("review_or_time")
         if not all(x in raw for x in (r["school"]+r["department"],"招生名額"+str(r["seats"])+"名",code)):
             issues.append("identity")
         known=published.get(code)
-        if known and any(known[k]!=v for k,v in r.items() if k!="eligibility_excerpt"):
+        if known and any(known[k]!=v for k,v in r.items() if k not in {"eligibility_excerpt","review_page","review_excerpt"}):
             issues.append("published_mismatch")
         status="recheck" if issues else "published" if known else "needs_review"
         result.append(dict(code=code,page=r["page"],school=r["school"],department=r["department"],status=status,issues=issues))
