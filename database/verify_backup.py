@@ -1,6 +1,7 @@
-﻿"""Local snapshot and restore drill, never writes to the active database."""
+"""Local snapshot and restore drill, never writes to the active database."""
 import hashlib
 import sqlite3
+from itertools import zip_longest
 from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
@@ -20,9 +21,13 @@ def snapshot(source,folder):
         for db in (copy,restored):
             if db.execute("PRAGMA integrity_check").fetchall()!=[("ok",)] or db.execute("PRAGMA foreign_key_check").fetchone():
                 raise RuntimeError("Backup consistency check failed")
-        for table in ("users","entries","attachments","revisions","sessions","recovery","backups"):
-            query=f"SELECT count(*) FROM {table}"
-            if copy.execute(query).fetchone()!=restored.execute(query).fetchone():
+        tables={row[0] for row in copy.execute("SELECT name FROM sqlite_schema WHERE type='table'")}
+        if not {"users","entries","attachments","revisions","sessions","recovery","backups","model_attempts"} <= tables:
+            raise RuntimeError("Missing required Trace table")
+        for table in tables:
+            name=table.replace('"','""')
+            query=f'SELECT * FROM "{name}" ORDER BY rowid'
+            if any(left!=right for left,right in zip_longest(copy.execute(query),restored.execute(query))):
                 raise RuntimeError("Restore mismatch")
     with target.open("rb") as stream:
         digest=hashlib.file_digest(stream,"sha256").hexdigest()
