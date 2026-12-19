@@ -20,8 +20,8 @@ window.settingsPanel=async function(){
  <p>瀏覽器允許時定期檢查。未支援定期背景同步時，只在此頁開啟期間檢查，不顯示私人標題。</p>
  <button id="notify">開啟截止通知</button> <button id="mute">停止通知</button></details>
  <details><summary>私人附件管理</summary><div id="filelist"></div></details>
- <p role="status" id="securityResult"></p>`;
- const report=t=>{$('securityResult').textContent=t;statusText(t)};
+ <p role="status" id="securityResult"></p><p role="status" id="scheduleWarning"></p>`;
+ const report=t=>{$('scheduleWarning').textContent='';$('securityResult').textContent=t;statusText(t)};
  const prefs=await api('privacy');
  for(const k in prefs)if($(k))$(k).checked=prefs[k];
  on('privacy',async()=>{
@@ -89,12 +89,13 @@ window.settingsPanel=async function(){
  on('mute',async()=>{
   prefs.reminders=false;await api('privacy',prefs,'PUT');
   clearInterval(interval);localStorage.removeItem(slot+'-notify');
+  report('已停止通知');
+  try{
   const reg=await navigator.serviceWorker?.getRegistration('/studio/');
   if(reg?.scope===location.origin+'/studio/'&&reg.periodicSync){
-   try{await reg.periodicSync.unregister('trace-deadlines')}
-   catch{await reg.unregister()}
+   await reg.periodicSync.unregister('trace-deadlines')
   }
-  report('已停止通知');
+  }catch{$('scheduleWarning').textContent='無法確認瀏覽器已移除排程，背景檢查將略過此帳號。'}
  });
  if(location.hash==='#security')$('security').scrollIntoView();
 };
