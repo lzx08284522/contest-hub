@@ -1,4 +1,4 @@
-﻿# Trace. 一次性外部設定
+# Trace. 一次性外部設定
 
 本機手動製作、OCR、PDF、Word 與 ICS 可直接使用。以下服務各自獨立。請不要在對話、前端、截圖或 Git 放入金鑰或授權碼。無須購買額度。
 
@@ -6,7 +6,9 @@
 
 以記事本開啟 D:\專題\contest-hub\.trace-private\services.env。只填要啟用的項目，每行一項，使用 UTF-8。此檔受 Git 忽略，仍是本機明文，請限制檔案存取。環境變數優先。存檔後執行根目錄 RESTART_TRACE.bat。不要修改舊版 .env。
 
-## 1　OpenRouter 文字與圖片生成
+## 1　OpenRouter 已完成設定，以下僅供日後換機
+
+2026-12-19 驗證金鑰成功，文字模型已有真實輸出。圖片請求限流，無需重新設定或購買服務。
 
 1. 登入 [OpenRouter Keys](https://openrouter.ai/settings/keys)，建立 Trace 專用金鑰，保留免費方案，拒絕儲值及自動加值。若帳號要求付款，請停止。
 2. 把金鑰只填在上述檔案的 TRACE_OPENROUTER_KEY= 後面。模型可以不填。要切換時可分別指定 TRACE_TEXT_MODEL=z-ai/glm-5.3:free 和 TRACE_VISION_MODEL=nvidia/nemotron-3.5-super-vl:free。名稱須以 :free 結尾，其他設定回到 openrouter/free。
@@ -28,7 +30,7 @@
 
 1. [申請帳號](https://supabase.com/dashboard) 並建立空白測試專案，只選 [Free](https://supabase.com/pricing)，確認地區和資料政策。若需要升級不必繼續。
 2. 啟用 Email 驗證並使用自己的測試信箱完成驗證。從 Connect 和 [API Keys](https://supabase.com/docs/guides/getting-started/api-keys) 取得專案 URL 與 publishable key，勿使用 service_role、secret key 或資料庫密碼。
-3. 僅在獨立測試程序環境設定 SUPABASE_URL、SUPABASE_PUBLISHABLE_KEY、TRACE_AUTH=supabase。不要把這三項放到本機 8000 試用服務或 services.env。授權開發端在空白測試專案套用 database/migrations/001_trace.sql 前，請確認目標專案沒有私人資料。無須自行執行 SQL。
+3. 僅在獨立測試程序環境設定 SUPABASE_URL、SUPABASE_PUBLISHABLE_KEY、TRACE_AUTH=supabase。不要把這三項放到本機 8000 試用服務或 services.env。授權開發端在空白測試專案套用 database/migrations/001_trace.sql 與 database/migrations/002_studio.sql 前，請確認目標專案沒有私人資料。無須自行執行 SQL。
 4. 雲端通過條件為本人信箱驗證後，兩個身分的讀寫及私人附件隔離均經開發端確認。現有 Supabase Auth 模式仍使用獨立 supabase.sqlite。正式 PostgreSQL 與 Storage 資料層切換、身分對應和遷移演練屬開發待辦，不能只靠設定完成。
 
 缺少此項阻擋雲端驗收，不影響本機 SQLite。未授權前不建立雲端資源或上傳私人備份。

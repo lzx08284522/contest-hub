@@ -139,6 +139,13 @@ async function suggest(){
  if(!$('consent').checked||!book.records.length||!book.chapters.length)throw Error('請先選取紀錄、建立章節並確認本次傳送');
  const data={goal:$('aiGoal').value||null,supplement:$('supplement').value,records:book.records,evidence:book.assets.map(a=>a.id),headings:book.chapters.map(c=>c.heading),consent:true,provider:$('provider').value};
  $('consent').checked=false;$('generate').disabled=true;statusText('等待模型回覆…');
+ const started=Date.now();
+ $('generate').setAttribute('aria-busy','true');
+ const progress=setInterval(()=>{
+   const seconds=Math.floor((Date.now()-started)/1000);
+   $('generate').textContent='等待模型 · '+seconds+' 秒';
+   if(seconds===60)statusText('免費路由仍在處理，您可以繼續編輯。來源有變更時需重新產生。')
+ },1000);
  const snapshot=()=>JSON.stringify([book.chapters,book.records,book.assets,$('aiGoal').value,$('supplement').value]);const before=snapshot();
  try{
   const r=await api('compose',data);
@@ -161,7 +168,11 @@ async function suggest(){
     for(const p of result.paragraphs)book.chapters[p.section-1].body+='\n'+p.text;
     $('modal').close();sections();changed()
   }));
- }finally{$('generate').disabled=false;providers=await api('providers');quota()}
+ }finally{
+  clearInterval(progress);$('generate').removeAttribute('aria-busy');
+  $('generate').textContent='產生建議';$('generate').disabled=false;
+  try{providers=await api('providers');quota()}catch{$('quota').textContent='暫時無法更新剩餘額度'}
+ }
 }
 async function start(){
  const auth=await api('auth/restore',{});token=auth.access_token;

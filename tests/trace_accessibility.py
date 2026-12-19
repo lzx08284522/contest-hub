@@ -17,7 +17,7 @@ def audit(page, name):
     result=page.evaluate("""async()=>{
       const r=await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}});
       return {passes:r.passes.map(v=>v.id),incomplete:r.incomplete.map(v=>v.id),
-              violations:r.violations.map(v=>[v.id,v.nodes.map(n=>n.target)])};
+              violations:r.violations.map(v=>[v.id,v.nodes.map(n=>[n.target,n.failureSummary,n.html])])};
     }""")
     (out/(name+".json")).write_text(json.dumps(result,indent=2),"utf8")
     print(name,len(result["passes"]),str(result["violations"])[:380],flush=True)
@@ -37,6 +37,15 @@ with sync_playwright() as pw:
         auth=page.context.request.post(url+"api/v1/auth/register",headers={"X-Trace-Web":"1"},
              data={"email":secrets.token_hex(10)+"@example.invalid","password":secrets.token_hex(12)})
         assert auth.ok
+        page.goto(url)
+        page.wait_for_function("!!document.querySelector('flt-semantics-placeholder')")
+        page.evaluate("document.querySelector('flt-semantics-placeholder').click()")
+        page.get_by_role("button",name="快速紀錄").first.wait_for()
+        for i,label in enumerate(["首頁","日曆","歷程","探索","個人"]):
+            if i:
+                page.get_by_role("tab",name=label).first.click(timeout=6000)
+                page.wait_for_timeout(650)
+            audit(page,f"route-{i}-{mode}")
         page.goto(url+"studio/")
         page.locator("#allow_cloud").wait_for(state="attached")
         page.evaluate("document.querySelectorAll('details').forEach(e=>e.open=true)")

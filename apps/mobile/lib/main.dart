@@ -1177,6 +1177,7 @@ class _WorkspaceState extends State<Workspace> {
             Row(
               children: [
                 IconButton(
+                  tooltip: '上一週',
                   onPressed: () => setState(
                     () => day = day.subtract(const Duration(days: 7)),
                   ),
@@ -1184,6 +1185,7 @@ class _WorkspaceState extends State<Workspace> {
                 ),
                 const Expanded(child: Center(child: Text('一週安排'))),
                 IconButton(
+                  tooltip: '下一週',
                   onPressed: () =>
                       setState(() => day = day.add(const Duration(days: 7))),
                   icon: const Icon(Icons.chevron_right),
@@ -1609,6 +1611,7 @@ class _WorkspaceState extends State<Workspace> {
         ),
         actions: [
           IconButton(
+            tooltip: '重新載入資料',
             onPressed: busy ? null : () => run(reload),
             icon: const Icon(Icons.refresh),
           ),
