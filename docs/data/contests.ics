@@ -6,36 +6,8 @@ METHOD:PUBLISH
 X-WR-CALNAME:全國高中職升學競賽截止日
 X-WR-TIMEZONE:Asia/Taipei
 BEGIN:VEVENT
-UID:contest-55c4cb96242e990e@contest-hub
-DTSTAMP:20261225T025549Z
-DTSTART;VALUE=DATE:20261225
-DTEND;VALUE=DATE:20261226
-SUMMARY:[截止] 決賽報名系統開放時間：【115 年11 月20 日 
- 】9 時 至 【115年12 月25 日】17 時 ( 為給予各縣...
-DESCRIPTION:主辦單位：國立臺灣藝術教育館（全國學生音樂
- 比賽）\n適用學制：高中高職皆可（一般競賽）\n升學關
- 聯：可作為學習歷程「多元表現」或相關藝文／語文／
- 語言能力佐證（僅供參考，請以當年度簡章為準）\n原始
- 連結：https://web.arte.gov.tw/music/News_M/disp.asp?id=1116
-URL:https://web.arte.gov.tw/music/News_M/disp.asp?id=1116
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:決賽報名系統開放時間：【115 年11 月20 日 】9 
- 時 至 【115年12 月25 日】17 時 ( 為給予各縣... 將於 7 天
- 後截止
-TRIGGER:-P7D
-END:VALARM
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:決賽報名系統開放時間：【115 年11 月20 日 】9 
- 時 至 【115年12 月25 日】17 時 ( 為給予各縣... 將於明天
- 截止
-TRIGGER:-P1D
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
 UID:contest-fe39753e7e2db022@contest-hub
-DTSTAMP:20261225T025549Z
+DTSTAMP:20261226T024630Z
 DTSTART;VALUE=DATE:20270114
 DTEND;VALUE=DATE:20270115
 SUMMARY:[截止] 115學年度全國科技教育創意實作競賽（科技
@@ -61,7 +33,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:contest-f7cfc0fe6888c1e7@contest-hub
-DTSTAMP:20261225T025549Z
+DTSTAMP:20261226T024630Z
 DTSTART;VALUE=DATE:20270310
 DTEND;VALUE=DATE:20270311
 SUMMARY:[截止] 115學年度第2學期全國高級中等學校閱讀心得
@@ -87,7 +59,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:contest-aceac92ea9444d10@contest-hub
-DTSTAMP:20261225T025549Z
+DTSTAMP:20261226T024630Z
 DTSTART;VALUE=DATE:20270315
 DTEND;VALUE=DATE:20270316
 SUMMARY:[截止] 115學年度第2學期全國高級中等學校小論文寫
