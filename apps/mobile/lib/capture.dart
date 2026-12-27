@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:record/record.dart';
+import 'package:file_picker/file_picker.dart';
 
 import 'api.dart';
 
@@ -81,6 +82,42 @@ Future<String?> capture(
   } finally {
     await recorder.dispose();
   }
+}
+
+class CapturedInput {
+  CapturedInput(this.bytes, this.filename, this.kind);
+  final Uint8List bytes;
+  final String filename;
+  final String kind;
+}
+
+/// Collects media before any database record is created.
+Future<CapturedInput?> collectInput(BuildContext context, String kind) async {
+  if (kind == 'camera' || kind == 'gallery') {
+    final image = await ImagePicker().pickImage(
+      source: kind == 'camera' ? ImageSource.camera : ImageSource.gallery,
+      maxWidth: 1600, maxHeight: 1600, imageQuality: 84,
+    );
+    if (image == null) return null;
+    return CapturedInput(await image.readAsBytes(), image.name, 'image');
+  }
+  if (kind == 'file') {
+    final result = await FilePicker.pickFiles();
+    if (result.isEmpty) return null;
+    final f = result.single;
+    return CapturedInput(await f.readAsBytes(), f.name, 'file');
+  }
+  final recorder = AudioRecorder();
+  try {
+    if (!await recorder.hasPermission()) throw Exception('沒有麥克風權限');
+    final stream = await recorder.startStream(const RecordConfig(encoder: AudioEncoder.pcm16bits, sampleRate: 16000, numChannels: 1));
+    final data = BytesBuilder();
+    final sub = stream.listen((chunk) { if (data.length + chunk.length <= 9500000) data.add(chunk); });
+    final save = await showDialog<bool>(context: context, barrierDismissible: false, builder: (_) => _Recording());
+    await recorder.stop(); await sub.cancel();
+    if (save != true || data.isEmpty) return null;
+    return CapturedInput(waveFile(data.takeBytes()), 'voice.wav', 'audio');
+  } finally { await recorder.dispose(); }
 }
 
 class _Recording extends StatefulWidget {

@@ -572,6 +572,13 @@ class _WorkspaceState extends State<Workspace> {
     if (kind == 'records' || kind == 'calendar') {
       doc[at] = when.toUtc().toIso8601String();
     }
+    if (kind == 'records' && action != 'delete' &&
+        (doc['raw_text'] ?? '').toString().trim().isEmpty &&
+        ['learning', 'problem', 'solution', 'outcome', 'reflection', 'motivation', 'objective', 'contribution']
+            .every((k) => (doc[k] ?? '').toString().trim().isEmpty)) {
+      message('請輸入文字內容或使用拍照、錄音、文件新增紀錄');
+      return;
+    }
     await run(() async {
       final path = kind == 'profile' || old == null
           ? kind
@@ -889,18 +896,16 @@ class _WorkspaceState extends State<Workspace> {
 
   Future<void> quickRecord(String action) async {
     await run(() async {
+      if (action == 'text') { await edit('records'); return; }
+      final input = await collectInput(context, action == 'attach' ? 'file' : action);
+      if (input == null) return;
       final created = await api.call('records', method: 'POST', body: {
-        'title': action == 'camera' ? '手機照片紀錄' : action == 'voice' ? '手機語音紀錄' : action == 'attach' ? '手機文件紀錄' : '手機文字紀錄',
-        'raw_text': action == 'text' ? '請在此補充文字內容' : '',
-        'occurred_at': DateTime.now().toUtc().toIso8601String(),
-        'draft': true,
+        'title': input.kind == 'audio' ? '手機語音紀錄' : input.kind == 'image' ? '手機照片紀錄' : '手機文件紀錄',
+        'raw_text': '', 'occurred_at': DateTime.now().toUtc().toIso8601String(), 'draft': true,
       }) as RowData;
+      await api.upload(created['id'], input.bytes, input.filename);
       await reload();
-      if (action == 'text') {
-        edit('records', old: created);
-      } else {
-        recordAction(created, action);
-      }
+      message('已取得內容並儲存原始附件');
     });
   }
   Future<void> syncGoogle() async {
@@ -1136,7 +1141,8 @@ class _WorkspaceState extends State<Workspace> {
               const SizedBox(height: 10),
               Wrap(spacing: 8, runSpacing: 8, children: [
                 OutlinedButton.icon(onPressed: busy ? null : () => quickRecord('camera'), icon: const Icon(Icons.camera_alt), label: const Text('拍照')),
-                OutlinedButton.icon(onPressed: busy ? null : () => quickRecord('attach'), icon: const Icon(Icons.photo_library), label: const Text('相簿／文件')),
+                OutlinedButton.icon(onPressed: busy ? null : () => quickRecord('gallery'), icon: const Icon(Icons.photo_library), label: const Text('相簿')),
+                OutlinedButton.icon(onPressed: busy ? null : () => quickRecord('attach'), icon: const Icon(Icons.description), label: const Text('文件')),
                 OutlinedButton.icon(onPressed: busy ? null : () => quickRecord('voice'), icon: const Icon(Icons.mic), label: const Text('錄音')),
                 OutlinedButton.icon(onPressed: busy ? null : () => quickRecord('text'), icon: const Icon(Icons.edit_note), label: const Text('文字')),
               ]),
@@ -1169,7 +1175,8 @@ class _WorkspaceState extends State<Workspace> {
           section('學習紀錄', add: () => edit('records')),
           Wrap(spacing: 8, runSpacing: 8, children: [
             FilledButton.icon(onPressed: busy ? null : () => quickRecord('camera'), icon: const Icon(Icons.camera_alt), label: const Text('拍照')),
-            FilledButton.icon(onPressed: busy ? null : () => quickRecord('attach'), icon: const Icon(Icons.attach_file), label: const Text('相簿／文件')),
+            FilledButton.icon(onPressed: busy ? null : () => quickRecord('gallery'), icon: const Icon(Icons.photo_library), label: const Text('相簿')),
+            FilledButton.icon(onPressed: busy ? null : () => quickRecord('attach'), icon: const Icon(Icons.description), label: const Text('文件')),
             FilledButton.icon(onPressed: busy ? null : () => quickRecord('voice'), icon: const Icon(Icons.mic), label: const Text('錄音')),
             FilledButton.icon(onPressed: busy ? null : () => quickRecord('text'), icon: const Icon(Icons.text_fields), label: const Text('文字')),
           ]),
