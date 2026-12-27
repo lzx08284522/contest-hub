@@ -268,3 +268,7 @@ GLM 5.3 實測六筆來源，初稿與雙格式在 .ai_cache/live-ai/aa0122d7。
 
 暫停競賽 Word 文件，回到網站核心流程。8000 埠實際 Chromium 流程通過登入、專題／紀錄、十組合成成果、PDF／Word、專案管理、升學分析、隱私、提醒、備份與復原。修正 studio.js 讓 AI 任務的 waiting、failed、cancelled、pending 狀態直接反映在頁面狀態列，AI 限流時不再停留在「已加入任務」。沒有重新發送外部 AI 請求。下一步可由學生用合成資料展示完整流程，真實 AI 仍受免費端點 429 限制。
 
+## 2026-12-27 創意組展示流程 AI 降級
+
+從 1a6ebc6 接續。暫停 Word 文件。修正製作中心在 429、免費服務不可用或額度上限時立即提示固定問題與手動編輯，原始資料不丟失；waiting/failed/cancelled/pending 任務狀態同步到頁面。8000 埠重啟正常，trace_web_flow 實際 Chromium 流程通過登入、過期 Session、PDF/Word 匯出。最新 checkpoint 69aebc1。暫停競賽爬蟲、升學推薦、Calendar、Supabase、ESP32、原生 APP。下一步可做核心展示頁面導覽收斂與實體相機/麥克風人工操作頁面。
+
