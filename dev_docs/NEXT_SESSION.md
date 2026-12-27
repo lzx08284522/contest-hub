@@ -296,3 +296,7 @@ GLM 5.3 實測六筆來源，初稿與雙格式在 .ai_cache/live-ai/aa0122d7。
 
 根因：`quickRecord` 原先先 POST `/records`，才呼叫相機/錄音/附件流程，取消或拒絕權限也會留下空白紀錄。現在改為先以 `collectInput` 取得相機、相簿、文件或錄音內容；只有取得非空內容後才 POST 紀錄並上傳附件。文字入口直接開啟編輯器，空白文字在儲存前被拒絕。新增相簿與文件為獨立按鈕。既有 `capture`/語音轉錄 API 保留。Flutter analyze 僅有既存 BuildContext info、widget test 通過、Web release build 通過，HTTPS LAN 已重啟至最新版本。尚未由實體手機完成硬體權限驗收，需確認相機/錄音與取消流程資料筆數不變。
 
+## 2026-12-28 學習回顧時間軸
+
+從 086583f 接續，學習紀錄頁新增列表／回顧時間軸切換、關鍵字、類型、日期與排序控制、多選素材及統計；正式紀錄依年月分組，點擊卡片只開啟既有編輯器，不會新增紀錄。學習專題頁加入專題專屬時間軸，首頁加入完整時間軸入口。篩選排除 draft，反思統計與月份/專題數量由 API 真實資料計算。Flutter analyze 僅保留既有 async context info、widget test 通過、Web release build 通過，HTTPS LAN 已重啟。下一步需以手機實際核對時間軸滑動、篩選、多選與原始附件查看。
+
