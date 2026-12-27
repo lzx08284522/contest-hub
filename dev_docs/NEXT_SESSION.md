@@ -272,3 +272,7 @@ GLM 5.3 實測六筆來源，初稿與雙格式在 .ai_cache/live-ai/aa0122d7。
 
 從 1a6ebc6 接續。暫停 Word 文件。修正製作中心在 429、免費服務不可用或額度上限時立即提示固定問題與手動編輯，原始資料不丟失；waiting/failed/cancelled/pending 任務狀態同步到頁面。8000 埠重啟正常，trace_web_flow 實際 Chromium 流程通過登入、過期 Session、PDF/Word 匯出。最新 checkpoint 69aebc1。暫停競賽爬蟲、升學推薦、Calendar、Supabase、ESP32、原生 APP。下一步可做核心展示頁面導覽收斂與實體相機/麥克風人工操作頁面。
 
+## 2026-12-27 創意組展示模式與研究測試工具
+
+從 977d60c 接續，完成 Flutter Web 創意組五分頁介面：首頁、學習紀錄、學習專題、學習歷程製作、個人設定；保留舊功能並可由設定切回其他功能。首頁加入近期紀錄、進行中專題、待補充反思及草稿入口，全域導覽保留快速新增紀錄。新增 `apps/mobile/web/research.html`，以本機 localStorage 記錄代號化研究測試資料並匯出 CSV，不寫入正式學習資料。Flutter analyze 無錯誤、widget test 1 passed、Flutter Web release build 通過，8000 已重啟且健康檢查通過；研究工具已複製至 build/web/research.html。OpenRouter 仍維持實際 429，未重試付費模型，網站使用固定問題與手動整理降級。下一步：以可用瀏覽器工具完成研究頁端到端下載核對；實體手機相機/麥克風及真實 AI 仍需外部條件，勿宣稱已驗收。
+

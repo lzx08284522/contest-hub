@@ -60,6 +60,7 @@ class Workspace extends StatefulWidget {
 class _WorkspaceState extends State<Workspace> {
   final api = TraceApi();
   int tab = 0;
+  bool creativeMode = true;
   String activityKind = '';
   final email = TextEditingController();
   final password = TextEditingController();
@@ -1088,7 +1089,137 @@ class _WorkspaceState extends State<Workspace> {
     }
   }
 
+  List<Widget> creativeContent() {
+    final rec = list('records'), projects = list('projects');
+    final incomplete = rec.where((r) {
+      final v = (r['reflection'] ?? r['learning'] ?? '').toString().trim();
+      return v.isEmpty || v == '反思';
+    }).toList();
+    switch (tab) {
+      case 0:
+        return [
+          Container(
+            padding: const EdgeInsets.all(22),
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.primaryContainer,
+              borderRadius: BorderRadius.circular(26),
+            ),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(date(DateTime.now())),
+              const SizedBox(height: 8),
+              Text('今天，留下什麼收穫？',
+                  style: Theme.of(context).textTheme.headlineSmall),
+              Text('${rec.length} 筆紀錄　${projects.length} 個專題'),
+              const SizedBox(height: 12),
+              FilledButton.icon(
+                onPressed: busy ? null : () => edit('records'),
+                icon: const Icon(Icons.add_a_photo_outlined),
+                label: const Text('快速新增學習紀錄'),
+              ),
+            ]),
+          ),
+          section('近期學習紀錄'),
+          for (final r in rec.take(4)) entry('records', r),
+          section('進行中的學習專題', add: () => edit('projects')),
+          for (final x in projects.where((p) => p['status'] == 'active').take(3))
+            entry('projects', x),
+          section('待補充的學習反思'),
+          if (incomplete.isEmpty) const Text('目前沒有待補充項目'),
+          for (final r in incomplete.take(3))
+            ListTile(
+              leading: const Icon(Icons.question_answer_outlined),
+              title: Text((r['title'] ?? '未命名紀錄').toString()),
+              subtitle: const Text('請補充做了什麼、遇到什麼問題及自己的工作'),
+              onTap: () => edit('records', old: r),
+            ),
+          section('學習歷程草稿'),
+          ListTile(
+            leading: const Icon(Icons.edit_document),
+            title: Text(draft == null ? '尚未建立草稿' : '繼續編輯學習歷程'),
+            subtitle: const Text('選取紀錄後可進入製作中心'),
+            onTap: () => launchUrl(Uri.base.resolve('/studio/')),
+          ),
+        ];
+      case 1:
+        return [
+          section('學習紀錄', add: () => edit('records')),
+          const Text('照片、錄音、文字與文件會保留在原始紀錄中。'),
+          for (final r in rec) entry('records', r),
+          if (rec.isEmpty) const Text('尚無紀錄，請使用右下角快速新增'),
+        ];
+      case 2:
+        return [
+          section('學習專題', add: () => edit('projects')),
+          for (final x in projects)
+            ExpansionTile(
+              title: Text((x['title'] ?? '未命名專題').toString()),
+              subtitle: Text((x['description'] ?? '可從紀錄頁建立關聯').toString()),
+              children: [
+                for (final r in rec.where((r) => r['project_id'] == x['id']))
+                  entry('records', r),
+              ],
+            ),
+          section('學習時間軸'),
+          for (final r in rec.take(8))
+            ListTile(
+              leading: const Icon(Icons.timeline),
+              title: Text((r['title'] ?? '未命名紀錄').toString()),
+              subtitle: Text((r['occurred_at'] ?? '日期待補').toString()),
+              onTap: () => edit('records', old: r),
+            ),
+        ];
+      case 3:
+        return [
+          section('學習歷程製作'),
+          const Text('選取多筆紀錄、圖片與附件後，可在製作中心編輯章節、核對來源並匯出文件。'),
+          FilledButton.icon(
+            onPressed: () => launchUrl(Uri.base.resolve('/studio/')),
+            icon: const Icon(Icons.open_in_new),
+            label: const Text('開啟學習歷程製作中心'),
+          ),
+          section('固定問題引導'),
+          for (final q in const [
+            '我這次實際做了什麼？',
+            '我使用了哪些工具或方法？',
+            '遇到什麼問題？我是如何處理的？',
+            '哪些工作是我自己負責的？',
+            '這次學到了什麼？下一步想改進什麼？',
+          ]) ListTile(leading: const Icon(Icons.help_outline), title: Text(q)),
+          section('來源追溯'),
+          const Text('製作中心中的段落與圖片都應回到原始紀錄核對，未確認內容請保留待補。'),
+        ];
+      default:
+        return [
+          ListTile(
+            leading: const Icon(Icons.person_outline),
+            title: Text((profile['display_name'] ?? '個人設定').toString()),
+            subtitle: Text('${profile['school'] ?? ''} ${profile['grade'] ?? ''}'),
+            onTap: () => edit('profile', old: profile),
+          ),
+          SwitchListTile(
+            title: const Text('深色模式'),
+            value: Theme.of(context).brightness == Brightness.dark,
+            onChanged: widget.onTheme,
+          ),
+          ListTile(
+            leading: const Icon(Icons.more_horiz),
+            title: const Text('其他功能：日曆、探索與升學分析'),
+            subtitle: const Text('保留原功能，切換回完整工作區'),
+            onTap: () => setState(() => creativeMode = false),
+          ),
+          if (kIsWeb)
+            ListTile(
+              leading: const Icon(Icons.timer_outlined),
+              title: const Text('研究測試工具'),
+              subtitle: const Text('記錄時間、欄位完整度、步驟與證據查閱結果'),
+              onTap: () => launchUrl(Uri.base.resolve('/research.html')),
+            ),
+        ];
+    }
+  }
+
   List<Widget> content() {
+    if (creativeMode) return creativeContent();
     final rec = list('records'),
         projects = list('projects'),
         events = list('calendar');
@@ -1576,7 +1707,9 @@ class _WorkspaceState extends State<Workspace> {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
     if (api.token == null) return loginPage();
-    const names = ['首頁', '日曆', '歷程', '探索', '個人'];
+    final names = creativeMode
+        ? ['首頁', '學習紀錄', '學習專題', '學習歷程製作', '個人設定']
+        : ['首頁', '日曆', '歷程', '探索', '個人'];
     const icons = [
       Icons.home_outlined,
       Icons.calendar_month_outlined,
