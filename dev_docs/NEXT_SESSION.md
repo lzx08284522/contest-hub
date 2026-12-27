@@ -292,3 +292,7 @@ GLM 5.3 實測六筆來源，初稿與雙格式在 .ai_cache/live-ai/aa0122d7。
 
 從 9ad3321 接續。既有拍照、錄音、附件上傳、語音轉錄與文字編輯底層功能原本只在紀錄列的選單中，已接入創意組五分頁：首頁與學習紀錄頁新增可見的拍照、相簿/文件、錄音、文字按鈕；按鈕會先建立草稿紀錄，再呼叫既有 capture/file picker/transcription 流程。學習專題頁保留時間軸與點擊編輯入口。Flutter analyze 無錯誤、widget test 通過、Web release build 通過，HTTPS LAN 網站已重啟至最新 build。下一步僅需用手機實際按下相機、麥克風並確認瀏覽器權限與附件保存。
 
+## 2026-12-27 修復手機快速入口建立空白紀錄的 P0 錯誤
+
+根因：`quickRecord` 原先先 POST `/records`，才呼叫相機/錄音/附件流程，取消或拒絕權限也會留下空白紀錄。現在改為先以 `collectInput` 取得相機、相簿、文件或錄音內容；只有取得非空內容後才 POST 紀錄並上傳附件。文字入口直接開啟編輯器，空白文字在儲存前被拒絕。新增相簿與文件為獨立按鈕。既有 `capture`/語音轉錄 API 保留。Flutter analyze 僅有既存 BuildContext info、widget test 通過、Web release build 通過，HTTPS LAN 已重啟至最新版本。尚未由實體手機完成硬體權限驗收，需確認相機/錄音與取消流程資料筆數不變。
+
