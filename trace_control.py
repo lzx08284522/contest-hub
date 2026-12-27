@@ -12,7 +12,8 @@ ROOT = Path(__file__).resolve().parent
 PRIVATE = ROOT / '.trace-private'
 STOP = PRIVATE / 'stop.request'
 OWNER = PRIVATE / 'web.pid'
-URL = 'http://127.0.0.1:8000/'
+HOST = os.environ.get('TRACE_BIND_HOST', '127.0.0.1')
+URL = f'http://{HOST}:8000/'
 os.chdir(ROOT)
 
 
@@ -40,7 +41,8 @@ def serve():
     import uvicorn
     from services.api.main import create_app
     app=create_app(generation_service=True)
-    server = uvicorn.Server(uvicorn.Config(app, host='127.0.0.1', port=8000, access_log=False))
+    bind_host = os.environ.get('TRACE_BIND_HOST', '127.0.0.1')
+    server = uvicorn.Server(uvicorn.Config(app, host=bind_host, port=8000, access_log=False))
     pid = str(os.getpid())
 
     def watch():
@@ -90,7 +92,11 @@ def control(action):
         PRIVATE.mkdir(exist_ok=True)
         STOP.unlink(missing_ok=True)
         with (PRIVATE/'web.log').open('ab') as log:
+            child_env = os.environ.copy()
+            if '--lan' in sys.argv:
+                child_env['TRACE_BIND_HOST'] = os.environ.get('TRACE_LAN_IP', '192.168.1.112')
             child = subprocess.Popen([sys.executable,__file__,'serve'], stdin=subprocess.DEVNULL,
+                env=child_env,
                 stdout=log,stderr=log,creationflags=subprocess.CREATE_NO_WINDOW)
         for _ in range(60):
             if child.poll() is not None:
@@ -106,4 +112,8 @@ def control(action):
 
 
 if __name__=='__main__':
+    if '--lan' in sys.argv:
+        os.environ['TRACE_BIND_HOST'] = os.environ.get('TRACE_LAN_IP', '192.168.1.112')
+        HOST = os.environ['TRACE_BIND_HOST']
+        URL = f'http://{HOST}:8000/'
     control(sys.argv[1])
