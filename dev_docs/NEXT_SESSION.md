@@ -252,3 +252,7 @@ GLM 5.3 實測六筆來源，初稿與雙格式在 .ai_cache/live-ai/aa0122d7。
 
 工作樹乾淨，最新 checkpoint 6275e07。8000 埠健康檢查通過，後端 build d2c9867f38706ab6。跨程序鎖定、服務權限復原、取消、續跑、429/404/Timeout、JSON 分段及招生批次定向測試 15 項通過，另有 Starlette TestClient 棄用警告。真實 OpenRouter 失敗證據沿用 12/20，未重送已知限流請求。下一步待額度及端點健康允許時才做真實補答，並續做待審招生、Flutter 無障礙與外部 OAuth/Supabase 授權項目。
 
+## 2026-12-27 剩餘工程收斂核對
+
+從 7fafbc6 接續。工作樹乾淨，8000 埠健康。官方招生快取解析與活動來源檢查完成，結果為 s42 已發布 10、待審 277；skill 968 待審含 3 partial；apply 2359 待審含 2 partial；臺東大學 21 待審含 3 partial。活動 5 個來源、6 筆讀取、2 筆待審。完整 Python 回歸 126 passed、1 個 TestClient 棄用警告，紀錄 .ai_cache/final-regression-1227.log。Flutter SDK 未安裝，因此 Analyze、Widget Test、Web Release Build 未執行，不宣稱通過。OpenRouter 憑證未在本終端環境可用，未重送真實模型請求，沿用既有 12/20 429/逾時/JSON 失敗證據。下一步需在安全注入憑證且確認免費額度後再做一次真實 AI 補答優先測試，並保留 OAuth、Supabase 及實體裝置為人工授權項目。
+
