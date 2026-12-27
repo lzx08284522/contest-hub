@@ -30,7 +30,7 @@ button.primary:hover{background:var(--accent);text-decoration:underline}button:d
 <div class="row"><button id="choose">選取篩選結果</button><button id="clear">清空選取</button></div>
 <div class="scroll" id="records"></div><h3 id="count"></h3>
 <details open><summary>照片與附件</summary><p>照片會嵌入報告，其他文件列為附錄索引。原音請先在紀錄轉錄。</p><div id="assets"></div></details>
-<details><summary>AI 初稿</summary><label>模型服務<select id="provider"><option value="local">本機相容服務</option><option value="free">OpenRouter 免費模型</option></select></label>
+<details><summary>AI 初稿</summary><p role="status">AI 不可用時仍可用固定問題、來源核對及手動編輯完成報告。</p><label>模型服務<select id="provider"><option value="local">固定問題與本機整理（不依賴雲端 AI）</option><option value="free">OpenRouter 免費模型</option></select></label>
 <p id="quota" role="status"></p>
 <details><summary>其他招生管道 · 僅部分欄位核實</summary><div id="extraRules"></div></details><label>依目標選材<select id="aiGoal"><option value="">不傳送目標</option></select></label>
 <button id="checkFacts">核對原始資料與缺漏</button><p>未填欄位會列為待核對。原文或附件可能已有答案。</p>

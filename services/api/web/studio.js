@@ -150,6 +150,12 @@ async function suggest(){
   const task=await api('compose',data);
   statusText('已加入任務，完成後請點選核對');
   await refreshJobs(task.id);
+ }catch(e){
+  if(/429|上限|限流|免費服務不可用/.test(e.message||'')){
+   statusText('AI 暫時不可用，原始資料已保留。請使用固定問題與手動編輯。');
+   return;
+  }
+  throw e;
  }finally{$('generate').disabled=false}
 }
 let jobTimer;
