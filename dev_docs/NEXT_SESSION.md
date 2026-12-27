@@ -264,3 +264,7 @@ GLM 5.3 實測六筆來源，初稿與雙格式在 .ai_cache/live-ai/aa0122d7。
 
 從 243dd64 接續。依 Flutter 官方 releases manifest 下載 3.50.0 stable，SHA-256 35fb843409c80a1c69b64bbae1756bba437222f909622d83540e266e1759aab8 完全符合。安裝於 D:/dev/flutter-sdk/flutter，Dart 3.14.0，使用者 PATH 已加入 bin。Flutter Doctor 確認 Chrome/Edge Web 可用，Android SDK 與 Visual Studio 未安裝且未啟用。專案 SDK 約束由 3.14.3 調為 3.14.0 以匹配官方 SDK。pub get、Analyze、Widget Test、Web Release Build 均通過，8000 埠已重啟並服務最新 build/web。Chromium/Edge 登入通過，OCR 文字辨識成功。OpenRouter 文字/視覺真實請求仍 HTTP 429，保留原始限制證據，沒有付費或無限重試。下一步重新執行完整回歸，並處理 Google/Supabase 本人登入授權。
 
+## 2026-12-27 Web 展示流程收斂
+
+暫停競賽 Word 文件，回到網站核心流程。8000 埠實際 Chromium 流程通過登入、專題／紀錄、十組合成成果、PDF／Word、專案管理、升學分析、隱私、提醒、備份與復原。修正 studio.js 讓 AI 任務的 waiting、failed、cancelled、pending 狀態直接反映在頁面狀態列，AI 限流時不再停留在「已加入任務」。沒有重新發送外部 AI 請求。下一步可由學生用合成資料展示完整流程，真實 AI 仍受免費端點 429 限制。
+

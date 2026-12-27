@@ -176,6 +176,13 @@ async function refreshJobs(watch){
   if(task.completed&&task.state!=='pending')row.append(button('查看已完成段落',()=>reviewTask(task)));
   list.append(row)
  }
+ if(tasks.length&&!running){
+  const latest=tasks[0];
+  if(latest.state==='failed'||latest.state==='cancelled')statusText(latest.message||'生成任務未完成，原始資料仍保留');
+  else if(latest.state==='pending')statusText('初稿已完成，請逐段核對來源後再套用');
+ }else if(tasks.length&&tasks[0].state==='waiting'){
+  statusText(tasks[0].message||'模型暫時等待中，原始資料仍保留');
+ }
  if(running)jobTimer=setTimeout(()=>refreshJobs().catch(fail),3500);
  providers=await api('providers');quota();
  const health=await api('model-health');
