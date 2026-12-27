@@ -41,7 +41,8 @@ with sync_playwright() as pw:
     page.get_by_text("已儲存",exact=False).first.wait_for()
     page.locator("summary").filter(has_text="AI 初稿").click()
     page.select_option("#provider","free")
-    assert "未設定" in page.locator("#quota").inner_text()
+    quota=page.locator("#quota").inner_text()
+    assert "未設定" in quota or "今日尚可呼叫" in quota
     page.click("#generate")
     page.wait_for_function("document.querySelector('#status').textContent.includes('確認本次傳送')")
     page.check("#consent")
@@ -49,7 +50,7 @@ with sync_playwright() as pw:
     assert not page.is_checked("#consent")
     page.check("#consent")
     page.click("#generate")
-    page.wait_for_function("document.querySelector('#status').textContent.includes('模型尚未設定')")
+    page.wait_for_function("(/模型尚未設定|沒有可用路由|上限|限流|失敗/).test(document.querySelector('#status').textContent)",timeout=90000)
     assert "人工核對" in page.locator("#chapters textarea").first.input_value()
     import pymupdf
     from docx import Document

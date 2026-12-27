@@ -260,3 +260,7 @@ GLM 5.3 實測六筆來源，初稿與雙格式在 .ai_cache/live-ai/aa0122d7。
 
 從 4963e44 接續。已安全讀取私密 OpenRouter 設定並隱去金鑰，/key 200、免費層、usage_daily=0；合成文字與 PNG 真實推論各一次均 HTTP 429，證據見 TRACE_AI_ACCEPTANCE_1227.md，未重試或付費。8000 埠端到端測試通過專案管理、升學分析、隱私、提醒、備份、復原、過期 Session、PDF/Word 與十份成果樣本；無障礙明暗模式通過。Flutter/Dart SDK 不在 Windows PATH 或已搜尋位置，三項 Flutter 測試未執行。Google OAuth、Supabase 仍需本人登入或驗證，未寫入私人行事曆或雲端。
 
+## 2026-12-27 Flutter SDK 恢復與 Web 建置
+
+從 243dd64 接續。依 Flutter 官方 releases manifest 下載 3.50.0 stable，SHA-256 35fb843409c80a1c69b64bbae1756bba437222f909622d83540e266e1759aab8 完全符合。安裝於 D:/dev/flutter-sdk/flutter，Dart 3.14.0，使用者 PATH 已加入 bin。Flutter Doctor 確認 Chrome/Edge Web 可用，Android SDK 與 Visual Studio 未安裝且未啟用。專案 SDK 約束由 3.14.3 調為 3.14.0 以匹配官方 SDK。pub get、Analyze、Widget Test、Web Release Build 均通過，8000 埠已重啟並服務最新 build/web。Chromium/Edge 登入通過，OCR 文字辨識成功。OpenRouter 文字/視覺真實請求仍 HTTP 429，保留原始限制證據，沒有付費或無限重試。下一步重新執行完整回歸，並處理 Google/Supabase 本人登入授權。
+

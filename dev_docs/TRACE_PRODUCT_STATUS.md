@@ -55,3 +55,7 @@
 - tests/trace_studio_web.py 在 8000 以 API 建立合成素材，以 Chromium 與 Edge 實際編輯、重排、刪章、選專案／日期、改版面、加附件、離線編輯、恢復同步及下載。十個主題各一份 PDF 及 DOCX，兩種格式各 30 頁。核對標題、中文、合成聲明、成果、目錄和圖片，PDF 文字座標在頁內，Word 以原生頁面物件渲染。兩種格式均查看全頁縮圖。這是製作中心驗收，並非真實學生經歷或 AI 生成樣本。
 - 實際站另有 OCR、虛擬麥克風 Vosk、附件、時間軸、工作稿、個人日曆、ICS、專案圖及科系比對測試。帳號破壞性操作、復原及安全拒絕測試使用隔離資料庫。未窮舉全部按鈕組合、極端長文、網路與硬體條件。
 - 開發待辦以上表右欄為準。外部生成、第三方同步及 Supabase 未以本地測試替代。
+# 2026-12-27 Flutter 建置更新
+
+Flutter 3.50.0 stable 已從官方來源安裝並驗證 SHA-256，Dart 3.14.0。apps/mobile 已完成 pub get、Analyze、Widget Test 及 Web Release Build，輸出由 8000 埠服務。Android、iOS、ESP32 仍暫停。OpenRouter 實際文字與圖片仍受 HTTP 429 限流，未宣稱生成式 AI 通過。
+
