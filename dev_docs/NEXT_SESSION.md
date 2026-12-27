@@ -248,3 +248,7 @@ GLM 5.3 實測六筆來源，初稿與雙格式在 .ai_cache/live-ai/aa0122d7。
 ## 需要注意的程式碼位置
 - `.gitignore`：確保 `.env`、上傳照片與私人 PDF 不會被提交至 Git。
 - `requirements.txt`：後續新增套件時同步更新。
+## 2026-12-27 中斷恢復核對
+
+工作樹乾淨，最新 checkpoint 6275e07。8000 埠健康檢查通過，後端 build d2c9867f38706ab6。跨程序鎖定、服務權限復原、取消、續跑、429/404/Timeout、JSON 分段及招生批次定向測試 15 項通過，另有 Starlette TestClient 棄用警告。真實 OpenRouter 失敗證據沿用 12/20，未重送已知限流請求。下一步待額度及端點健康允許時才做真實補答，並續做待審招生、Flutter 無障礙與外部 OAuth/Supabase 授權項目。
+
