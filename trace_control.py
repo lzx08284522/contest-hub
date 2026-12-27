@@ -5,6 +5,7 @@ import subprocess
 import sys
 import threading
 import time
+import ssl
 import urllib.request
 import webbrowser
 
@@ -13,15 +14,17 @@ PRIVATE = ROOT / '.trace-private'
 STOP = PRIVATE / 'stop.request'
 OWNER = PRIVATE / 'web.pid'
 HOST = os.environ.get('TRACE_BIND_HOST', '127.0.0.1')
-URL = f'http://{HOST}:8000/'
+SCHEME = 'https' if HOST != '127.0.0.1' and (PRIVATE / 'trace-lan.crt').exists() else 'http'
+URL = f'{SCHEME}://{HOST}:8000/'
 os.chdir(ROOT)
 
 
 def check():
     try:
-        with urllib.request.urlopen(URL+'api/v1/health', timeout=2) as r:
+        context = ssl._create_unverified_context() if URL.startswith('https://') else None
+        with urllib.request.urlopen(URL+'api/v1/health', timeout=2, context=context) as r:
             data = json.load(r)
-        with urllib.request.urlopen(URL, timeout=2) as r:
+        with urllib.request.urlopen(URL, timeout=2, context=context) as r:
             return data.get('service')=='Trace.' and b'flutter_bootstrap' in r.read()
     except (OSError, ValueError):
         return False
@@ -42,7 +45,10 @@ def serve():
     from services.api.main import create_app
     app=create_app(generation_service=True)
     bind_host = os.environ.get('TRACE_BIND_HOST', '127.0.0.1')
-    server = uvicorn.Server(uvicorn.Config(app, host=bind_host, port=8000, access_log=False))
+    cert = PRIVATE / 'trace-lan.crt'
+    key = PRIVATE / 'trace-lan.key'
+    tls = {'ssl_certfile': str(cert), 'ssl_keyfile': str(key)} if bind_host != '127.0.0.1' and cert.exists() and key.exists() else {}
+    server = uvicorn.Server(uvicorn.Config(app, host=bind_host, port=8000, access_log=False, **tls))
     pid = str(os.getpid())
 
     def watch():
@@ -115,5 +121,6 @@ if __name__=='__main__':
     if '--lan' in sys.argv:
         os.environ['TRACE_BIND_HOST'] = os.environ.get('TRACE_LAN_IP', '192.168.1.112')
         HOST = os.environ['TRACE_BIND_HOST']
-        URL = f'http://{HOST}:8000/'
+        SCHEME = 'https' if (PRIVATE / 'trace-lan.crt').exists() else 'http'
+        URL = f'{SCHEME}://{HOST}:8000/'
     control(sys.argv[1])
