@@ -1,29 +1,13 @@
-<!doctype html>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Trace. 研究測試工具</title>
-<style>body{font-family:"Noto Sans TC",sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem;color:#17342d}label{display:block;margin:1rem 0}input,select,textarea{width:100%;padding:.65rem;border:1px solid #9ab7ad;border-radius:8px;box-sizing:border-box}button{padding:.7rem 1rem;margin:.4rem;border:0;border-radius:8px;background:#006b58;color:white;font-weight:700}fieldset{border:1px solid #b5ccc4;border-radius:10px;margin:1rem 0;padding:1rem}</style>
-<h1>Trace. 研究測試工具</h1>
-<p>本頁只記錄測試資料，不會寫入正式學習資料。請使用代號，不要輸入姓名或私人內容。</p>
-<fieldset><legend>測試資料</legend>
-<label>測試代號<input id="code" placeholder="例如 SYN-001"></label>
-<label>測試類型<select id="kind"><option>新增學習紀錄</option><option>完成學習歷程</option><option>資料完整性</option><option>證據追溯性</option></select></label>
-<label>開始時間<input id="start" type="datetime-local"></label>
-<label>結束時間<input id="end" type="datetime-local"></label>
-<label>已填寫欄位數<input id="filled" type="number" min="0"></label>
-<label>規劃欄位總數<input id="total" type="number" min="1"></label>
-<label>操作步驟數<input id="steps" type="number" min="0"></label>
-<label>原始證據查閱成功<select id="evidence"><option>是</option><option>否</option><option>未測試</option></select></label>
-<label>備註<textarea id="note"></textarea></label>
-</fieldset>
-<button id="save">加入本機測試資料</button><button id="download">匯出 CSV</button>
-<p id="status" role="status"></p><table id="rows" border="1" cellpadding="6"></table>
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Trace. 研究測試工具</title>
+<style>body{font-family:sans-serif;max-width:780px;margin:2rem auto;padding:0 1rem;color:#17342d}label{display:block;margin:.7rem 0}input,select,textarea{width:100%;padding:.6rem;box-sizing:border-box}button{padding:.65rem 1rem;margin:.3rem;background:#006b58;color:#fff;border:0;border-radius:8px}table{width:100%;border-collapse:collapse}th,td{padding:6px;text-align:left}</style>
+<h1>Trace. 研究測試工具</h1><p>本頁只記錄代號化測試資料，不會寫入正式學習資料。</p>
+<fieldset><legend>計時器</legend><strong id="clock">00:00</strong><br><button id="startTimer">開始</button><button id="pauseTimer">暫停</button><button id="resetTimer">重設</button><span id="timerStatus">尚未開始</span></fieldset>
+<fieldset><legend>測試資料</legend><label>受測者代號<input id="participant" placeholder="P01"></label><label>測試代號<input id="code" placeholder="SYN-001"></label><label>測試類型<select id="kind"><option>新增學習紀錄</option><option>完成學習歷程</option><option>傳統製作方式</option><option>Trace.製作方式</option><option>資料完整性</option><option>證據追溯性</option></select></label><label>開始時間<input id="start" type="datetime-local"></label><label>結束時間<input id="end" type="datetime-local"></label><label>已填寫欄位數<input id="filled" type="number" min="0"></label><label>規劃欄位總數<input id="total" type="number" min="1"></label><label>操作步驟數<input id="steps" type="number" min="0"></label><label>原始證據查閱成功<select id="evidence"><option>是</option><option>否</option><option>未測試</option></select></label><label>備註<textarea id="note"></textarea></label></fieldset>
+<button id="save">加入本機測試資料</button><button id="download">匯出 CSV</button><button id="clear">清除本機測試資料</button><p id="status" role="status"></p><table id="rows" border="1"></table>
 <script>
-const keys=['code','kind','start','end','filled','total','steps','evidence','note'];
-let data=JSON.parse(localStorage.getItem('trace-research')||'[]');
-const $=id=>document.getElementById(id);
-function render(){$('rows').innerHTML='<tr><th>代號</th><th>類型</th><th>分鐘</th><th>完整度</th><th>步驟</th><th>證據</th></tr>'+data.map(x=>'<tr><td>'+x.code+'</td><td>'+x.kind+'</td><td>'+x.minutes+'</td><td>'+x.completeness+'</td><td>'+x.steps+'</td><td>'+x.evidence+'</td></tr>').join('')}
-save.onclick=()=>{const x=Object.fromEntries(keys.map(k=>[k,$(k).value]));if(!x.code||!x.start||!x.end){$('status').textContent='請填寫代號與開始、結束時間';return}x.minutes=Math.max(0,Math.round((Date.parse(x.end)-Date.parse(x.start))/60000));x.completeness=x.total?((Number(x.filled||0)/Number(x.total))*100).toFixed(1)+'%':'待計算';data.push(x);localStorage.setItem('trace-research',JSON.stringify(data));$('status').textContent='已保存本機測試資料';render()}
-download.onclick=()=>{const head=['code','kind','start','end','minutes','filled','total','completeness','steps','evidence','note'];const csv=[head.join(','),...data.map(x=>head.map(k=>'"'+String(x[k]??'').replaceAll('"','""')+'"').join(','))].join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='trace-research-test.csv';a.click()}
-render()
+const keys=['participant','code','kind','start','end','filled','total','steps','evidence','note'];let data=JSON.parse(localStorage.getItem('trace-research')||'[]');let elapsed=0,timer=null;const $=id=>document.getElementById(id);const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+function render(){$('rows').innerHTML='<tr><th>受測者</th><th>代號</th><th>類型</th><th>分鐘</th><th>完整度</th><th>步驟</th><th>證據</th></tr>'+data.map(x=>'<tr><td>'+x.participant+'</td><td>'+x.code+'</td><td>'+x.kind+'</td><td>'+x.minutes+'</td><td>'+x.completeness+'</td><td>'+x.steps+'</td><td>'+x.evidence+'</td></tr>').join('')}
+$('startTimer').onclick=()=>{if(timer)return;timer=setInterval(()=>{$('clock').textContent=fmt(++elapsed)},1000);$('timerStatus').textContent='計時中'};$('pauseTimer').onclick=()=>{clearInterval(timer);timer=null;$('timerStatus').textContent='已暫停'};$('resetTimer').onclick=()=>{clearInterval(timer);timer=null;elapsed=0;$('clock').textContent='00:00';$('timerStatus').textContent='已重設'};
+$('save').onclick=()=>{const x=Object.fromEntries(keys.map(k=>[k,$(k).value]));if(!x.participant||!x.code||!x.start||!x.end){$('status').textContent='請填寫受測者、代號與開始/結束時間';return}const delta=Date.parse(x.end)-Date.parse(x.start);if(delta<0){$('status').textContent='結束時間不可早於開始時間';return}x.minutes=Math.round(delta/60000);x.completeness=x.total?((Number(x.filled||0)/Number(x.total))*100).toFixed(1)+'%':'待計算';data.push(x);localStorage.setItem('trace-research',JSON.stringify(data));$('status').textContent='已保存本機測試資料';render()};
+$('download').onclick=()=>{const head=['participant','code','kind','start','end','minutes','filled','total','completeness','steps','evidence','note'];const csv=[head.join(','),...data.map(x=>head.map(k=>'"'+String(x[k]??'').replaceAll('"','""')+'"').join(','))].join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='trace-research-test.csv';a.click()};$('clear').onclick=()=>{if(confirm('確定清除本機研究測試資料？')){data=[];localStorage.removeItem('trace-research');$('status').textContent='已清除本機測試資料';render()}};render();
 </script>
