@@ -284,3 +284,7 @@ GLM 5.3 實測六筆來源，初稿與雙格式在 .ai_cache/live-ai/aa0122d7。
 
 從 c8df7f7 接續。`.venv312` 已具備 Playwright 1.66，Chromium 元件可用；真實瀏覽器測試通過：計時開始/暫停、資料完整度 80%、多受測者 P01/P02、重新整理保留、CSV 下載 UTF-8 BOM 與中文內容、清除確認。新增 `--lan` 綁定明確私人 IP 的服務模式及 `START_TRACE_LAN.bat`/`STOP_TRACE_LAN.bat`；目前已驗證 `http://192.168.1.112:8000/research.html` 回應 200。服務未設定路由器轉發；手機相機/麥克風仍需實體手機按允許後驗證。AI 未重試 OpenRouter 429，仍維持降級模式。
 
+## 2026-12-27 私人 HTTPS 手機測試環境
+
+從 c8df7f7 接續，確認 Flutter Web API 在 Web 端使用 `Uri.base.origin`，未寫死 localhost；新增 LAN 模式的自動 TLS，服務目前以 `https://192.168.1.112:8000/` 綁定私人網卡，健康檢查與首頁回應 200。測試憑證位於 `.trace-private/trace-lan.crt`（30 天自簽，未納入 Git），私有金鑰不提交。QR 圖為 `.ai_cache/trace-lan-https-qr.png`。手機首次使用需將憑證安裝為使用者 CA，或由瀏覽器接受自簽憑證；相機/麥克風仍需手機實際授權。停止使用 `STOP_TRACE_LAN.bat`，恢復 localhost 使用 `START_TRACE.bat`。
+
