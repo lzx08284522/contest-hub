@@ -106,6 +106,10 @@ class _WorkspaceState extends State<Workspace> {
   RowData profile = {}, insights = {};
   bool week = false;
   String projectFilter = '', tagFilter = '';
+  bool timelineMode = false, timelineNewestFirst = true, timelineSelectMode = false;
+  String timelineQuery = '', timelineType = '全部';
+  DateTime? timelineFrom, timelineTo;
+  final Set<String> timelineSelected = <String>{};
   DateTimeRange? period;
   RowData? draft;
   List<RowData> list(String k) => rows[k] ?? [];
@@ -1111,6 +1115,56 @@ class _WorkspaceState extends State<Workspace> {
     }
   }
 
+  List<RowData> timelineRows([String? projectId]) {
+    final q = timelineQuery.trim().toLowerCase();
+    final out = list('records').where((r) {
+      if ((r['draft'] ?? false) == true) return false;
+      if (projectId != null && r['project_id'] != projectId) return false;
+      final at = DateTime.tryParse('${r['occurred_at']}')?.toLocal();
+      if (at == null) return false;
+      if (timelineFrom != null && at.isBefore(timelineFrom!)) return false;
+      if (timelineTo != null && at.isAfter(timelineTo!.add(const Duration(days: 1)))) return false;
+      final text = '${r['title']} ${r['raw_text']} ${r['problem']} ${r['solution']} ${r['reflection']}'.toLowerCase();
+      if (q.isNotEmpty && !text.contains(q)) return false;
+      if (timelineType == '照片' && !(r['raw_text'] ?? '').toString().contains('[照片]')) return false;
+      if (timelineType == '錄音' && !(r['raw_text'] ?? '').toString().contains('[錄音]')) return false;
+      if (timelineType == '文件' && !(r['raw_text'] ?? '').toString().contains('[文件]')) return false;
+      return true;
+    }).toList();
+    out.sort((a,b) => '${a['occurred_at']}'.compareTo('${b['occurred_at']}') * (timelineNewestFirst ? -1 : 1));
+    return out;
+  }
+
+  Widget timelineCard(RowData r) {
+    final at = DateTime.tryParse('${r['occurred_at']}')?.toLocal();
+    final title = (r['title'] ?? '未命名紀錄').toString();
+    final summary = (r['raw_text'] ?? '').toString().trim();
+    final selected = timelineSelected.contains(r['id']);
+    return Card(child: InkWell(onTap: () { if (timelineSelectMode) { setState(() => selected ? timelineSelected.remove(r['id']) : timelineSelected.add(r['id'])); } else { edit('records', old: r); } }, child: Padding(padding: const EdgeInsets.all(14), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Column(children: [Icon(selected ? Icons.check_circle : Icons.radio_button_unchecked, color: selected ? Theme.of(context).colorScheme.primary : null), const SizedBox(height: 4), Icon(Icons.timeline, color: Theme.of(context).colorScheme.primary)]),
+      const SizedBox(width: 12), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(at == null ? '日期待補' : '${date(at)} ${TimeOfDay.fromDateTime(at).format(context)}', style: Theme.of(context).textTheme.labelMedium), Text(title, style: Theme.of(context).textTheme.titleMedium), if ((r['project_id'] ?? '').toString().isNotEmpty) Text('已關聯專題', style: Theme.of(context).textTheme.labelSmall), if (summary.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(summary, maxLines: 3, overflow: TextOverflow.ellipsis)), for (final pair in {'遇到問題': r['problem'], '解決方法': r['solution'], '個人貢獻': r['contribution'], '學習反思': r['reflection']}.entries) if ((pair.value ?? '').toString().trim().isNotEmpty) Text('${pair.key}：${pair.value}', maxLines: 2, overflow: TextOverflow.ellipsis)]))
+    ]))));
+  }
+
+  List<Widget> learningTimeline([String? projectId]) {
+    final records = timelineRows(projectId);
+    final projects = list('projects');
+    final months = <String, List<RowData>>{};
+    for (final r in records) { final at = DateTime.tryParse('${r['occurred_at']}')?.toLocal(); final key = at == null ? '日期待補' : '${at.year} 年 ${at.month} 月'; (months[key] ??= []).add(r); }
+    return [
+      Wrap(spacing: 8, runSpacing: 8, children: [FilterChip(label: const Text('列表'), selected: !timelineMode, onSelected: (_) => setState(() => timelineMode = false)), FilterChip(label: const Text('回顧時間軸'), selected: timelineMode, onSelected: (_) => setState(() => timelineMode = true)), FilterChip(label: Text(timelineNewestFirst ? '最新到最舊' : '最舊到最新'), selected: false, onSelected: (_) => setState(() => timelineNewestFirst = !timelineNewestFirst)), FilterChip(label: Text(timelineSelectMode ? '完成多選' : '多選素材'), selected: timelineSelectMode, onSelected: (_) => setState(() => timelineSelectMode = !timelineSelectMode))]),
+      if (timelineMode) ...[
+        TextField(decoration: const InputDecoration(prefixIcon: Icon(Icons.search), labelText: '搜尋紀錄'), onChanged: (v) => setState(() => timelineQuery = v)),
+        DropdownButtonFormField<String>(initialValue: timelineType, decoration: const InputDecoration(labelText: '資料類型'), items: const [DropdownMenuItem(value: '全部', child: Text('全部')), DropdownMenuItem(value: '照片', child: Text('照片')), DropdownMenuItem(value: '錄音', child: Text('錄音')), DropdownMenuItem(value: '文字', child: Text('文字')), DropdownMenuItem(value: '文件', child: Text('文件'))], onChanged: (v) => setState(() => timelineType = v ?? '全部')),
+        if (timelineSelectMode && timelineSelected.isNotEmpty) Card(child: ListTile(title: Text('已選取 ${timelineSelected.length} 筆紀錄'), subtitle: Text('可至學習歷程製作中心選取相同來源素材'), trailing: FilledButton(onPressed: () => launchUrl(Uri.base.resolve('/studio/')), child: const Text('加入製作中心')))),
+        Text('共 ${records.length} 筆｜未補充反思 ${records.where((r) => (r['reflection'] ?? '').toString().trim().isEmpty).length} 筆'),
+        for (final e in months.entries) ...[Padding(padding: const EdgeInsets.only(top: 14, bottom: 5), child: Text(e.key, style: Theme.of(context).textTheme.titleMedium)), for (final r in e.value) timelineCard(r)]
+      ] else ...[for (final r in records) entry('records', r)],
+      if (records.isEmpty) const Padding(padding: EdgeInsets.all(20), child: Text('目前沒有符合條件的正式學習紀錄')),
+      if (projectId == null) ...[const Divider(), Text('回顧統計', style: TextStyle(fontWeight: FontWeight.bold)), Text('月份紀錄：${months.entries.map((e) => '${e.key} ${e.value.length}筆').join('、')}'), Text('專題紀錄：${projects.map((p) => '${p['title']} ${records.where((r) => r['project_id'] == p['id']).length}筆').join('、')}')]
+    ];
+  }
+
   List<Widget> creativeContent() {
     final rec = list('records'), projects = list('projects');
     final incomplete = rec.where((r) {
@@ -1150,6 +1204,7 @@ class _WorkspaceState extends State<Workspace> {
           ),
           section('近期學習紀錄'),
           for (final r in rec.take(4)) entry('records', r),
+          TextButton.icon(onPressed: () => setState(() { tab = 1; timelineMode = true; }), icon: const Icon(Icons.timeline), label: const Text('查看完整學習時間軸')),
           section('進行中的學習專題', add: () => edit('projects')),
           for (final x in projects.where((p) => p['status'] == 'active').take(3))
             entry('projects', x),
@@ -1181,8 +1236,7 @@ class _WorkspaceState extends State<Workspace> {
             FilledButton.icon(onPressed: busy ? null : () => quickRecord('text'), icon: const Icon(Icons.text_fields), label: const Text('文字')),
           ]),
           const Text('照片、錄音、文字與文件會保留在原始紀錄中。'),
-          for (final r in rec) entry('records', r),
-          if (rec.isEmpty) const Text('尚無紀錄，請使用右下角快速新增'),
+          ...learningTimeline(),
         ];
       case 2:
         return [
@@ -1192,18 +1246,11 @@ class _WorkspaceState extends State<Workspace> {
               title: Text((x['title'] ?? '未命名專題').toString()),
               subtitle: Text((x['description'] ?? '可從紀錄頁建立關聯').toString()),
               children: [
-                for (final r in rec.where((r) => r['project_id'] == x['id']))
-                  entry('records', r),
+                ...learningTimeline(x['id']),
               ],
             ),
           section('學習時間軸'),
-          for (final r in rec.take(8))
-            ListTile(
-              leading: const Icon(Icons.timeline),
-              title: Text((r['title'] ?? '未命名紀錄').toString()),
-              subtitle: Text((r['occurred_at'] ?? '日期待補').toString()),
-              onTap: () => edit('records', old: r),
-            ),
+          ...learningTimeline(),
         ];
       case 3:
         return [
