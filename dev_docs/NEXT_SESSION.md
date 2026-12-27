@@ -288,3 +288,7 @@ GLM 5.3 實測六筆來源，初稿與雙格式在 .ai_cache/live-ai/aa0122d7。
 
 從 c8df7f7 接續，確認 Flutter Web API 在 Web 端使用 `Uri.base.origin`，未寫死 localhost；新增 LAN 模式的自動 TLS，服務目前以 `https://192.168.1.112:8000/` 綁定私人網卡，健康檢查與首頁回應 200。測試憑證位於 `.trace-private/trace-lan.crt`（30 天自簽，未納入 Git），私有金鑰不提交。QR 圖為 `.ai_cache/trace-lan-https-qr.png`。手機首次使用需將憑證安裝為使用者 CA，或由瀏覽器接受自簽憑證；相機/麥克風仍需手機實際授權。停止使用 `STOP_TRACE_LAN.bat`，恢復 localhost 使用 `START_TRACE.bat`。
 
+## 2026-12-27 手機快速學習紀錄入口
+
+從 9ad3321 接續。既有拍照、錄音、附件上傳、語音轉錄與文字編輯底層功能原本只在紀錄列的選單中，已接入創意組五分頁：首頁與學習紀錄頁新增可見的拍照、相簿/文件、錄音、文字按鈕；按鈕會先建立草稿紀錄，再呼叫既有 capture/file picker/transcription 流程。學習專題頁保留時間軸與點擊編輯入口。Flutter analyze 無錯誤、widget test 通過、Web release build 通過，HTTPS LAN 網站已重啟至最新 build。下一步僅需用手機實際按下相機、麥克風並確認瀏覽器權限與附件保存。
+
