@@ -339,6 +339,7 @@ class _WorkspaceState extends State<Workspace> {
     };
     final fresh = kind == 'records' && old == null;
     final doc = RowData.from(old ?? (fresh ? draft : null) ?? {})..remove('id');
+    var recordType = (doc['record_type'] ?? 'note').toString();
     final at = kind == 'records' ? 'occurred_at' : 'starts_at';
     var when = doc[at] != null
         ? DateTime.parse(doc[at]).toLocal()
@@ -384,6 +385,27 @@ class _WorkspaceState extends State<Workspace> {
             children: [
               Text(names[kind]!, style: Theme.of(c).textTheme.headlineSmall),
               if (fresh) const Text('新增紀錄時會自動暫存一份草稿。儲存後可從 ⋮ 加入附件。'),
+              if (kind == 'records')
+                DropdownButtonFormField<String>(
+                  initialValue: recordType,
+                  decoration: const InputDecoration(labelText: '紀錄類型（獨立操作介面）'),
+                  isExpanded: true,
+                  items: const [
+                    DropdownMenuItem(value: 'image', child: Text('影像紀錄：照片、標註、OCR')),
+                    DropdownMenuItem(value: 'audio', child: Text('語音紀錄：錄音、逐字稿')),
+                    DropdownMenuItem(value: 'note', child: Text('學習筆記：文字與重點')),
+                    DropdownMenuItem(value: 'document', child: Text('文件資料：PDF、Word、簡報')),
+                    DropdownMenuItem(value: 'inspiration', child: Text('靈感紀錄：想法與規劃')),
+                    DropdownMenuItem(value: 'practice', child: Text('實作紀錄：材料、工具、測試')),
+                    DropdownMenuItem(value: 'debug', child: Text('問題與除錯：原因、驗證')),
+                    DropdownMenuItem(value: 'experiment', child: Text('實驗紀錄：變因、數據、結論')),
+                    DropdownMenuItem(value: 'reflection', child: Text('學習反思：心得與改進')),
+                    DropdownMenuItem(value: 'achievement', child: Text('成果紀錄：作品、證書、貢獻')),
+                    DropdownMenuItem(value: 'task', child: Text('任務與進度：期限、里程碑')),
+                    DropdownMenuItem(value: 'reference', child: Text('參考資料：網址與摘要')),
+                  ],
+                  onChanged: (v) => refresh(() { recordType = v ?? 'note'; doc['record_type'] = recordType; }),
+                ),
               if (fresh && draft != null)
                 TextButton(
                   onPressed: () => Navigator.pop(c, 'discard'),
@@ -576,6 +598,7 @@ class _WorkspaceState extends State<Workspace> {
     if (kind == 'records' || kind == 'calendar') {
       doc[at] = when.toUtc().toIso8601String();
     }
+    if (kind == 'records') doc['record_type'] = recordType;
     if (kind == 'records' && action != 'delete' &&
         (doc['raw_text'] ?? '').toString().trim().isEmpty &&
         ['learning', 'problem', 'solution', 'outcome', 'reflection', 'motivation', 'objective', 'contribution']
@@ -905,7 +928,8 @@ class _WorkspaceState extends State<Workspace> {
       if (input == null) return;
       final created = await api.call('records', method: 'POST', body: {
         'title': input.kind == 'audio' ? '手機語音紀錄' : input.kind == 'image' ? '手機照片紀錄' : '手機文件紀錄',
-        'raw_text': '', 'occurred_at': DateTime.now().toUtc().toIso8601String(), 'draft': true,
+        'record_type': input.kind == 'audio' ? 'audio' : input.kind == 'image' ? 'image' : 'document',
+        'raw_text': '', 'occurred_at': DateTime.now().toUtc().toIso8601String(), 'draft': false,
       }) as RowData;
       await api.upload(created['id'], input.bytes, input.filename);
       await reload();
@@ -1792,7 +1816,7 @@ class _WorkspaceState extends State<Workspace> {
     }
     if (api.token == null) return loginPage();
     final names = creativeMode
-        ? ['首頁', '學習紀錄', '學習專題', '學習歷程製作', '個人設定']
+        ? ['首頁', '資料庫', '專題', '回顧', '製作']
         : ['首頁', '日曆', '歷程', '探索', '個人'];
     const icons = [
       Icons.home_outlined,

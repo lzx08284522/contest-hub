@@ -33,6 +33,7 @@ class Project(Input):
 
 class Record(Input):
     title: Title
+    record_type: Literal['image','audio','note','document','inspiration','practice','debug','experiment','reflection','achievement','task','reference'] = 'note'
     occurred_at: AwareDatetime
     raw_text: Text = ""
     project_id: UUID | None = None
