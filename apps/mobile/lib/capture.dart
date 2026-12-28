@@ -85,10 +85,11 @@ Future<String?> capture(
 }
 
 class CapturedInput {
-  CapturedInput(this.bytes, this.filename, this.kind);
+  CapturedInput(this.bytes, this.filename, this.kind, {this.extra = const []});
   final Uint8List bytes;
   final String filename;
   final String kind;
+  final List<CapturedInput> extra;
 }
 
 /// Collects media before any database record is created.
@@ -105,7 +106,12 @@ Future<CapturedInput?> collectInput(BuildContext context, String kind) async {
     final result = await FilePicker.pickFiles();
     if (result.isEmpty) return null;
     final f = result.single;
-    return CapturedInput(await f.readAsBytes(), f.name, 'file');
+    final first = CapturedInput(await f.readAsBytes(), f.name, 'file');
+    final rest = <CapturedInput>[];
+    for (final other in result.skip(1)) {
+      rest.add(CapturedInput(await other.readAsBytes(), other.name, 'file'));
+    }
+    return CapturedInput(first.bytes, first.filename, 'file', extra: rest);
   }
   final recorder = AudioRecorder();
   try {
