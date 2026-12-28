@@ -663,7 +663,7 @@ class _WorkspaceState extends State<Workspace> {
   Widget entry(String kind, RowData row) => Card(
     elevation: 0,
     child: ListTile(
-      title: Text(row['title'] ?? row['university']),
+      title: Text(kind == 'records' ? '${recordTypeName(row['record_type'])}｜${row['title']}' : (row['title'] ?? row['university'])),
       subtitle: Text(
         switch (kind) {
           'records' =>
@@ -693,6 +693,11 @@ class _WorkspaceState extends State<Workspace> {
       onTap: () => edit(kind, old: row),
     ),
   );
+  String recordTypeName(dynamic t) => const {
+    'image':'影像', 'audio':'語音', 'note':'筆記', 'document':'文件',
+    'inspiration':'靈感', 'practice':'實作', 'debug':'除錯', 'experiment':'實驗',
+    'reflection':'反思', 'achievement':'成果', 'task':'任務', 'reference':'參考',
+  }[t] ?? '筆記';
   String status(String? s) =>
       {'planned': '待參加', 'active': '進行中', 'done': '已完成'}[s] ?? '';
   Widget opportunity(RowData o) {
