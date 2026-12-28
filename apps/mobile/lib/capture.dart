@@ -126,6 +126,47 @@ Future<CapturedInput?> collectInput(BuildContext context, String kind) async {
   } finally { await recorder.dispose(); }
 }
 
+Future<List<CapturedInput>?> imageTool(BuildContext context, {bool camera = false}) async {
+  final picker = ImagePicker();
+  List<XFile> picked;
+  if (camera) {
+    final one = await picker.pickImage(source: ImageSource.camera, maxWidth: 1800, maxHeight: 1800, imageQuality: 90);
+    picked = one == null ? <XFile>[] : [one];
+  } else {
+    picked = await picker.pickMultiImage(maxWidth: 1800, maxHeight: 1800, imageQuality: 90);
+  }
+  if (picked.isEmpty || !context.mounted) return null;
+  final items = <CapturedInput>[];
+  for (final x in picked) items.add(CapturedInput(await x.readAsBytes(), x.name, 'image'));
+  if (!context.mounted) return null;
+  return showDialog<List<CapturedInput>>(
+    context: context, barrierDismissible: false,
+    builder: (_) => _ImageToolDialog(items: items),
+  );
+}
+
+class _ImageToolDialog extends StatefulWidget {
+  const _ImageToolDialog({required this.items});
+  final List<CapturedInput> items;
+  @override State<_ImageToolDialog> createState() => _ImageToolDialogState();
+}
+class _ImageToolDialogState extends State<_ImageToolDialog> {
+  late List<CapturedInput> items; int current = 0; double angle = 0; String caption = '';
+  @override void initState() { super.initState(); items = [...widget.items]; }
+  @override Widget build(BuildContext context) => AlertDialog(
+    title: Text('影像工具（${items.length} 張）'),
+    content: SizedBox(width: 420, child: SingleChildScrollView(child: Column(children: [
+      if (items.isNotEmpty) SizedBox(height: 260, child: Transform.rotate(angle: angle, child: Image.memory(items[current].bytes, fit: BoxFit.contain))),
+      Wrap(spacing: 6, children: [for (int i=0;i<items.length;i++) InkWell(onTap: ()=>setState(()=>current=i), child: Image.memory(items[i].bytes,width:58,height:58,fit:BoxFit.cover))]),
+      const SizedBox(height: 8),
+      Wrap(spacing: 8, children: [OutlinedButton.icon(onPressed: ()=>setState(()=>angle+=1.5708), icon: const Icon(Icons.rotate_right), label: const Text('旋轉')), OutlinedButton.icon(onPressed: items.length>1 ? ()=>setState(()=>items.removeAt(current = current == items.length-1 ? current-1 : current)) : null, icon: const Icon(Icons.delete_outline), label: const Text('移除'))]),
+      TextField(decoration: const InputDecoration(labelText: '圖片文字標註'), onChanged: (v)=>caption=v),
+      const Text('原始圖片會保留；目前預覽支援旋轉、移除及文字標註。'),
+    ]))),
+    actions: [TextButton(onPressed: ()=>Navigator.pop(context), child: const Text('取消')), FilledButton(onPressed: items.isEmpty ? null : ()=>Navigator.pop(context,items), child: const Text('確認儲存'))],
+  );
+}
+
 class _Recording extends StatefulWidget {
   @override
   State<_Recording> createState() => _RecordingState();

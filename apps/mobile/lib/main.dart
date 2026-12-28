@@ -942,14 +942,15 @@ class _WorkspaceState extends State<Workspace> {
   Future<void> quickRecord(String action) async {
     await run(() async {
       if (action == 'text') { await edit('records'); return; }
-      final input = await collectInput(context, action == 'attach' ? 'file' : action);
+      final images = (action == 'camera' || action == 'gallery') ? await imageTool(context, camera: action == 'camera') : null;
+      final input = images == null ? await collectInput(context, action == 'attach' ? 'file' : action) : images.firstOrNull;
       if (input == null) return;
       final created = await api.call('records', method: 'POST', body: {
         'title': input.kind == 'audio' ? '手機語音紀錄' : input.kind == 'image' ? '手機照片紀錄' : '手機文件紀錄',
         'record_type': input.kind == 'audio' ? 'audio' : input.kind == 'image' ? 'image' : 'document',
         'raw_text': '', 'occurred_at': DateTime.now().toUtc().toIso8601String(), 'draft': false,
       }) as RowData;
-      await api.upload(created['id'], input.bytes, input.filename);
+      for (final image in images ?? [input]) await api.upload(created['id'], image.bytes, image.filename);
       await reload();
       message('已取得內容並儲存原始附件');
     });
