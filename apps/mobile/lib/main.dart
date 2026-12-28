@@ -301,7 +301,7 @@ class _WorkspaceState extends State<Workspace> {
           )
           .toList()
         ..sort((a, b) => a['deadline'].compareTo(b['deadline']));
-  Future<void> edit(String kind, {RowData? old}) async {
+  Future<void> edit(String kind, {RowData? old, String? newRecordType}) async {
     final names = {
       'records': '學習紀錄',
       'projects': '專案',
@@ -309,7 +309,7 @@ class _WorkspaceState extends State<Workspace> {
       'goals': '升學目標',
       'profile': '個人資料',
     };
-    final fields = <String, String>{
+    Map<String, String> fieldsFor(String type) => <String, String>{
       if (kind == 'goals') ...{
         'university': '目標大學',
         'department': '科系',
@@ -336,10 +336,23 @@ class _WorkspaceState extends State<Workspace> {
         'reflection': '反思',
         'tags': '能力標籤，以逗號分隔',
       },
+      if (kind == 'records' && type == 'image') ...{'ocr_text': 'OCR 辨識結果（可編輯）', 'caption': '圖片標註／說明'},
+      if (kind == 'records' && type == 'audio') ...{'transcript': '語音逐字稿（可編輯）'},
+      if (kind == 'records' && type == 'document') ...{'source_file': '文件來源及摘要'},
+      if (kind == 'records' && type == 'inspiration') ...{'feasibility': '可行性評估', 'next_steps': '後續規劃'},
+      if (kind == 'records' && type == 'practice') ...{'materials': '材料', 'tools': '工具', 'steps': '製作步驟', 'test_result': '測試結果'},
+      if (kind == 'records' && type == 'debug') ...{'debug_status': '處理狀態', 'verification': '驗證結果'},
+      if (kind == 'records' && type == 'experiment') ...{'variables': '實驗變因', 'data_table': '數據表格', 'conclusion': '實驗結論'},
+      if (kind == 'records' && type == 'reflection') ...{'gains': '學習收穫', 'improvements': '未來改進'},
+      if (kind == 'records' && type == 'achievement') ...{'event': '活動／競賽', 'award': '獎項或證書', 'role': '個人角色'},
+      if (kind == 'records' && type == 'task') ...{'due_date': '截止日期', 'progress': '完成百分比', 'milestone': '里程碑'},
+      if (kind == 'records' && type == 'reference') ...{'url': '網址', 'author': '作者／來源', 'summary': '文章摘要'},
     };
     final fresh = kind == 'records' && old == null;
     final doc = RowData.from(old ?? (fresh ? draft : null) ?? {})..remove('id');
+    if (kind == 'records' && old == null && newRecordType != null) doc['record_type'] = newRecordType;
     var recordType = (doc['record_type'] ?? 'note').toString();
+    var fields = fieldsFor(recordType);
     final at = kind == 'records' ? 'occurred_at' : 'starts_at';
     var when = doc[at] != null
         ? DateTime.parse(doc[at]).toLocal()
@@ -404,7 +417,7 @@ class _WorkspaceState extends State<Workspace> {
                     DropdownMenuItem(value: 'task', child: Text('任務與進度：期限、里程碑')),
                     DropdownMenuItem(value: 'reference', child: Text('參考資料：網址與摘要')),
                   ],
-                  onChanged: (v) => refresh(() { recordType = v ?? 'note'; doc['record_type'] = recordType; }),
+                  onChanged: (v) => refresh(() { recordType = v ?? 'note'; doc['record_type'] = recordType; fields = fieldsFor(recordType); }),
                 ),
               if (fresh && draft != null)
                 TextButton(
@@ -1223,6 +1236,12 @@ class _WorkspaceState extends State<Workspace> {
                 OutlinedButton.icon(onPressed: busy ? null : () => quickRecord('attach'), icon: const Icon(Icons.description), label: const Text('文件')),
                 OutlinedButton.icon(onPressed: busy ? null : () => quickRecord('voice'), icon: const Icon(Icons.mic), label: const Text('錄音')),
                 OutlinedButton.icon(onPressed: busy ? null : () => quickRecord('text'), icon: const Icon(Icons.edit_note), label: const Text('文字')),
+              ]),
+              const SizedBox(height: 14),
+              const Text('新增其他紀錄類型', style: TextStyle(fontWeight: FontWeight.bold)),
+              Wrap(spacing: 6, children: [
+                for (final e in const {'inspiration':'靈感','practice':'實作','debug':'除錯','experiment':'實驗','reflection':'反思','achievement':'成果','task':'任務','reference':'參考'}.entries)
+                  ActionChip(label: Text(e.value), onPressed: () => edit('records', newRecordType: e.key)),
               ]),
             ]),
           ),
