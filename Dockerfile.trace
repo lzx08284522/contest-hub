@@ -1,4 +1,4 @@
-FROM ghcr.io/cirruslabs/flutter:stable AS web
+FROM ghcr.io/cirruslabs/flutter:3.50.4 AS web
 WORKDIR /src/apps/mobile
 COPY apps/mobile/pubspec.* ./
 RUN flutter pub get
