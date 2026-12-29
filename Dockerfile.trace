@@ -10,7 +10,7 @@ WORKDIR /app
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 TRACE_AUTH=supabase
 COPY requirements.txt /tmp/requirements.txt
 COPY services/api/requirements-cloud.txt /tmp/requirements-cloud.txt
-RUN sed -i 's#^-r requirements.txt#-r /tmp/requirements.txt#' /tmp/requirements-cloud.txt && \
+RUN sed -i 's#^-r ../../requirements.txt#-r /tmp/requirements.txt#' /tmp/requirements-cloud.txt && \
     pip install --no-cache-dir -r /tmp/requirements-cloud.txt && useradd -m trace
 COPY . .
 COPY --from=web /src/apps/mobile/build/web /app/apps/mobile/build/web
