@@ -27,6 +27,11 @@ def create_app(folder=None, *, generation_service=False):
     backend = os.getenv("TRACE_AUTH", "local")
     if backend not in ("local", "supabase"):
         raise RuntimeError("Invalid TRACE_AUTH")
+    if backend == "supabase":
+        required = ("SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY", "TRACE_DB_URL")
+        missing = [name for name in required if not os.getenv(name)]
+        if missing:
+            raise RuntimeError("Missing required cloud settings: " + ", ".join(missing))
     dbpath = root / (backend + ".sqlite")
     store.initialize(dbpath)
     digest=hashlib.sha256()
