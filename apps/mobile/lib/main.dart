@@ -110,6 +110,7 @@ class _WorkspaceState extends State<Workspace> {
   String timelineQuery = '', timelineType = '全部';
   DateTime? timelineFrom, timelineTo;
   final Set<String> timelineSelected = <String>{};
+  String currentProjectId = '';
   DateTimeRange? period;
   RowData? draft;
   List<RowData> list(String k) => rows[k] ?? [];
@@ -356,6 +357,9 @@ class _WorkspaceState extends State<Workspace> {
     if (kind == 'records' && old == null && newRecordType != null) doc['record_type'] = newRecordType;
     var recordType = (doc['record_type'] ?? 'note').toString();
     var fields = fieldsFor(recordType);
+    if (fresh) {
+      fields = {'title': '標題', 'raw_text': '想法或文字內容'};
+    }
     final at = kind == 'records' ? 'occurred_at' : 'starts_at';
     var when = doc[at] != null
         ? DateTime.parse(doc[at]).toLocal()
@@ -959,6 +963,7 @@ class _WorkspaceState extends State<Workspace> {
         'title': input.kind == 'audio' ? '手機語音紀錄' : input.kind == 'image' ? '手機照片紀錄' : '手機文件紀錄',
         'record_type': input.kind == 'audio' ? 'audio' : input.kind == 'image' ? 'image' : 'document',
         'raw_text': '', 'occurred_at': DateTime.now().toUtc().toIso8601String(), 'draft': false,
+        if (currentProjectId.isNotEmpty) 'project_id': currentProjectId,
       }) as RowData;
       for (final image in images ?? [input]) await api.upload(created['id'], image.bytes, image.filename);
       await reload();
@@ -1239,6 +1244,13 @@ class _WorkspaceState extends State<Workspace> {
               Text('今天，留下什麼收穫？',
                   style: Theme.of(context).textTheme.headlineSmall),
               Text('${rec.length} 筆紀錄　${projects.length} 個專題'),
+              const SizedBox(height: 8),
+              DropdownButtonFormField<String>(
+                initialValue: currentProjectId.isEmpty ? null : currentProjectId,
+                decoration: const InputDecoration(labelText: '目前專案（可選）'),
+                items: [const DropdownMenuItem(value: '', child: Text('不指定專案')), for (final p in projects) DropdownMenuItem(value: p['id'], child: Text(p['title']))],
+                onChanged: (v) => setState(() => currentProjectId = v ?? ''),
+              ),
               const SizedBox(height: 12),
               FilledButton.icon(
                 onPressed: busy ? null : () => edit('records'),
@@ -1305,6 +1317,12 @@ class _WorkspaceState extends State<Workspace> {
               title: Text((x['title'] ?? '未命名專題').toString()),
               subtitle: Text((x['description'] ?? '可從紀錄頁建立關聯').toString()),
               children: [
+                Builder(builder: (_) {
+                  final pr = rec.where((r) => r['project_id'] == x['id']).toList();
+                  final unresolved = pr.where((r) => (r['problem'] ?? '').toString().trim().isNotEmpty && (r['verification'] ?? '').toString().trim().isEmpty).length;
+                  final stages = {for (final s in ['plan','do','check','act']) s: pr.where((r) => r['pdca_stage'] == s).length};
+                  return Padding(padding: const EdgeInsets.all(12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('專案進度：${pr.length} 筆紀錄 · 未解決問題 $unresolved 件'), Text('PDCA 多輪：P ${stages['plan']}／D ${stages['do']}／C ${stages['check']}／A ${stages['act']}'), if (unresolved > 0) const Text('請在紀錄中補充改善方法與驗證結果。') ]));
+                }),
                 ...learningTimeline(x['id']),
               ],
             ),
