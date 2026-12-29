@@ -55,6 +55,12 @@ def connection(path):
 
 
 def initialize(path):
+    if os.getenv('TRACE_DB_MODE') == 'postgres':
+        schema = (Path(__file__).with_name('postgres_schema.sql')).read_text(encoding='utf-8')
+        from .postgres_store import connection as pg_connection
+        with pg_connection() as db:
+            db.executescript(schema)
+        return
     path.parent.mkdir(parents=True, exist_ok=True)
     with connection(path) as db:
         db.executescript(SCHEMA)
