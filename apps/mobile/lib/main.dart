@@ -334,6 +334,9 @@ class _WorkspaceState extends State<Workspace> {
         'solution': '解決方法',
         'outcome': '成果',
         'reflection': '反思',
+        'decision': '設計決策',
+        'improvement': '改善方法',
+        'verification': '驗證結果',
         'tags': '能力標籤，以逗號分隔',
       },
       if (kind == 'records' && type == 'image') ...{'ocr_text': 'OCR 辨識結果（可編輯）', 'caption': '圖片標註／說明'},
@@ -418,6 +421,13 @@ class _WorkspaceState extends State<Workspace> {
                     DropdownMenuItem(value: 'reference', child: Text('參考資料：網址與摘要')),
                   ],
                   onChanged: (v) => refresh(() { recordType = v ?? 'note'; doc['record_type'] = recordType; fields = fieldsFor(recordType); }),
+                ),
+              if (kind == 'records')
+                DropdownButtonFormField<String>(
+                  initialValue: doc['pdca_stage'],
+                  decoration: const InputDecoration(labelText: 'PDCA 階段（可選）'),
+                  items: const [DropdownMenuItem(value: 'plan', child: Text('P 計畫：需求、方向與目標')), DropdownMenuItem(value: 'do', child: Text('D 執行：製作與實作')), DropdownMenuItem(value: 'check', child: Text('C 查核：測試與問題')), DropdownMenuItem(value: 'act', child: Text('A 改善：修正與下一輪'))],
+                  onChanged: (v) => doc['pdca_stage'] = v,
                 ),
               if (fresh && draft != null)
                 TextButton(
