@@ -1220,7 +1220,7 @@ class _WorkspaceState extends State<Workspace> {
       if (timelineMode) ...[
         TextField(decoration: const InputDecoration(prefixIcon: Icon(Icons.search), labelText: '搜尋紀錄'), onChanged: (v) => setState(() => timelineQuery = v)),
         DropdownButtonFormField<String>(initialValue: timelineType, decoration: const InputDecoration(labelText: '資料類型'), items: const [DropdownMenuItem(value: '全部', child: Text('全部')), DropdownMenuItem(value: '照片', child: Text('照片')), DropdownMenuItem(value: '錄音', child: Text('錄音')), DropdownMenuItem(value: '文字', child: Text('文字')), DropdownMenuItem(value: '文件', child: Text('文件'))], onChanged: (v) => setState(() => timelineType = v ?? '全部')),
-        if (timelineSelectMode && timelineSelected.isNotEmpty) Card(child: ListTile(title: Text('已選取 ${timelineSelected.length} 筆紀錄'), subtitle: Text('可至學習歷程製作中心選取相同來源素材'), trailing: FilledButton(onPressed: () => launchUrl(Uri.base.resolve('/studio/')), child: const Text('加入製作中心')))),
+        if (timelineSelectMode && timelineSelected.isNotEmpty) Card(child: ListTile(title: Text('已選取 ${timelineSelected.length} 筆紀錄'), subtitle: const Text('已選取素材，可在統整頁繼續整理'))),
         Text('共 ${records.length} 筆｜未補充反思 ${records.where((r) => (r['reflection'] ?? '').toString().trim().isEmpty).length} 筆'),
         for (final e in months.entries) ...[Padding(padding: const EdgeInsets.only(top: 14, bottom: 5), child: Text(e.key, style: Theme.of(context).textTheme.titleMedium)), for (final r in e.value) timelineCard(r)]
       ] else ...[for (final r in records) entry('records', r)],
@@ -1317,13 +1317,6 @@ class _WorkspaceState extends State<Workspace> {
               subtitle: const Text('請補充做了什麼、遇到什麼問題及自己的工作'),
               onTap: () => edit('records', old: r),
             ),
-          section('學習歷程草稿'),
-          ListTile(
-            leading: const Icon(Icons.edit_document),
-            title: Text(draft == null ? '尚未建立草稿' : '繼續編輯學習歷程'),
-            subtitle: const Text('選取紀錄後可進入製作中心'),
-            onTap: () => launchUrl(Uri.base.resolve('/studio/')),
-          ),
         ];
       case 1:
         return [
@@ -1377,12 +1370,6 @@ class _WorkspaceState extends State<Workspace> {
             title: const Text('深色模式'),
             value: Theme.of(context).brightness == Brightness.dark,
             onChanged: widget.onTheme,
-          ),
-          ListTile(
-            leading: const Icon(Icons.more_horiz),
-            title: const Text('其他功能：日曆、探索與升學分析'),
-            subtitle: const Text('保留原功能，切換回完整工作區'),
-            onTap: () => setState(() => creativeMode = false),
           ),
           if (kIsWeb)
             ListTile(
@@ -1885,14 +1872,14 @@ class _WorkspaceState extends State<Workspace> {
     }
     if (api.token == null) return loginPage();
     final names = creativeMode
-        ? ['首頁', '資料庫', '專題', '回顧', '製作']
+        ? ['首頁', '專案', '統整', '回顧']
         : ['首頁', '日曆', '歷程', '探索', '個人'];
     const icons = [
       Icons.home_outlined,
       Icons.calendar_month_outlined,
       Icons.timeline,
-      Icons.explore_outlined,
-      Icons.person_outline,
+      Icons.merge_type_outlined,
+      Icons.history,
     ];
     final width = MediaQuery.sizeOf(context).width;
     final rail = width >= 760;
@@ -1920,6 +1907,12 @@ class _WorkspaceState extends State<Workspace> {
           style: const TextStyle(fontWeight: FontWeight.w900),
         ),
         actions: [
+          if (creativeMode)
+            IconButton(
+              tooltip: '個人設定',
+              onPressed: () => edit('profile', old: profile),
+              icon: const Icon(Icons.person_outline),
+            ),
           IconButton(
             tooltip: '重新載入資料',
             onPressed: busy ? null : () => run(reload),
@@ -1942,7 +1935,7 @@ class _WorkspaceState extends State<Workspace> {
                         ? NavigationRailLabelType.none
                         : NavigationRailLabelType.all,
                     destinations: [
-                      for (int i = 0; i < 5; i++)
+                      for (int i = 0; i < (creativeMode ? 4 : 5); i++)
                         NavigationRailDestination(
                           icon: Icon(icons[i]),
                           label: Text(names[i]),
@@ -1986,7 +1979,7 @@ class _WorkspaceState extends State<Workspace> {
               selectedIndex: tab,
               onDestinationSelected: navigate,
               destinations: [
-                for (int i = 0; i < 5; i++)
+                for (int i = 0; i < (creativeMode ? 4 : 5); i++)
                   NavigationDestination(icon: Icon(icons[i]), label: names[i]),
               ],
             ),
