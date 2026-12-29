@@ -111,6 +111,7 @@ class _WorkspaceState extends State<Workspace> {
   DateTime? timelineFrom, timelineTo;
   final Set<String> timelineSelected = <String>{};
   String currentProjectId = '';
+  String pdcaStageFilter = '全部';
   DateTimeRange? period;
   RowData? draft;
   List<RowData> list(String k) => rows[k] ?? [];
@@ -1223,6 +1224,29 @@ class _WorkspaceState extends State<Workspace> {
     ];
   }
 
+  Widget projectPdcaView(String projectId) {
+    final rows = timelineRows(projectId).where((r) => pdcaStageFilter == '全部' || r['pdca_stage'] == pdcaStageFilter).toList();
+    final stageName = {'plan':'P 計畫','do':'D 執行','check':'C 查核','act':'A 改善'};
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      const Divider(),
+      const Text('PDCA 回顧（可多輪循環）', style: TextStyle(fontWeight: FontWeight.bold)),
+      DropdownButton<String>(value: pdcaStageFilter, items: const [DropdownMenuItem(value:'全部',child:Text('全部階段')),DropdownMenuItem(value:'plan',child:Text('P 計畫')),DropdownMenuItem(value:'do',child:Text('D 執行')),DropdownMenuItem(value:'check',child:Text('C 查核')),DropdownMenuItem(value:'act',child:Text('A 改善'))], onChanged: (v)=>setState(()=>pdcaStageFilter=v??'全部')),
+      for (final r in rows) Card(child: ListTile(
+        leading: CircleAvatar(child: Text(stageName[r['pdca_stage']]?.substring(0,1) ?? '·')),
+        title: Text('${stageName[r['pdca_stage']] ?? '未分類'}｜${r['title']}'),
+        subtitle: Text([
+          if ((r['problem'] ?? '').toString().trim().isNotEmpty) '問題：${r['problem']}',
+          if ((r['decision'] ?? '').toString().trim().isNotEmpty) '決策：${r['decision']}',
+          if ((r['improvement'] ?? '').toString().trim().isNotEmpty) '改善：${r['improvement']}',
+          if ((r['verification'] ?? '').toString().trim().isNotEmpty) '驗證：${r['verification']}',
+          if ((r['problem'] ?? '').toString().trim().isNotEmpty && (r['verification'] ?? '').toString().trim().isEmpty) '狀態：待驗證',
+        ].join('\n')),
+        onTap: ()=>edit('records', old:r),
+      )),
+      if (rows.isEmpty) const Text('此階段尚無正式紀錄'),
+    ]);
+  }
+
   List<Widget> creativeContent() {
     final rec = list('records'), projects = list('projects');
     final incomplete = rec.where((r) {
@@ -1323,6 +1347,7 @@ class _WorkspaceState extends State<Workspace> {
                   final stages = {for (final s in ['plan','do','check','act']) s: pr.where((r) => r['pdca_stage'] == s).length};
                   return Padding(padding: const EdgeInsets.all(12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('專案進度：${pr.length} 筆紀錄 · 未解決問題 $unresolved 件'), Text('PDCA 多輪：P ${stages['plan']}／D ${stages['do']}／C ${stages['check']}／A ${stages['act']}'), if (unresolved > 0) const Text('請在紀錄中補充改善方法與驗證結果。') ]));
                 }),
+                projectPdcaView(x['id']),
                 ...learningTimeline(x['id']),
               ],
             ),

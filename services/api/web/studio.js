@@ -111,7 +111,7 @@ function sections(){
  });
 }
 function outline(){
- const groups=[['motivation'],['objective'],['raw_text','contribution','learning'],['problem','solution'],['outcome'],['reflection']];
+ const groups=[['motivation'],['objective'],['raw_text','contribution','learning'],['problem','decision','solution'],['improvement','verification'],['outcome'],['reflection']];
  const chosen=records.filter(r=>book.records.includes(r.id)).reverse();
  return info.templates[book.template].map((heading,i)=>({heading,body:chosen.map(r=>{
    const values=groups[i].map(k=>r[k]).filter(Boolean);
