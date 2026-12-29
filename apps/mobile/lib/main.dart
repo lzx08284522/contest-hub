@@ -358,9 +358,6 @@ class _WorkspaceState extends State<Workspace> {
     if (kind == 'records' && old == null && newRecordType != null) doc['record_type'] = newRecordType;
     var recordType = (doc['record_type'] ?? 'note').toString();
     var fields = fieldsFor(recordType);
-    if (fresh) {
-      fields = {'title': '標題', 'raw_text': '想法或文字內容'};
-    }
     final at = kind == 'records' ? 'occurred_at' : 'starts_at';
     var when = doc[at] != null
         ? DateTime.parse(doc[at]).toLocal()
@@ -1279,7 +1276,7 @@ class _WorkspaceState extends State<Workspace> {
               FilledButton.icon(
                 onPressed: busy ? null : () => edit('records'),
                 icon: const Icon(Icons.add_a_photo_outlined),
-                label: const Text('快速新增學習紀錄'),
+                label: const Text('快速紀錄'),
               ),
               const SizedBox(height: 10),
               Wrap(spacing: 8, runSpacing: 8, children: [
