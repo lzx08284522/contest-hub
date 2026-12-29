@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'api.dart';
 import 'capture.dart';
+import 'web_history.dart';
 part 'progress.dart';
 
 void main() => runApp(const TraceApp());
@@ -77,6 +78,22 @@ class _WorkspaceState extends State<Workspace> {
 
   Future<void> restore() async {
     try {
+      // Supabase email confirmation returns the access token in the URL
+      // fragment. Consume it before asking the local session endpoint, then
+      // remove it from the address bar so it is not accidentally shared.
+      final fragment = Uri.base.fragment;
+      final params = Uri.splitQueryString(fragment);
+      final confirmed = params['access_token'];
+      if (confirmed != null && confirmed.isNotEmpty) {
+        api.token = confirmed;
+        await reload();
+        if (kIsWeb) {
+          final clean = Uri.base.replace(fragment: '').toString();
+          replaceWebUrl(clean);
+        }
+        if (mounted) setState(() => restoring = false);
+        return;
+      }
       final data = await api.call('auth/restore', method: 'POST');
       if (data['access_token'] != null) {
         api.token = data['access_token'];
