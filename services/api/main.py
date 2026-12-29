@@ -23,11 +23,6 @@ bearer = HTTPBearer(auto_error=False)
 
 
 def create_app(folder=None, *, generation_service=False):
-    # Never silently write cloud deployments to an ephemeral SQLite file.
-    # The PostgreSQL adapter is opt-in and the full route migration is still
-    # pending; fail fast instead of giving a false sense of persistence.
-    if os.getenv('TRACE_DB_URL') and os.getenv('TRACE_DB_MODE', 'sqlite') != 'sqlite':
-        raise RuntimeError('TRACE_DB_MODE=postgres is not yet enabled for the complete Trace route set')
     root = Path(folder or store.ROOT / ".trace-private")
     backend = os.getenv("TRACE_AUTH", "local")
     if backend not in ("local", "supabase"):

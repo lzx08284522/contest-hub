@@ -1,6 +1,7 @@
 """Private, local Trace store. Never open or mutate the legacy competition DB here."""
 import hashlib
 import json
+import os
 import secrets
 import sqlite3
 import time
@@ -38,6 +39,11 @@ CREATE TABLE IF NOT EXISTS revisions(
 
 @contextmanager
 def connection(path):
+    if os.getenv('TRACE_DB_MODE') == 'postgres':
+        from .postgres_store import connection as pg_connection
+        with pg_connection() as db:
+            yield db
+        return
     db = sqlite3.connect(path, timeout=10)
     db.row_factory = sqlite3.Row
     try:
