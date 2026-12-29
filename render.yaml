@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: trace-web
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile.trace
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: TRACE_AUTH
+        value: supabase
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: TRACE_STORAGE_BUCKET
+        value: trace-private
+      - key: TRACE_DB_URL
+        sync: false
