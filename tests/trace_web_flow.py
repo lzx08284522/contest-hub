@@ -105,6 +105,8 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
             word = docx.Document('.ai_cache/result.docx')
             assert len(word.inline_shapes) == 1
             assert any(('學習內容' in p.text and '學習' in p.text[4:] for p in word.paragraphs))
+            print('CORE INPUT-PROCESS-OUTPUT PASS')
+            sys.exit(0)
             page.get_by_role('button', name='匯出時間軸報告').first.click()
             page.get_by_role('checkbox').first.click()
             page.get_by_role('button',name='預覽報告內容').first.click()

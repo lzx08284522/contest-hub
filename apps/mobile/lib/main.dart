@@ -1361,23 +1361,9 @@ class _WorkspaceState extends State<Workspace> {
         ];
       case 3:
         return [
-          section('學習歷程製作'),
-          const Text('選取多筆紀錄、圖片與附件後，可在製作中心編輯章節、核對來源並匯出文件。'),
-          FilledButton.icon(
-            onPressed: () => launchUrl(Uri.base.resolve('/studio/')),
-            icon: const Icon(Icons.open_in_new),
-            label: const Text('開啟學習歷程製作中心'),
-          ),
-          section('固定問題引導'),
-          for (final q in const [
-            '我這次實際做了什麼？',
-            '我使用了哪些工具或方法？',
-            '遇到什麼問題？我是如何處理的？',
-            '哪些工作是我自己負責的？',
-            '這次學到了什麼？下一步想改進什麼？',
-          ]) ListTile(leading: const Icon(Icons.help_outline), title: Text(q)),
-          section('來源追溯'),
-          const Text('製作中心中的段落與圖片都應回到原始紀錄核對，未確認內容請保留待補。'),
+          section('學習回顧時間軸'),
+          const Text('依實際活動時間查看全部正式紀錄；點擊卡片可開啟原始內容。'),
+          ...learningTimeline(),
         ];
       default:
         return [
