@@ -38,6 +38,7 @@ class Record(Input):
     decision: Text = ""
     improvement: Text = ""
     verification: Text = ""
+    issue_id: UUID | None = None
     occurred_at: AwareDatetime
     raw_text: Text = ""
     project_id: UUID | None = None

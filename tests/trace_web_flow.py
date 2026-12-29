@@ -62,9 +62,6 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
                 sys.exit(0)
             click('快速紀錄')
             fill('標題', '程式設計筆記')
-            fill('學習動機','驗收報告內容')
-            fill('學習目標','繁體中文匯出')
-            fill('個人分工','自動化測試')
             fill('原始紀錄', '今天學會了寫程式，測試時遇到錯誤。')
             page.get_by_role('switch').click()
             page.wait_for_timeout(1000)
@@ -100,7 +97,7 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
                 print('download', ext)
                 page.wait_for_timeout(650)
             page.screenshot(path='.ai_cache/desktop.png')
-            page.get_by_role('tab', name='歷程').first.click()
+            page.get_by_role('tab', name='回顧').first.click()
             page.wait_for_timeout(500)
             assert '程式設計筆記' in page.locator('body').aria_snapshot()
             with pymupdf.open('.ai_cache/result.pdf') as pdf:

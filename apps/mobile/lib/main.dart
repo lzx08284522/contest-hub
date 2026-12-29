@@ -431,6 +431,14 @@ class _WorkspaceState extends State<Workspace> {
                   items: const [DropdownMenuItem(value: 'plan', child: Text('P 計畫：需求、方向與目標')), DropdownMenuItem(value: 'do', child: Text('D 執行：製作與實作')), DropdownMenuItem(value: 'check', child: Text('C 查核：測試與問題')), DropdownMenuItem(value: 'act', child: Text('A 改善：修正與下一輪'))],
                   onChanged: (v) => doc['pdca_stage'] = v,
                 ),
+              if (kind == 'records')
+                DropdownButtonFormField<String>(
+                  initialValue: doc['issue_id'],
+                  decoration: const InputDecoration(labelText: '關聯原始問題（可選）'),
+                  isExpanded: true,
+                  items: [const DropdownMenuItem(value: null, child: Text('不關聯問題')), for (final issue in list('records').where((r) => (r['problem'] ?? '').toString().trim().isNotEmpty && r['id'] != old?['id'])) DropdownMenuItem(value: issue['id'], child: Text(issue['title']))],
+                  onChanged: (v) => doc['issue_id'] = v,
+                ),
               if (fresh && draft != null)
                 TextButton(
                   onPressed: () => Navigator.pop(c, 'discard'),
