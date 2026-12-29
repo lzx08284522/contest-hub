@@ -21,6 +21,9 @@ jobs:
           docker run -d --name trace-ci -p 18000:10000 \
             -e TRACE_AUTH=local -e TRACE_DB_MODE=sqlite \
             trace-ci:${{ github.sha }}
+          sleep 3
+          docker ps -a
+          docker logs trace-ci || true
       - name: Health and Flutter smoke test
         run: |
           for i in {1..30}; do curl -fsS http://127.0.0.1:18000/api/v1/health && break || sleep 2; done
