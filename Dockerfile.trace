@@ -8,8 +8,10 @@ RUN flutter build web --release
 FROM python:3.12-slim
 WORKDIR /app
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 TRACE_AUTH=supabase
-COPY services/api/requirements-cloud.txt /tmp/requirements.txt
-RUN pip install --no-cache-dir -r /tmp/requirements.txt && useradd -m trace
+COPY requirements.txt /tmp/requirements.txt
+COPY services/api/requirements-cloud.txt /tmp/requirements-cloud.txt
+RUN sed -i 's#^-r requirements.txt#-r /tmp/requirements.txt#' /tmp/requirements-cloud.txt && \
+    pip install --no-cache-dir -r /tmp/requirements-cloud.txt && useradd -m trace
 COPY . .
 COPY --from=web /src/apps/mobile/build/web /app/apps/mobile/build/web
 RUN chown -R trace:trace /app
