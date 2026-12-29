@@ -1,0 +1,33 @@
+name: Trace Docker build
+
+on:
+  push:
+    branches: [cloud-deploy]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Trace image
+        run: docker build --progress=plain -f Dockerfile.trace -t trace-ci:${{ github.sha }} .
+      - name: Start container in local mode
+        run: |
+          docker run -d --name trace-ci -p 18000:10000 \
+            -e TRACE_AUTH=local -e TRACE_DB_MODE=sqlite \
+            trace-ci:${{ github.sha }}
+      - name: Health and Flutter smoke test
+        run: |
+          for i in {1..30}; do curl -fsS http://127.0.0.1:18000/api/v1/health && break || sleep 2; done
+          curl -fsS http://127.0.0.1:18000/ | grep -q flutter_bootstrap
+      - name: Print container diagnostics on failure
+        if: failure()
+        run: docker logs trace-ci || true
+      - name: Stop container
+        if: always()
+        run: docker rm -f trace-ci || true
