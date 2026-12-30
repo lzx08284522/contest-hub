@@ -103,7 +103,12 @@ def create_app(folder=None, *, generation_service=False):
             if r.status_code>=500:
                 raise HTTPException(503,"身分服務暫時無法使用")
             if not 200<=r.status_code<300:
-                raise HTTPException(401,"驗證未通過")
+                # Preserve the upstream status class and a short, redacted
+                # message so Auth failures can be diagnosed without exposing
+                # tokens or response headers.
+                detail = r.text[:240].replace('\\n', ' ')
+                status = 401 if r.status_code in (400, 401, 403) else 502
+                raise HTTPException(status, f"Supabase Auth {r.status_code}: {detail}")
             return r.json() if r.content else {}
         except (httpx.HTTPError,ValueError):
             raise HTTPException(503,"身分服務無法連線") from None
