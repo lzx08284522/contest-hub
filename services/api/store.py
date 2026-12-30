@@ -96,13 +96,13 @@ def find(db, owner, kind, key):
                      (owner,kind,key)).fetchone()
     if row is None:
         raise HTTPException(404, "找不到資料")
-    return json.loads(row[0])
+    return row[0] if isinstance(row[0], (dict, list)) else json.loads(row[0])
 
 
 def listing(db,owner,kind):
     rows = db.execute("SELECT id,doc FROM entries WHERE owner=? AND kind=? ORDER BY changed DESC",
                       (owner,kind))
-    return [dict(json.loads(r["doc"]),id=r["id"]) for r in rows]
+    return [dict(r["doc"] if isinstance(r["doc"], (dict, list)) else json.loads(r["doc"]),id=r["id"]) for r in rows]
 
 
 def save(db,owner,kind,key,data,update=False):
