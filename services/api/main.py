@@ -189,7 +189,8 @@ def create_app(folder=None, *, generation_service=False):
     def health():
         with store.connection(dbpath) as db:
             db.execute("SELECT 1 FROM users LIMIT 1")
-        return {"service":"Trace.","backend_build":backend_build,"auth":backend,"storage":"local","opportunities":len(m.catalog())}
+        storage_mode = "supabase" if backend == "supabase" else "local"
+        return {"service":"Trace.","backend_build":backend_build,"auth":backend,"storage":storage_mode,"opportunities":len(m.catalog())}
 
     @v1.get("/profile")
     def profile(user=Depends(identity)):

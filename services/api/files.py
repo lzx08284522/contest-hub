@@ -11,9 +11,11 @@ from uuid import UUID, uuid4
 from zipfile import ZipFile, ZIP_DEFLATED
 
 from fastapi import Depends, HTTPException, Response, UploadFile
+from fastapi.security import HTTPBearer
 from portfolio import optimize_image, render_html_to_pdf, render_portfolio_html
 
 from . import store
+from .cloud_storage import SupabaseStorage
 from .models import Selection
 
 DOCX="application/vnd.openxmlformats-officedocument.wordprocessingml.document"
@@ -105,11 +107,26 @@ def report(selection,rows,photos):
 
 
 def routes(router,identity,path,backend):
+    def cloud(token):
+        if backend != "supabase":
+            raise HTTPException(500, "雲端附件儲存未啟用")
+        return SupabaseStorage(token.credentials)
+
     @router.post("/records/{key}/evidence",status_code=201)
-    def attach(key:UUID,file:UploadFile,user=Depends(identity)):
+    def attach(key:UUID,file:UploadFile,user=Depends(identity),token=Depends(HTTPBearer())):
+        data,mime=validate(file.file.read(LIMIT+1),file.filename or "")
+        uid=str(uuid4())
+        object_path=f"{user}/records/{key}/{uid}.{EXT[mime]}"
+        if backend == "supabase":
+            with store.connection(path) as db:
+                store.find(db,user,"records",str(key))
+            cloud(token).put(object_path,data,mime)
+            with store.connection(path) as db:
+                db.execute("INSERT INTO attachments(owner,record_id,id,mime,content,object_path) VALUES(?,?,?,?,?,?)",
+                           (user,str(key),uid,mime,None,object_path))
+            return {"id":uid,"mime":mime,"size":len(data)}
         with store.connection(path) as db:
             store.find(db,user,"records",str(key))
-            data,mime=validate(file.file.read(LIMIT+1),file.filename or "")
             db.execute("BEGIN IMMEDIATE")
             store.find(db,user,"records",str(key))
             size=db.execute("SELECT coalesce(sum(length(content)),0) FROM attachments WHERE owner=?",(user,)).fetchone()[0]
@@ -129,16 +146,26 @@ def routes(router,identity,path,backend):
                 (user,str(key)))]
 
     @router.get("/evidence/{key}")
-    def read(key:UUID,user=Depends(identity)):
+    def read(key:UUID,user=Depends(identity),token=Depends(HTTPBearer())):
         with store.connection(path) as db:
             r=db.execute("SELECT mime,content FROM attachments WHERE owner=? AND id=?",(user,str(key))).fetchone()
             if not r:
                 raise HTTPException(404,"找不到附件")
+            if backend == "supabase":
+                meta=db.execute("SELECT object_path,mime FROM attachments WHERE owner=? AND id=?",(user,str(key))).fetchone()
+                if not meta or not meta["object_path"]:
+                    raise HTTPException(404,"找不到附件")
+                return download(cloud(token).get(meta["object_path"]),meta["mime"],f"trace-{key}.{EXT[meta['mime']]}")
             return download(r["content"],r["mime"],f"trace-{key}.{EXT[r['mime']]}")
 
     @router.delete("/evidence/{key}",status_code=204)
-    def delete(key:UUID,user=Depends(identity)):
+    def delete(key:UUID,user=Depends(identity),token=Depends(HTTPBearer())):
         with store.connection(path) as db:
+            row=db.execute("SELECT object_path FROM attachments WHERE owner=? AND id=?",(user,str(key))).fetchone()
+            if not row:
+                raise HTTPException(404,"找不到附件")
+            if backend == "supabase" and row["object_path"]:
+                cloud(token).delete(row["object_path"])
             if not db.execute("DELETE FROM attachments WHERE owner=? AND id=?",(user,str(key))).rowcount:
                 raise HTTPException(404,"找不到附件")
         return Response(status_code=204)

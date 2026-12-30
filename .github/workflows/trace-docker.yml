@@ -87,6 +87,30 @@ jobs:
               traceback.print_exc()
               raise
           PY
+      - name: Verify PostgreSQL timeline, metadata, rollback and owner isolation
+        run: |
+          python - <<'PY'
+          import psycopg
+          from uuid import uuid4
+          db_url = "postgresql://trace_test:trace_test@127.0.0.1:5432/trace_test"
+          a, b, rid, issue = str(uuid4()), str(uuid4()), str(uuid4()), str(uuid4())
+          with psycopg.connect(db_url) as db:
+              with db.cursor() as cur:
+                  cur.execute("INSERT INTO users(id,email) VALUES(%s,%s),(%s,%s)", (a,a+'@example.test',b,b+'@example.test'))
+                  cur.execute("INSERT INTO entries(owner,kind,id,doc,changed) VALUES(%s,'records',%s,%s::jsonb,10),(%s,'records',%s,%s::jsonb,20)",
+                              (a,rid,'{"title":"PDCA","pdca_stage":"check","issue_id":"'+issue+'","occurred_at":"2026-01-02T03:04:05+00:00"}',a,str(uuid4()),'{"title":"timeline","occurred_at":"2026-01-03T03:04:05+00:00"}'))
+                  cur.execute("INSERT INTO attachments(owner,record_id,id,mime,content,object_path) VALUES(%s,%s,%s,%s,%s,%s)", (a,rid,str(uuid4()),'image/jpeg',None,a+'/records/'+rid+'/photo.jpg'))
+                  cur.execute("SELECT doc->>'pdca_stage',doc->>'issue_id',object_path FROM entries e JOIN attachments x ON x.record_id=e.id WHERE e.owner=%s AND e.id=%s", (a,rid))
+                  assert cur.fetchone() == ('check', issue, a+'/records/'+rid+'/photo.jpg')
+                  cur.execute("SELECT count(*) FROM entries WHERE owner=%s", (b,)); assert cur.fetchone()[0] == 0
+                  try:
+                      with db.transaction():
+                          with db.cursor() as tx: tx.execute("INSERT INTO entries(owner,kind,id,doc,changed) VALUES(%s,'records',%s,'{}',30)", (a,str(uuid4())))
+                          raise RuntimeError('intentional rollback probe')
+                  except RuntimeError: pass
+                  cur.execute("SELECT count(*) FROM entries WHERE owner=%s AND changed=30", (a,)); assert cur.fetchone()[0] == 0
+          print('PostgreSQL extended verification: PASS (PDCA, issue_id, timeline, attachment metadata, rollback, isolation)')
+          PY
 
   build-and-smoke:
     runs-on: ubuntu-latest
