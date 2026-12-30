@@ -27,6 +27,7 @@ class Result:
 def translate(sql):
     sql = sql.replace('BEGIN IMMEDIATE', 'BEGIN')
     sql = re.sub(r"json_extract\((\w+),\s*'\$\.([A-Za-z0-9_]+)'\)", r"\1->>'\2'", sql)
+    sql = sql.replace('INSERT OR IGNORE INTO users(id) VALUES(?)', 'INSERT INTO users(id) VALUES(?) ON CONFLICT DO NOTHING')
     sql = sql.replace('INSERT OR IGNORE', 'INSERT').replace('INSERT OR REPLACE', 'INSERT')
     sql = re.sub(r'\bjson_extract\(doc,\s*\?\)', "doc #>> ARRAY[REPLACE(?,'$.','')]", sql)
     sql = sql.replace('?', '%s')
