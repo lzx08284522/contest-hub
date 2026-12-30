@@ -25,6 +25,7 @@ class Result:
     def rowcount(self): return self.cursor.rowcount
 
 def translate(sql):
+    sql = sql.replace('BEGIN IMMEDIATE', 'BEGIN')
     sql = sql.replace('INSERT OR IGNORE', 'INSERT').replace('INSERT OR REPLACE', 'INSERT')
     sql = re.sub(r'\bjson_extract\(doc,\s*\?\)', "doc #>> ARRAY[REPLACE(?,'$.','')]", sql)
     sql = sql.replace('?', '%s')
