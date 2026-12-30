@@ -22,7 +22,7 @@ class SupabaseStorage:
         r.raise_for_status(); return r.content
 
     def delete(self, path: str) -> None:
-        r = httpx.delete(f'{self.object_base}/{self.bucket}', headers={**self.headers, 'Content-Type':'application/json'}, json={'prefixes':[path]}, timeout=30)
+        r = httpx.request('DELETE', f'{self.object_base}/{self.bucket}', headers={**self.headers, 'Content-Type':'application/json'}, json={'prefixes':[path]}, timeout=30)
         r.raise_for_status()
 
     def exists(self, path: str) -> bool:
