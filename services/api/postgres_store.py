@@ -35,7 +35,7 @@ def translate(sql):
         sql = sql.replace('VALUES(%s,%s,%s,%s,%s)', 'VALUES(%s,%s,%s,%s::jsonb,%s)')
         sql = sql.replace('VALUES (%s,%s,%s,%s,%s)', 'VALUES (%s,%s,%s,%s::jsonb,%s)')
     if 'INSERT INTO revisions' in sql:
-        sql = re.sub(r'VALUES\s*\(%s,%s,%s,%s,%s\)', 'VALUES(%s,%s,%s,%s::jsonb,%s)', sql)
+        sql = re.sub(r'VALUES\s*\(%s,%s,%s,%s\)', 'VALUES(%s,%s,%s::jsonb,%s)', sql)
     return sql
 
 class Database:
