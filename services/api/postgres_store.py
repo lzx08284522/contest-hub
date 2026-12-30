@@ -27,7 +27,14 @@ class Result:
 def translate(sql):
     sql = sql.replace('INSERT OR IGNORE', 'INSERT').replace('INSERT OR REPLACE', 'INSERT')
     sql = re.sub(r'\bjson_extract\(doc,\s*\?\)', "doc #>> ARRAY[REPLACE(?,'$.','')]", sql)
-    return sql.replace('?', '%s')
+    sql = sql.replace('?', '%s')
+    # SQLite stores JSON as text; PostgreSQL uses jsonb columns.
+    if 'INSERT INTO entries' in sql:
+        sql = sql.replace('VALUES(%s,%s,%s,%s,%s)', 'VALUES(%s,%s,%s,%s::jsonb,%s)')
+        sql = sql.replace('VALUES (%s,%s,%s,%s,%s)', 'VALUES (%s,%s,%s,%s::jsonb,%s)')
+    if 'INSERT INTO revisions' in sql:
+        sql = sql.replace('VALUES(%s,%s,%s,%s,%s)', 'VALUES(%s,%s,%s,%s::jsonb,%s)')
+    return sql
 
 class Database:
     def __init__(self, raw): self.raw = raw
